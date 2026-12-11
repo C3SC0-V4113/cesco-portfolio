@@ -1,0 +1,133 @@
+{
+  "skills": {
+    "architecture-decision-records": {
+      "commit": "31c8c6b062bfdd68486c5af0792d050ea0157213",
+      "computedHash": "91ce0d21af91eb510f2deabda57e95bb84584593a2e1ea8a873122d2a582357f",
+      "installMode": "copy",
+      "skillPath": "plugins/documentation-generation/skills/architecture-decision-records/SKILL.md",
+      "source": "wshobson/agents",
+      "sourceType": "github"
+    },
+    "astro": {
+      "commit": "cb4839f3794189ebf35c55d3ba5d3876dff7acf0",
+      "computedHash": "125dee2aaf517f986de72356842011af0b1641a13bf8c71f226dee2e41c38fe6",
+      "installMode": "copy",
+      "skillPath": "skills/astro/SKILL.md",
+      "source": "astrolicious/agent-skills",
+      "sourceType": "github"
+    },
+    "decision-doc-sync": {
+      "commit": "32df64bc030a37e8c9673128f8b514ceb984e383",
+      "computedHash": "f207517f30ab4df44eadaf5b4ade73e42f2d2f32a2eaf62cdb8ac5db5734666e",
+      "installMode": "copy",
+      "skillPath": "skills/decision-doc-sync/SKILL.md",
+      "source": "C3SC0-V4113/Scaffold",
+      "sourceType": "github"
+    },
+    "playwright-best-practices": {
+      "commit": "0b75b5835a87de1fdd202ba965f3bc5a27738fdf",
+      "computedHash": "111e9d3e9d63dea34814120fb6583c0b28ee45371662801d8e8d8bdf4b05dcb0",
+      "installMode": "copy",
+      "skillPath": "playwright-best-practices/SKILL.md",
+      "source": "currents-dev/playwright-best-practices-skill",
+      "sourceType": "github"
+    },
+    "playwright-cli": {
+      "commit": "9d4d8e9a9070b2cb3438e64477b2f2674f52bce0",
+      "computedHash": "96f6387ae279535deef88f8cb397c60b5bc4a3902c7f987e1b44920f746cd277",
+      "installMode": "copy",
+      "skillPath": "skills/playwright-cli/SKILL.md",
+      "source": "microsoft/playwright-cli",
+      "sourceType": "github"
+    },
+    "project-architecture": {
+      "commit": "32df64bc030a37e8c9673128f8b514ceb984e383",
+      "computedHash": "e9ded7da91e1922faa9a51fff2bf8e33c7bd758755bd24342876aa2afab11cf3",
+      "installMode": "copy",
+      "skillPath": "skills/project-architecture/SKILL.md",
+      "source": "C3SC0-V4113/Scaffold",
+      "sourceType": "github"
+    },
+    "project-min-evaluation": {
+      "commit": "32df64bc030a37e8c9673128f8b514ceb984e383",
+      "computedHash": "c5ae155b3f8489b15a0b5f139c61f5e262b19d98cc888f8f4ede74e89ada81e5",
+      "installMode": "copy",
+      "skillPath": "skills/project-min-evaluation/SKILL.md",
+      "source": "C3SC0-V4113/Scaffold",
+      "sourceType": "github"
+    },
+    "react-doctor": {
+      "commit": "04648c5fbb38e45c3b8f252374ecaae65c241dac",
+      "computedHash": "254cf9b310d844eef810660d6cf51b435c298473a594e8f99a761772a3c39b2a",
+      "installMode": "copy",
+      "skillPath": "skills/react-doctor/SKILL.md",
+      "source": "millionco/react-doctor",
+      "sourceType": "github"
+    },
+    "shadcn": {
+      "commit": "c666d3cf934de461faf5ebfb24717cf06ab3bbd5",
+      "computedHash": "837ecde5b9364a0fd9b8c422c00476e7b3e962d94d6380d6a203d5b6913463ed",
+      "installMode": "copy",
+      "skillPath": "skills/shadcn/SKILL.md",
+      "source": "shadcn-ui/ui",
+      "sourceType": "github"
+    },
+    "shadcn-component-boundaries": {
+      "commit": "32df64bc030a37e8c9673128f8b514ceb984e383",
+      "computedHash": "9ad1332d388c0dc91668ead0ce1678da4d4f74ba014441c9f562b20ffc888330",
+      "installMode": "copy",
+      "skillPath": "skills/shadcn-component-boundaries/SKILL.md",
+      "source": "C3SC0-V4113/Scaffold",
+      "sourceType": "github"
+    },
+    "systematic-debugging": {
+      "commit": "22f0b463e7a5e579904dd6211a520321035526f7",
+      "computedHash": "79ff0583175346e39431b0dc713b223edd1bd7a7ea2b6c8b78b2fb9a3fed6782",
+      "installMode": "copy",
+      "skillPath": "skills/systematic-debugging/SKILL.md",
+      "source": "obra/superpowers",
+      "sourceType": "github"
+    },
+    "typescript-advanced-types": {
+      "commit": "31c8c6b062bfdd68486c5af0792d050ea0157213",
+      "computedHash": "34c5b3863fde1fc85981ac583ecaf0140471b374d0b7002ac5bc0bea2cf38b24",
+      "installMode": "copy",
+      "skillPath": "plugins/javascript-typescript/skills/typescript-advanced-types/SKILL.md",
+      "source": "wshobson/agents",
+      "sourceType": "github"
+    },
+    "vercel-composition-patterns": {
+      "commit": "5a37a6329fbad3666c3207392a6a7c0110e92efb",
+      "computedHash": "f711ed8b16162eaa712abbcdbbae6c926f86c57e60127735fecc3ad0dd85b3fa",
+      "installMode": "copy",
+      "skillPath": "skills/composition-patterns/SKILL.md",
+      "source": "vercel-labs/agent-skills",
+      "sourceType": "github"
+    },
+    "vercel-react-best-practices": {
+      "commit": "5a37a6329fbad3666c3207392a6a7c0110e92efb",
+      "computedHash": "7991ed4fbecdac23f47c1a40c243e00a212a9e7f3604db93959b3ae11dffe299",
+      "installMode": "copy",
+      "skillPath": "skills/react-best-practices/SKILL.md",
+      "source": "vercel-labs/agent-skills",
+      "sourceType": "github"
+    },
+    "verification-before-completion": {
+      "commit": "22f0b463e7a5e579904dd6211a520321035526f7",
+      "computedHash": "09b0e3a4689c1c38a3b8fc6ef57a1d4165aa33c0013d546dbde9dd348941a319",
+      "installMode": "copy",
+      "skillPath": "skills/verification-before-completion/SKILL.md",
+      "source": "obra/superpowers",
+      "sourceType": "github"
+    },
+    "vitest": {
+      "commit": "cf93c57cac89d6fc3e4194686000411567f5caf3",
+      "computedHash": "24f7ef8748e62c7c883ec8fbcab1ee4fe9bb7ae4d61fe5caf6525348b5b39792",
+      "installMode": "copy",
+      "skillPath": "skills/.curated/vitest/SKILL.md",
+      "source": "pproenca/dot-skills",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}
