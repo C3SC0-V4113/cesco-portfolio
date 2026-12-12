@@ -3,6 +3,7 @@ import { ThemeToggle } from '@/components/common/theme-toggle';
 import { buttonVariants } from '@/components/ui/button';
 import { locales, messages, type Locale } from '@/i18n/messages';
 import { alternatePath, localizedPath, type LocaleAlternates, type RouteKey } from '@/i18n/routes';
+import { cn } from '@/lib/utils';
 
 interface Props {
   locale: Locale;
@@ -79,7 +80,7 @@ function navCurrent(key: RouteKey): 'page' | 'true' | undefined {
         <a
           href={localizedPath('start', locale)}
           aria-current={routeKey === 'start' ? 'page' : undefined}
-          class:list={[buttonVariants({ variant: 'primary', size: 'cta' }), 'ms-1.5']}
+          class={cn(buttonVariants({ variant: 'primary', size: 'cta' }), 'ms-1.5')}
         >
           {t.startCta}
         </a>

@@ -6,6 +6,7 @@ import { getProjects } from '@/features/work/server/projects';
 import { projectLabels, projectPath, projectSlug } from '@/features/work/shared/projects';
 import { messages, type Locale } from '@/i18n/messages';
 import { localizedPath } from '@/i18n/routes';
+import { cn } from '@/lib/utils';
 
 interface Props {
   locale: Locale;
@@ -30,7 +31,7 @@ const featured = (await getProjects(locale)).filter((project) => project.data.fe
     </h2>
     <a
       href={localizedPath('work', locale)}
-      class={buttonVariants({ variant: 'link-arrow', size: 'inline' })}
+      class={cn(buttonVariants({ variant: 'link-arrow', size: 'inline' }))}
     >
       {t.home.work.allLink}
       <span data-arrow aria-hidden="true">
