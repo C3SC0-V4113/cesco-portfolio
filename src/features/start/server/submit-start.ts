@@ -1,3 +1,4 @@
+import { rateLimitKey, type CheckRateLimit } from './rate-limit';
 import {
   START_HONEYPOT_FIELD,
   type StartActionInput,
@@ -6,7 +7,7 @@ import {
 
 import type { VerifyTurnstile } from './turnstile';
 
-export type StartSubmitErrorCode = 'FORBIDDEN' | 'INTERNAL_SERVER_ERROR';
+export type StartSubmitErrorCode = 'FORBIDDEN' | 'TOO_MANY_REQUESTS' | 'INTERNAL_SERVER_ERROR';
 
 /** Thrown by `handleStartSubmit`; the action turns it into an `ActionError`. */
 export class StartSubmitError extends Error {
@@ -20,6 +21,7 @@ export class StartSubmitError extends Error {
 }
 
 export interface StartSubmitDeps {
+  checkRateLimit: CheckRateLimit;
   verifyTurnstile: VerifyTurnstile;
   submitInquiry: (submission: StartSubmission) => Promise<{ id: string }>;
   uuid: () => string;
@@ -39,6 +41,7 @@ export function isHoneypotFilled(
 /**
  * The `start.submit` flow, free of Astro and Cloudflare imports so it can be
  * tested with doubles:
+ * - more than the limiter allows from one IP is `TOO_MANY_REQUESTS`;
  * - a filled honeypot gets a fake success and nothing is stored or sent;
  * - a failed Turnstile check is `FORBIDDEN`;
  * - a failure to store the inquiry is `INTERNAL_SERVER_ERROR`;
@@ -49,6 +52,13 @@ export async function handleStartSubmit(
   request: StartSubmitRequest,
   deps: StartSubmitDeps
 ): Promise<{ id: string }> {
+  if (!(await deps.checkRateLimit(rateLimitKey(request.remoteIp)))) {
+    throw new StartSubmitError(
+      'TOO_MANY_REQUESTS',
+      'Too many submissions in a short time. Please wait a minute and try again.'
+    );
+  }
+
   if (isHoneypotFilled(input)) {
     return { id: deps.uuid() };
   }

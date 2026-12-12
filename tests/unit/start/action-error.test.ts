@@ -27,6 +27,13 @@ describe('toActionError', () => {
     });
   });
 
+  it('keeps TOO_MANY_REQUESTS from a StartSubmitError', () => {
+    expect(toActionError(new StartSubmitError('TOO_MANY_REQUESTS', 'Slow down.'))).toMatchObject({
+      code: 'TOO_MANY_REQUESTS',
+      message: 'Slow down.',
+    });
+  });
+
   it('does not pass through the code or message of other errors that carry a code', () => {
     const thirdParty = Object.assign(new Error('SQLITE_BUSY: internal path /var/db'), {
       code: 'FORBIDDEN',
