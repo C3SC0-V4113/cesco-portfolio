@@ -92,7 +92,9 @@ chapters marked `draft`, and `pnpm build` prints every draft list as a warning. 
 slug of the chapter's English title (`<Chapter n={5} title="Outcome" draft>` → `outcome`) or
 `screenshots` for placeholder captures; a unit test checks that the chapters flagged `draft` in
 the body match the list, in both locales. The How I work page lists its unfinished sections in
-`howDrafts` (`src/features/how-i-work/server/drafts.ts`), with the same badge and build warning.
+`howDrafts` (`src/features/how-i-work/server/drafts.ts`) and the About page in `aboutDrafts`
+(`src/features/about/server/drafts.ts`, currently `bio` and `timeline`), with the same badge and
+build warning.
 
 ## Project screenshots
 

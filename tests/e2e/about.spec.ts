@@ -63,7 +63,7 @@ for (const locale of locales) {
       await expect(bio.getByRole('paragraph')).toHaveCount(3);
 
       const stack = page.getByRole('region', { name: locale.stackTitle });
-      await expect(stack.getByRole('listitem')).toHaveCount(17);
+      await expect(stack.getByRole('listitem')).toHaveCount(16);
       await expect(stack.getByRole('listitem').first()).toHaveText('Astro');
 
       const cta = page.getByRole('region', { name: locale.cta });

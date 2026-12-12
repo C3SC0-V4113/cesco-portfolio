@@ -1,5 +1,6 @@
 ---
 import DraftNote from '@/components/common/draft-note.astro';
+import { aboutDrafts, reportAboutDrafts } from '@/features/about/server/drafts';
 import { messages, type Locale } from '@/i18n/messages';
 
 interface Props {
@@ -8,6 +9,8 @@ interface Props {
 
 const { locale } = Astro.props;
 const t = messages[locale].about.timeline;
+const isDraft = aboutDrafts.includes('timeline');
+reportAboutDrafts();
 ---
 
 <section
@@ -24,7 +27,7 @@ const t = messages[locale].about.timeline;
           </span>
         </span>
       </h2>
-      <DraftNote />
+      {isDraft && <DraftNote />}
     </div>
     <div data-timeline class="relative ps-10">
       <span
@@ -45,7 +48,7 @@ const t = messages[locale].about.timeline;
           >
             <span
               aria-hidden="true"
-              class="absolute -start-10 top-7.5 size-3.5 rounded-full border-2 border-stage-border bg-stage transition-colors duration-300 ease-out group-data-active/item:border-stage-accent group-data-active/item:bg-stage-accent"
+              class="absolute -start-10 top-7.5 size-3.5 rounded-full border-2 border-stage-border bg-stage group-data-active/item:border-stage-accent group-data-active/item:bg-stage-accent in-data-live:transition-colors in-data-live:duration-300 in-data-live:ease-out"
             />
             <span class="font-mono text-eyebrow text-stage-accent uppercase">{item.when}</span>
             <h3 class="text-heading-item text-stage-foreground">{item.title}</h3>

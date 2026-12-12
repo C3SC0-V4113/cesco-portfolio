@@ -180,10 +180,12 @@ and `text-stroke-<colour>` to change the stroke, e.g.
   and the CTA band.
 - **About page** (`src/features/about/components`): hero with the portrait (`siteConfig.photo`
   when set; otherwise only the `data-portrait-glow` stage glow, plus a dashed "Tu foto" pill in
-  development, and the figure is `aria-hidden`), the bio, the stage timeline, the stack chips, the
+  development, and the figure is `aria-hidden`), the bio, the stage timeline, the stack chips (the sketch's list minus React Router, which no project
+  uses), the
   "Outside of code" card (a stretched "Ir a Checkpoint" link to `siteConfig.checkpoint`, same tab,
   with the Cesco seal drifting at `data-speed="0.2"`) and the CTA band. The bio and the timeline
-  carry `<DraftNote />` until the owner confirms the biography.
+  carry `<DraftNote />` while `bio` and `timeline` are listed in `aboutDrafts`
+  (`src/features/about/server/drafts.ts`; `astro build` warns once about them instead).
 - **Accordion** (`src/components/ui/accordion.tsx`): the FAQ uses `size="lg"` on
   `AccordionTrigger` (64px minimum, `text-lg`) and `AccordionContent` (`text-base`,
   `muted-foreground`, 60ch, no height animation under reduced motion: `motion-reduce:animate-none`
@@ -309,12 +311,12 @@ How I work hooks, driven by `initPhases` (`src/lib/motion/phases.ts`) through `m
 
 About timeline hooks, driven by `initTimeline` (`src/lib/motion/timeline.ts`) through `mountMotion`:
 
-| Attribute            | On                     | Effect                                                               |
-| -------------------- | ---------------------- | -------------------------------------------------------------------- |
-| `data-timeline`      | The timeline container | `initTimeline` root                                                  |
-| `data-timeline-item` | Each stage `<li>`      | Rendered with `data-active`; with motion, active once past `top 65%` |
-| `data-timeline-list` | The `<ol>`             | Trigger of the line fill                                             |
-| `data-timeline-fill` | The line's fill        | `scaleY 0 → 1` scrubbed `top 65%` → `bottom 65%`                     |
+| Attribute            | On                     | Effect                                                                               |
+| -------------------- | ---------------------- | ------------------------------------------------------------------------------------ |
+| `data-timeline`      | The timeline container | `initTimeline` root; gets `data-live` once built, which turns on the dot transitions |
+| `data-timeline-item` | Each stage `<li>`      | Rendered with `data-active`; with motion, active once past `top 65%`                 |
+| `data-timeline-list` | The `<ol>`             | Trigger of the line fill                                                             |
+| `data-timeline-fill` | The line's fill        | `scaleY 0 → 1` scrubbed `top 65%` → `bottom 65%`                                     |
 
 An active stage fills its dot with `stage-accent`; it clears again when scrolled back above the
 line. Without motion every stage stays active and the line is full.
