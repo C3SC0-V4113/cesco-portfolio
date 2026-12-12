@@ -398,6 +398,28 @@ test.describe('start wizard server errors', () => {
   });
 });
 
+test.describe('start wizard verification', () => {
+  test('shows a retry when the Turnstile script fails to load', async ({ page }) => {
+    const t = copy.es;
+    let available = false;
+    await page.route(actionRoute, succeed);
+    await page.goto(t.path);
+    await page.route('https://challenges.cloudflare.com/**', (route) =>
+      available
+        ? route.fulfill({ contentType: 'text/javascript', body: TURNSTILE_STUB })
+        : route.abort()
+    );
+    await expect(page.locator('[data-wizard-step]')).toBeVisible();
+    await fillToContact(page, t);
+
+    await expect(page.getByText('No se pudo cargar la verificación.')).toBeVisible();
+    available = true;
+    await page.getByRole('button', { name: 'Reintentar verificación' }).click();
+    await expect(page.locator('[data-turnstile]')).toHaveAttribute('data-status', 'ready');
+    await expect(page.getByText('No se pudo cargar la verificación.')).toBeHidden();
+  });
+});
+
 test.describe('start wizard header', () => {
   test('omits the Start CTA on the Start page', async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 800 });

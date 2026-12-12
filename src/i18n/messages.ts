@@ -331,6 +331,11 @@ export const es = {
       name: 'Tu nombre',
       email: 'Correo',
       honeypot: 'No escribas aquí',
+      verification: {
+        loading: 'Cargando verificación…',
+        error: 'No se pudo cargar la verificación.',
+        retry: 'Reintentar verificación',
+      },
     },
     summary: {
       title: 'Revisa antes de enviar',
@@ -708,6 +713,11 @@ export const en = {
       name: 'Your name',
       email: 'Email',
       honeypot: 'Leave this empty',
+      verification: {
+        loading: 'Loading verification…',
+        error: "The verification couldn't load.",
+        retry: 'Retry verification',
+      },
     },
     summary: {
       title: 'Review before sending',
