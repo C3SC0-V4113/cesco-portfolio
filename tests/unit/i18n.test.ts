@@ -5,6 +5,7 @@ import {
   alternatePath,
   getLocale,
   localeAlternates,
+  localeFromPath,
   localizedPath,
   publishedRouteKeys,
   resolvePageUrls,
@@ -38,6 +39,17 @@ describe('localized messages', () => {
     for (const { chrome } of [es, en]) {
       expect(chrome.startCta.startsWith(`${chrome.startCtaShort} `)).toBe(true);
     }
+  });
+});
+
+describe('localeFromPath', () => {
+  it('reads English from the /en prefix only', () => {
+    expect(localeFromPath('/en/')).toBe('en');
+    expect(localeFromPath('/en')).toBe('en');
+    expect(localeFromPath('/en/missing/page')).toBe('en');
+    expect(localeFromPath('/english/')).toBe('es');
+    expect(localeFromPath('/no-existe/')).toBe('es');
+    expect(localeFromPath('/')).toBe('es');
   });
 });
 

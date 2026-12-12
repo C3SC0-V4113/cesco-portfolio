@@ -33,6 +33,18 @@ export function getLocale(currentLocale: string | undefined): Locale {
   return isLocale(currentLocale) ? currentLocale : defaultLocale;
 }
 
+/**
+ * The locale a path belongs to by its prefix (`/en/…` is English, everything else
+ * Spanish). For pages that serve any URL, such as the 404.
+ */
+export function localeFromPath(pathname: string): Locale {
+  const prefixed = locales.find(
+    (locale) =>
+      locale !== defaultLocale && (pathname === `/${locale}` || pathname.startsWith(`/${locale}/`))
+  );
+  return prefixed ?? defaultLocale;
+}
+
 export function localizedPath(routeKey: RouteKey, locale: Locale): string {
   return routes[routeKey].paths[locale];
 }

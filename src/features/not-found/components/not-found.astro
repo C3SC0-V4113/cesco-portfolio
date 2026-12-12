@@ -1,0 +1,54 @@
+---
+import { buttonVariants } from '@/components/ui/button';
+import { messages, type Locale } from '@/i18n/messages';
+import { localizedPath } from '@/i18n/routes';
+import { cn } from '@/lib/utils';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = messages[locale].notFound;
+const lastLine = t.titleLines.length - 1;
+---
+
+<section
+  aria-labelledby="not-found-title"
+  class="relative isolate mx-auto w-full max-w-300 overflow-hidden px-4 pt-18 pb-24 md:px-8 split:pt-28 split:pb-32"
+>
+  <span
+    aria-hidden="true"
+    class="pointer-events-none absolute -end-[0.04em] -bottom-[0.18em] -z-10 font-mono text-deco-cta leading-none font-medium text-accent-subtle select-none"
+  >
+    404
+  </span>
+  <p class="font-mono text-eyebrow text-muted-foreground uppercase">{t.eyebrow}</p>
+  <h1 id="not-found-title" data-motion="enter" class="mt-3 max-w-[14ch] text-display-page">
+    {t.titleLines.map((line, index) => (
+      <span data-mask class="mask-line">
+        <span data-mask-inner class:list={['block', index === lastLine && 'text-accent-text']}>
+          {line}
+          {index < lastLine && ' '}
+        </span>
+      </span>
+    ))}
+  </h1>
+  <p data-motion-lede class="mt-6 max-w-[52ch] text-lede text-muted-foreground">
+    {t.lede}
+  </p>
+  <div class="mt-8 flex flex-wrap gap-3">
+    <a
+      href={localizedPath('home', locale)}
+      class={cn(buttonVariants({ variant: 'primary', size: 'touch' }))}
+    >
+      {t.homeLink}
+    </a>
+    <a
+      href={localizedPath('work', locale)}
+      class={cn(buttonVariants({ variant: 'line', size: 'touch' }))}
+    >
+      {t.workLink}
+    </a>
+  </div>
+</section>

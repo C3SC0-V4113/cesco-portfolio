@@ -261,6 +261,17 @@ export const es = {
     nextAction: 'Ver proyecto',
     draft: 'borrador',
   },
+  notFound: {
+    meta: {
+      title: 'Página no encontrada · Francisco Valle',
+      description: 'Esta página no existe o cambió de dirección.',
+    },
+    eyebrow: 'Error 404',
+    titleLines: ['Esta página', 'no existe.'],
+    lede: 'Puede que el enlace esté mal escrito o que la página haya cambiado de dirección. Desde aquí puedes volver al inicio o ver mi trabajo.',
+    homeLink: 'Volver al inicio',
+    workLink: 'Ver mi trabajo',
+  },
   start: {
     meta: {
       title: 'Empezar un proyecto · Francisco Valle',
@@ -643,6 +654,17 @@ export const en = {
     nextLabel: 'Next project',
     nextAction: 'View project',
     draft: 'draft',
+  },
+  notFound: {
+    meta: {
+      title: 'Page not found · Francisco Valle',
+      description: "This page doesn't exist or has moved.",
+    },
+    eyebrow: 'Error 404',
+    titleLines: ['This page', "doesn't exist."],
+    lede: 'The link may be mistyped, or the page may have moved. From here you can go back home or see my work.',
+    homeLink: 'Back to home',
+    workLink: 'See my work',
   },
   start: {
     meta: {
