@@ -1,0 +1,107 @@
+---
+title: Checkpoint
+headline: Un blog con su propio gestor, hecho para no fallar
+eyebrow: Proyecto propio · Blog con gestor de contenido
+summary: 'Checkpoint es mi blog de análisis de videojuegos. Lo diseñé y construí completo: el sitio público en español e inglés y el panel donde escribo, reviso y publico.'
+stackLine: Blog y gestor propio · Astro · Cloudflare
+role: Diseño y desarrollo completos
+stack: [Astro 7, React, Drizzle, Tiptap]
+infra: [Cloudflare Workers, D1, R2, KV]
+facts:
+  - label: Acceso al panel
+    value: Cloudflare Access, verificado en el Worker
+status: live
+links:
+  live: https://checkpoint.cescovalle.com
+  repo: https://github.com/C3SC0-V4113/CESCO-Blog
+featured: true
+order: 1
+cover: ../../../assets/projects/checkpoint/home-light.jpg
+coverDark: ../../../assets/projects/checkpoint/home-dark.jpg
+coverAlt: Portada de Checkpoint con los análisis más recientes.
+shots:
+  - src: ../../../assets/projects/checkpoint/article-light.jpg
+    srcDark: ../../../assets/projects/checkpoint/article-dark.jpg
+    alt: Página de un análisis en Checkpoint.
+draft: [problem, outcome, screenshots]
+---
+
+import accessPolicy from '../snippets/checkpoint-access-policy.txt?raw';
+
+<Chapter n={1} title="Problema" draft>
+
+Quería publicar análisis largos en dos idiomas sin depender de una plataforma ajena, con un panel propio que no me pusiera trabas al escribir.
+
+</Chapter>
+
+<Chapter n={2} title="Decisiones">
+
+Cada decisión importante quedó escrita antes de construirla: 41 registros de decisión, desde la base de datos hasta la tipografía.
+
+<Decisions
+  items={[
+    {
+      title: 'Astro primero, React solo donde hay comportamiento.',
+      body: 'Las páginas se renderizan en el servidor y React se carga solo en las piezas interactivas.',
+    },
+    {
+      title: 'Borradores separados de revisiones.',
+      body: 'Editar algo publicado no lo cambia hasta aprobarlo.',
+    },
+    {
+      title: 'Autoguardado con compare-and-swap.',
+      body: 'Dos pestañas abiertas no se pisan el trabajo.',
+    },
+    {
+      title: 'Movimiento solo con CSS.',
+      body: 'Las transiciones entre páginas son nativas y se apagan con «reducir movimiento».',
+    },
+  ]}
+/>
+
+</Chapter>
+
+<Chapter n={3} title="Seguridad">
+
+El panel está detrás de Cloudflare Access, y aun así el Worker vuelve a verificar la identidad. Si la configuración está incompleta, el panel no queda abierto: queda mal configurado y se niega a entrar.
+
+<CodeExcerpt label="Política de acceso del panel, en src/lib/access.ts" code={accessPolicy} />
+
+<Compare
+  items={[
+    {
+      label: 'Modo local',
+      body: 'Solo responde en 127.0.0.1, localhost o [::1]. En cualquier otro host queda mal configurado.',
+    },
+    {
+      label: 'Modo Cloudflare',
+      body: 'Exige el dominio del equipo y la audiencia. Si falta uno, queda mal configurado.',
+    },
+  ]}
+/>
+
+Las imágenes que se suben también se normalizan y validan antes de guardarse en R2.
+
+</Chapter>
+
+<Chapter n={4} title="Pruebas">
+
+Las pruebas end to end recorren las páginas clave y las auditan con axe, también con el movimiento reducido.
+
+<Metrics
+  label="Archivos de pruebas por tipo"
+  items={[
+    { value: '41', label: 'unitarias' },
+    { value: '16', label: 'de integración' },
+    { value: '19', label: 'end to end' },
+  ]}
+  caption="Conteo de archivos de pruebas del repositorio, octubre de 2026."
+/>
+
+</Chapter>
+
+<Chapter n={5} title="Resultado" draft>
+
+Por completar: qué cambió desde el lanzamiento, con lectores, análisis publicados y visitas que llegan desde Twitch.
+
+</Chapter>
