@@ -73,7 +73,7 @@ const number = (index: number) => String(index + 1).padStart(2, '0');
             class="group/step grid content-center gap-2 border-b border-stage-border py-7 last:border-b-0 split:min-h-[36vh] split:py-10"
           >
             <span class="font-mono text-eyebrow text-stage-accent">// {number(index)}</span>
-            <h3 class="text-heading-step transition-colors duration-300 ease-out in-data-live:text-stage-muted group-data-active/step:text-stage-foreground">
+            <h3 class="text-heading-step transition-colors duration-300 ease-out in-data-live:text-stage-muted in-data-live:group-data-active/step:text-stage-foreground">
               {step.title}
             </h3>
             <p class="max-w-[44ch] text-body-lg text-stage-muted">{step.body}</p>

@@ -97,6 +97,15 @@ test.describe('how band with motion', () => {
     await expect(band).toHaveAttribute('data-live', '');
     await expect(page.locator('[data-how-number]')).toBeVisible();
     await expect(band.locator('[data-how-step][data-active]')).toHaveCount(1);
+    // The current step reads at full strength; the others are dimmed.
+    await expect(band.locator('[data-how-step][data-active] h3')).toHaveCSS(
+      'color',
+      'rgb(243, 245, 250)'
+    );
+    await expect(band.locator('[data-how-step]:not([data-active]) h3').first()).toHaveCSS(
+      'color',
+      'rgb(187, 190, 195)'
+    );
   });
 });
 
