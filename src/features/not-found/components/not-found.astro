@@ -17,12 +17,12 @@ const lastLine = t.titleLines.length - 1;
   aria-labelledby="not-found-title"
   class="relative isolate mx-auto w-full max-w-300 overflow-hidden px-4 pt-18 pb-24 md:px-8 split:pt-28 split:pb-32"
 >
+  <!-- Drawn as generated content: decoration, so it is not text to read or audit. -->
   <span
     aria-hidden="true"
-    class="pointer-events-none absolute -end-[0.04em] -bottom-[0.18em] -z-10 font-mono text-deco-cta leading-none font-medium text-accent-subtle select-none"
-  >
-    404
-  </span>
+    data-deco="404"
+    class="pointer-events-none absolute -end-[0.04em] -bottom-[0.18em] -z-10 font-mono text-deco-cta leading-none font-medium text-accent-subtle select-none after:content-[attr(data-deco)]"
+  ></span>
   <p class="font-mono text-eyebrow text-muted-foreground uppercase">{t.eyebrow}</p>
   <h1 id="not-found-title" data-motion="enter" class="mt-3 max-w-[14ch] text-display-page">
     {t.titleLines.map((line, index) => (
