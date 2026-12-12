@@ -1,0 +1,110 @@
+---
+title: Cesco UI
+headline: Components that install into the base you already use
+eyebrow: Personal project · Component registry for shadcn
+summary: 'Cesco UI is my component registry for shadcn. Each component installs with the shadcn CLI and arrives adapted to the project’s base: Base UI, Radix or React Aria.'
+stackLine: Component registry · Next.js · shadcn
+role: Design and development, end to end
+stack: [Next.js 16, React 19, Tailwind 4, shadcn]
+infra: []
+facts:
+  - label: Bases
+    value: Base UI, Radix and React Aria
+  - label: Registry
+    value: Multi select, phone input, password input and a hook
+status: live
+links:
+  repo: https://github.com/C3SC0-V4113/CESCO-UI
+featured: true
+order: 2
+cover: ../../../assets/projects/cesco-ui/home-light.jpg
+coverDark: ../../../assets/projects/cesco-ui/home-dark.jpg
+coverAlt: Cesco UI home page listing the registry components.
+shots:
+  - src: ../../../assets/projects/cesco-ui/multi-select-light.jpg
+    srcDark: ../../../assets/projects/cesco-ui/multi-select-dark.jpg
+    alt: Multi select documentation page on Cesco UI.
+draft: [problem, outcome]
+---
+
+import multiSelectDeps from '../snippets/cesco-ui-multi-select-deps.txt?raw';
+
+<Chapter n={1} title="Problem" draft>
+
+shadcn components are copied into each project, already adapted to its primitives base. I wanted to publish my own components that work the same way: one command, and they arrive with the base, style and icon library the project already chose, without rewriting them by hand for every combination.
+
+</Chapter>
+
+<Chapter n={2} title="Decisions">
+
+The registry comes from a single `registry.json`: a script turns it into one file per base and per component, ready for the shadcn CLI.
+
+<Decisions
+  items={[
+    {
+      title: 'One variant per base, only when needed.',
+      body: 'Shared logic lives in a common core. A base gets its own variant only when props or states differ, like pressed in Radix and Base UI versus isSelected in React Aria.',
+    },
+    {
+      title: 'Dependencies per base.',
+      body: 'The build merges each base’s dependencies and files into the standard registry fields, so every project receives only what it uses.',
+    },
+    {
+      title: 'Icons from any library.',
+      body: 'Components name each icon in five libraries, and the shadcn CLI swaps it for the project’s library on install.',
+    },
+    {
+      title: 'Semantic tokens, no loose colors.',
+      body: 'Components inherit the project’s colors and radius; a test fails if a palette color shows up.',
+    },
+  ]}
+/>
+
+</Chapter>
+
+<Chapter n={3} title="Three bases">
+
+The same component can depend on different primitives depending on the base. The multi select shows it: on Base UI and Radix it uses shadcn’s official combobox, and on React Aria it also needs an input group and a select.
+
+<CodeExcerpt label="Multi select dependencies per base, in registry.json" code={multiSelectDeps} />
+
+<Compare
+  items={[
+    {
+      label: 'Base UI and Radix',
+      body: 'Share the shadcn combobox, built on @base-ui/react in both bases.',
+    },
+    {
+      label: 'React Aria',
+      body: 'Uses react-aria-components, with its own variant of the component on top of the same core.',
+    },
+  ]}
+/>
+
+Documentation pages show each example from the same file that renders it, so the published code never drifts from what works.
+
+</Chapter>
+
+<Chapter n={4} title="Testing">
+
+Vitest tests every variant of every base, and Playwright walks through the component pages. On every pull request, a CI workflow installs the whole registry into a fresh app for each base and each icon library, and type-checks the code someone installing it would receive.
+
+The multi select has needed the most work: submitting its values in native forms, restoring them on reset, and opening the React Aria menu on click without mistaking it for a touch scroll. Every fix came with its test.
+
+<Metrics
+  label="Tests by type"
+  items={[
+    { value: '11', label: 'unit test files' },
+    { value: '8', label: 'end-to-end files' },
+    { value: '15', label: 'CI installs: 3 bases × 5 libraries' },
+  ]}
+  caption="Count from the repository and its CI workflow, December 2026."
+/>
+
+</Chapter>
+
+<Chapter n={5} title="Outcome" draft>
+
+To be completed: where the registry is published, which projects use it and when it joins the shadcn registry directory.
+
+</Chapter>

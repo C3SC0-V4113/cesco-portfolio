@@ -1,0 +1,106 @@
+---
+title: Where is the focus
+headline: Visible focus, treated as design
+eyebrow: Personal project · Interactive accessibility guide
+summary: 'Where is the focus is a bilingual guide to the focus indicator: what the WCAG 2.2 rules ask for, how to design it, and labs where you try it with the keyboard.'
+stackLine: Accessibility guide · Astro · Tailwind
+role: Design, content and development
+stack: [Astro 7, React, Tailwind 4, shadcn]
+infra: [Cloudflare Workers]
+facts:
+  - label: Reference
+    value: WCAG 2.2, focus criteria
+  - label: Examples
+    value: In CSS and in Tailwind CSS v4
+status: live
+links:
+  repo: https://github.com/C3SC0-V4113/where-is-the-focus
+featured: true
+order: 3
+cover: ../../../assets/projects/where-is-the-focus/home-light.jpg
+coverDark: ../../../assets/projects/where-is-the-focus/home-dark.jpg
+coverAlt: Where is the focus home page in Spanish, titled “El foco también es diseño” (Focus is design too).
+shots:
+  - src: ../../../assets/projects/where-is-the-focus/patterns-light.jpg
+    srcDark: ../../../assets/projects/where-is-the-focus/patterns-dark.jpg
+    alt: The “Cualquier cambio claro sirve” (Any clear change works) section in Spanish, with focus patterns to try with the keyboard.
+draft: [outcome]
+---
+
+import focusRing from '../snippets/where-is-the-focus-focus-ring.txt?raw';
+
+<Chapter n={1} title="Problem">
+
+Almost every complaint about focus comes from the browser’s default outline, which shows up after every click and matches nothing. The usual reaction is to remove it with one line of CSS, which leaves anyone using a keyboard, a screen reader or an access device without orientation. I wanted a guide that teaches the alternative: show focus only when it’s needed and design it like any other state.
+
+</Chapter>
+
+<Chapter n={2} title="Decisions">
+
+<Decisions
+  items={[
+    {
+      title: 'A page to read, not documentation.',
+      body: 'Eight sections that read straight through, with labs to try each idea on the spot.',
+    },
+    {
+      title: 'Examples in CSS and in Tailwind.',
+      body: 'Every pattern comes with its code both ways, ready to copy.',
+    },
+    {
+      title: 'Astro with small islands.',
+      body: 'The page is static HTML, and React loads only in the labs and the interactive controls.',
+    },
+    {
+      title: 'Self-hosted fonts, no third parties.',
+      body: 'All four typefaces are served from the site itself, with no requests to other servers.',
+    },
+  ]}
+/>
+
+</Chapter>
+
+<Chapter n={3} title="Accessibility">
+
+The site has to meet what it teaches. All focus uses the same double ring: one band in the background color and another in the ring color, so one of them always contrasts. In high contrast mode, the system replaces it with its own highlight color.
+
+<CodeExcerpt label="Shared focus ring, in src/styles/global.css" code={focusRing} />
+
+<Compare
+  items={[
+    {
+      label: 'With a mouse',
+      body: 'The ring uses :focus-visible, so it doesn’t appear after every click.',
+    },
+    {
+      label: 'With a keyboard',
+      body: 'The ring appears at every Tab stop, with at least 3:1 contrast against its background.',
+    },
+  ]}
+/>
+
+The page starts with a skip-to-content link, and the labs move focus on purpose: back to the button that opened a dialog, or between tabs with the arrow keys and a single Tab stop.
+
+</Chapter>
+
+<Chapter n={4} title="Testing">
+
+The main interactive components, from the button to the dialog and the slider, have end-to-end tests for their focus ring. axe audits the page in both languages and in light and dark themes, and other tests cover high contrast and reduced motion. On every pull request, an OWASP ZAP scan checks the security headers.
+
+<Metrics
+  label="Test files by type"
+  items={[
+    { value: '40', label: 'unit' },
+    { value: '39', label: 'end-to-end' },
+    { value: '11', label: 'of them, for the focus ring alone' },
+  ]}
+  caption="Count of test files on the GitHub main branch, December 12, 2026."
+/>
+
+</Chapter>
+
+<Chapter n={5} title="Outcome" draft>
+
+To be completed: where the guide is published, who uses it and what changed for the teams that read it.
+
+</Chapter>

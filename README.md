@@ -84,7 +84,9 @@ node scripts/capture-screenshots.ts 'lumen/home=https://example.com/' --themes=l
 ```
 
 Each target is `<project>/<name>=<url>`; append `|<css selector>` to capture the first link that
-matches on that page (for example the newest article of a listing). Files land in
+matches on that page (for example the newest article of a listing). Sites that ignore the system
+colour scheme and read a stored theme instead take `--theme-storage=<localStorage key>` (Lumen:
+`--theme-storage=lumen:site:theme`). Files land in
 `src/assets/projects/<project>/<name>-<theme>.jpg` (`--out=<dir>` to change it) and are imported
 by the project's MDX frontmatter (`cover`, `coverDark`, `shots`), so Astro optimizes them at build.
 
