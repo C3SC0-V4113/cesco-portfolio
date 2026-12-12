@@ -1,0 +1,37 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "cesco-portfolio",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat"],
+  // The Cloudflare adapter fills in `main` and the ASSETS binding. Every page is
+  // prerendered; the Worker only runs the `start.submit` action.
+  //
+  // Non-secret runtime config goes here. RESEND_API_KEY, EMAIL_FROM, INQUIRY_TO
+  // and TURNSTILE_SECRET are secrets: `.dev.vars` locally (copy
+  // `.dev.vars.example`) and `wrangler secret put` in production. See
+  // docs/runbooks/start-form.md.
+  "vars": {},
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "cesco-portfolio",
+      // Placeholder. Replace it with the id `wrangler d1 create cesco-portfolio`
+      // prints before the first deploy. Local dev (`astro dev`, `astro preview`,
+      // `pnpm db:migrate:local`) uses a SQLite file under `.wrangler/` and works
+      // with this placeholder.
+      "database_id": "00000000-0000-4000-8000-000000000000",
+      "migrations_dir": "./migrations",
+    },
+  ],
+  // Workers Rate Limiting for `start.submit`, keyed on CF-Connecting-IP: at most
+  // 5 submissions per IP per 60 s, per Cloudflare location. `namespace_id` is any
+  // positive integer unique within the account. Missing in tests, where the
+  // action skips the check.
+  "ratelimits": [
+    {
+      "name": "START_RATE_LIMITER",
+      "namespace_id": "1001",
+      "simple": { "limit": 5, "period": 60 },
+    },
+  ],
+}

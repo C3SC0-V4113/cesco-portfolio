@@ -1,0 +1,45 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`visitorConfirmationEmail > writes to the visitor in English 1`] = `
+"Hi,
+
+Thanks for telling me about your project. I'll reach out to learn about it and, with that, send you a proposal made for it.
+
+What you selected:
+
+You have in mind:
+Something new
+
+You have:
+Logo and colors, Domain
+
+Reference:
+7f1c2a4e-0000-4000-8000-000000000001
+
+If you want to add anything, just reply to this email.
+
+Francisco Valle
+"
+`;
+
+exports[`visitorConfirmationEmail > writes to the visitor in Spanish 1`] = `
+"Hola:
+
+Gracias por contarme de tu proyecto. Te escribo para conocerlo y, con eso, te envío una propuesta pensada para él.
+
+Lo que marcaste:
+
+Tienes en mente:
+Algo nuevo
+
+Tienes:
+Logo y colores, Dominio
+
+Referencia:
+7f1c2a4e-0000-4000-8000-000000000001
+
+Si quieres agregar algo, responde a este correo.
+
+Francisco Valle
+"
+`;
