@@ -33,6 +33,12 @@ describe('localized messages', () => {
 
     expect(strings).toBeNull();
   });
+
+  it('shortens the header CTA to the start of its full label', () => {
+    for (const { chrome } of [es, en]) {
+      expect(chrome.startCta.startsWith(`${chrome.startCtaShort} `)).toBe(true);
+    }
+  });
 });
 
 describe('getLocale', () => {

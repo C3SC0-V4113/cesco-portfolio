@@ -87,8 +87,8 @@ home stage paints with `--stage-mark`, `--stage-mark-back`, `--stage-mark-front-
 
 Other tokens: `shadow-surface` (the sketch shadow, heavier in dark), `shadow-deck` (floating
 screenshots: work deck cards, case shots), `rounded-md` 8px,
-`rounded-lg` 12px, `rounded-sm` 6px, `ease-out` = `cubic-bezier(0.23, 1, 0.32, 1)`, breakpoint
-`xs` = 30rem, `cards` = 56rem (case cards go two-up), `split` = 60rem (two-column hero and how
+`rounded-lg` 12px, `rounded-sm` 6px, `ease-out` = `cubic-bezier(0.23, 1, 0.32, 1)`, breakpoints
+`narrow` = 22.5rem (below it the header drops its CTA), `xs` = 30rem, `cards` = 56rem (case cards go two-up), `split` = 60rem (two-column hero and how
 band, same threshold as `data-speed` parallax), alongside Tailwind's `sm` 40rem, `md` 48rem and
 `lg` 64rem. `perspective-mark` (900px) is the depth of the hero's 3D mark. Chart and sidebar
 tokens stay defined for shadcn components.
@@ -149,6 +149,10 @@ and `text-stroke-<colour>` to change the stroke, e.g.
   `aria-current="page"` (hidden below `md`), the language switch (links to the translated route,
   current one `aria-current="true"`, only the other locale shown below `xs`), the theme toggle
   (Light/Dark, label names the action) and the "Start a project" CTA (omitted on the Start page).
+  The header stays on one line at every width: below `sm` and between `md` and `lg` the CTA shows
+  only its first word (`chrome.startCtaShort`, "Empezar"/"Start") while its accessible name stays
+  the full label; below `xs` the gaps and the CTA padding tighten; below `narrow` (under 360px)
+  the CTA is dropped, since the page's own CTAs remain.
   The footer has the year, GitHub, LinkedIn/CV when configured in `src/config/site.ts`, and "Cesco".
 - **Case card** (`src/components/common/case-card.astro`): media box, title (a stretched link, so
   the whole card is clickable while the name stays the title), mono stack line, labels with an

@@ -21,6 +21,8 @@ export const es = {
       about: 'Sobre mí',
     },
     startCta: 'Empezar un proyecto',
+    /** Visible header label on narrow phones; must be the start of `startCta`. */
+    startCtaShort: 'Empezar',
     languageLabel: 'Idioma',
     languageNames: {
       es: 'Español',
@@ -404,6 +406,7 @@ export const en = {
       about: 'About',
     },
     startCta: 'Start a project',
+    startCtaShort: 'Start',
     languageLabel: 'Language',
     languageNames: {
       es: 'Español',

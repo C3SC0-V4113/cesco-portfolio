@@ -20,6 +20,8 @@ const navItems = [
   { key: 'how', label: t.nav.how },
   { key: 'about', label: t.nav.about },
 ] as const satisfies readonly { key: RouteKey; label: string }[];
+/** Phones show only the first word of the CTA; its accessible name stays the full label. */
+const ctaRest = t.startCta.slice(t.startCtaShort.length).trimStart();
 const currentPath = Astro.url.pathname.endsWith('/')
   ? Astro.url.pathname
   : `${Astro.url.pathname}/`;
@@ -35,7 +37,7 @@ function navCurrent(key: RouteKey): 'page' | 'true' | undefined {
 ---
 
 <header class="border-b border-border">
-  <div class="mx-auto flex min-h-17 w-full max-w-300 flex-wrap items-center gap-x-6 gap-y-3 px-4 md:px-8">
+  <div class="mx-auto flex min-h-17 w-full max-w-300 flex-wrap items-center gap-x-6 gap-y-3 max-xs:gap-x-2 px-4 md:px-8">
     <a
       href={localizedPath('home', locale)}
       aria-label={t.homeLink}
@@ -46,7 +48,7 @@ function navCurrent(key: RouteKey): 'page' | 'true' | undefined {
         //
       </span>
     </a>
-    <nav aria-label={t.mainNavLabel} class="ms-auto flex items-center gap-1">
+    <nav aria-label={t.mainNavLabel} class="ms-auto flex items-center gap-1 max-xs:gap-0.5">
       {navItems.map((item) => (
         <a
           href={localizedPath(item.key, locale)}
@@ -80,9 +82,15 @@ function navCurrent(key: RouteKey): 'page' | 'true' | undefined {
         <a
           href={localizedPath('start', locale)}
           aria-current={routeKey === 'start' ? 'page' : undefined}
-          class={cn(buttonVariants({ variant: 'primary', size: 'cta' }), 'ms-1.5')}
+          class={cn(
+            buttonVariants({ variant: 'primary', size: 'cta' }),
+            'ms-1.5 max-xs:ms-0 max-xs:px-3 max-narrow:hidden'
+          )}
         >
-          {t.startCta}
+          <span>
+            {t.startCtaShort}
+            <span class="max-sm:sr-only md:max-lg:sr-only">{ctaRest}</span>
+          </span>
         </a>
       )}
     </nav>
