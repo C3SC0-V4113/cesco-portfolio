@@ -58,7 +58,7 @@ defined once in `src/i18n/routes.ts`:
 ```
 src/
   actions/              Astro Actions, one per file, composed per namespace in actions/index.ts
-                        (start.submit is the only on-demand code; action-error.ts maps errors)
+                        (start.submit and the 404 are the only on-demand code; action-error.ts maps errors)
   db/                   Drizzle schema and getDb for D1 (inquiries table)
   components/ui/        vendored shadcn components (install with the CLI)
   components/common/    site chrome and shared compositions: header, footer, theme toggle,

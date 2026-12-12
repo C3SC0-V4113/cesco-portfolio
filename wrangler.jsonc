@@ -3,8 +3,9 @@
   "name": "cesco-portfolio",
   "compatibility_date": "2026-12-01",
   "compatibility_flags": ["nodejs_compat"],
-  // The Cloudflare adapter fills in `main` and the ASSETS binding. Every page is
-  // prerendered; the Worker only runs the `start.submit` action.
+  // The Cloudflare adapter fills in `main` and the ASSETS binding. Every page but
+  // the 404 is prerendered; the Worker runs the `start.submit` action and renders
+  // the 404 for unknown URLs (in the locale of the path).
   //
   // Non-secret runtime config goes here. RESEND_API_KEY, EMAIL_FROM, INQUIRY_TO
   // and TURNSTILE_SECRET are secrets: `.dev.vars` locally (copy
