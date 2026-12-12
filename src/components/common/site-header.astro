@@ -65,7 +65,7 @@ const navItems = [
         <a
           href={localizedPath('start', locale)}
           aria-current={routeKey === 'start' ? 'page' : undefined}
-          class:list={[buttonVariants({ size: 'lg' }), 'ms-1.5']}
+          class:list={[buttonVariants({ variant: 'primary', size: 'cta' }), 'ms-1.5']}
         >
           {t.startCta}
         </a>

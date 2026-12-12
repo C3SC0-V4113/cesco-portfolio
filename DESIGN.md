@@ -113,9 +113,14 @@ stay defined for shadcn components.
   current one `aria-current="true"`, only the other locale shown below `xs`), the theme toggle
   (Light/Dark, label names the action) and the "Start a project" CTA (omitted on the Start page).
   The footer has the year, GitHub, LinkedIn/CV when configured in `src/config/site.ts`, and "Cesco".
-- **Sketch button looks not yet in `button.tsx`:** primary hover on `primary-hover`, 44px `line`,
-  `stage` and `on-accent` variants, and the `link-arrow` style. Add them as variants when a page
-  first needs them.
+- **Buttons** (`src/components/ui/button.tsx`; add variants and sizes, never change existing ones):
+  - `variant="primary"`: cobalt fill, hover on `primary-hover`, `active` scale .97 (none under
+    reduced motion). Use it for site CTAs instead of shadcn's `default`.
+  - `size="cta"`: 40px tall, 18px inline padding, `text-control`, `rounded-md` (header CTA).
+  - `size="touch"`: the same at 44px, for primary controls in page content.
+  - `size="icon-cta"`: 40px square icon button that lines up with the CTA (theme toggle).
+  - Still to add when a page first needs them: the sketch's `line`, `stage` and `on-accent`
+    variants and the `link-arrow` style.
 
 ## Motion
 
