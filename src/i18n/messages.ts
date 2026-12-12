@@ -311,7 +311,7 @@ export const es = {
     },
     assets: {
       title: '¿Qué tienes ya?',
-      hint: 'Marca todo lo que aplique. Me ayuda a entender el tamaño del trabajo.',
+      hint: 'Marca todo lo que aplique. Me ayuda a entender el tamaño del trabajo. «Nada todavía» quita las demás opciones.',
       options: {
         brand: 'Logo y colores',
         copy: 'Textos',
@@ -694,7 +694,7 @@ export const en = {
     },
     assets: {
       title: 'What do you already have?',
-      hint: 'Check everything that applies. It helps me understand the size of the work.',
+      hint: 'Check everything that applies. It helps me understand the size of the work. "Nothing yet" clears the other options.',
       options: {
         brand: 'Logo and colors',
         copy: 'Copy',
