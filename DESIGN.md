@@ -175,7 +175,8 @@ and `text-stroke-<colour>` to change the stroke, e.g.
   with every case section listed in a project's `draft` frontmatter instead.
 - **How I work page** (`src/features/how-i-work/components`): page hero, the phases (rail, dots,
   outlined numbers with `data-speed` parallax, a "You get:" note each), the "What you can
-  expect" stage band (marked with `<DraftNote />` until the owner confirms the promises), the FAQ
+  expect" stage band (marked with `<DraftNote />` while `expect` is listed in `howDrafts`, in
+  `src/features/how-i-work/server/drafts.ts`; `astro build` warns once about it instead), the FAQ
   and the CTA band.
 - **About page** (`src/features/about/components`): hero with the portrait (`siteConfig.photo`
   when set; otherwise only the `data-portrait-glow` stage glow, plus a dashed "Tu foto" pill in
@@ -185,10 +186,13 @@ and `text-stroke-<colour>` to change the stroke, e.g.
   carry `<DraftNote />` until the owner confirms the biography.
 - **Accordion** (`src/components/ui/accordion.tsx`): the FAQ uses `size="lg"` on
   `AccordionTrigger` (64px minimum, `text-lg`) and `AccordionContent` (`text-base`,
-  `muted-foreground`, 60ch, no height animation under reduced motion), plus
+  `muted-foreground`, 60ch, no height animation under reduced motion: `motion-reduce:animate-none`
+  is part of `size="lg"` only, so a default-size accordion still animates; add it to any new
+  size), plus
   `indicator="plus"` for the plus/minus icon. Wrap the list in a `border-y` box for the outer
-  rules. It renders as a `client:visible` React island with `hiddenUntilFound`, so answers are in
-  the HTML and find-in-page opens them.
+  rules. It renders as a `client:idle` React island with `hiddenUntilFound`: answers are in the
+  server HTML, and once the island hydrates closed answers become `hidden="until-found"`, so
+  find-in-page opens them.
 - **CTA band** (`src/components/common/cta-band.astro`): the cobalt closing band with `id`,
   `heading`, `body`, `href` and `action` props; every page ends with one.
 - **Buttons** (`src/components/ui/button.tsx`; add variants and sizes, never change existing ones):
@@ -296,12 +300,12 @@ Home-only hooks, driven by view modules rather than `PageMotion`:
 
 How I work hooks, driven by `initPhases` (`src/lib/motion/phases.ts`) through `mountMotion`:
 
-| Attribute               | On                   | Effect                                                                     |
-| ----------------------- | -------------------- | -------------------------------------------------------------------------- |
-| `data-phases`           | The phases container | `initPhases` root                                                          |
-| `data-phase`            | Each phase `<li>`    | Rendered with `data-active`; with motion, active only while it crosses 60% |
-| `data-phases-list`      | The `<ol>`           | Trigger of the rail fill                                                   |
-| `data-phases-rail-fill` | The rail's fill      | `scaleY 0 → 1` scrubbed `top 60%` → `bottom 60%`                           |
+| Attribute               | On                   | Effect                                                                                        |
+| ----------------------- | -------------------- | --------------------------------------------------------------------------------------------- |
+| `data-phases`           | The phases container | `initPhases` root; gets `data-live` once built, which turns on the dot and number transitions |
+| `data-phase`            | Each phase `<li>`    | Rendered with `data-active`; with motion, active only while it crosses 60%                    |
+| `data-phases-list`      | The `<ol>`           | Trigger of the rail fill                                                                      |
+| `data-phases-rail-fill` | The rail's fill      | `scaleY 0 → 1` scrubbed `top 60%` → `bottom 60%`                                              |
 
 About timeline hooks, driven by `initTimeline` (`src/lib/motion/timeline.ts`) through `mountMotion`:
 

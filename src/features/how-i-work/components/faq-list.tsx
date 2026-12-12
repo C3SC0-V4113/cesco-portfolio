@@ -15,9 +15,9 @@ interface FaqListProps {
 }
 
 /**
- * The FAQ disclosure list. Closed answers stay in the document
- * (`hiddenUntilFound`), so they are server-rendered and the browser's
- * find-in-page can open them.
+ * The FAQ disclosure list. Answers are server-rendered, and once the island
+ * hydrates closed ones stay in the document as `hidden="until-found"`
+ * (`hiddenUntilFound`), so the browser's find-in-page can open them.
  */
 export function FaqList({ items }: FaqListProps) {
   return (

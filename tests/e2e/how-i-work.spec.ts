@@ -40,7 +40,7 @@ const locales = [
   },
 ] as const;
 
-/** The FAQ is a `client:visible` island; Astro drops `ssr` once it has hydrated. */
+/** The FAQ is a `client:idle` island; Astro drops `ssr` once it has hydrated. */
 async function waitForFaq(page: Page) {
   const island = page
     .locator('astro-island')
