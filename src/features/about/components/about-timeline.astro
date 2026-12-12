@@ -1,5 +1,6 @@
 ---
 import DraftNote from '@/components/common/draft-note.astro';
+import { aboutDrafts, reportAboutDrafts } from '@/features/about/server/drafts';
 import { messages, type Locale } from '@/i18n/messages';
 
 interface Props {
@@ -8,6 +9,8 @@ interface Props {
 
 const { locale } = Astro.props;
 const t = messages[locale].about.timeline;
+const isDraft = aboutDrafts.includes('timeline');
+reportAboutDrafts();
 ---
 
 <section
@@ -24,7 +27,7 @@ const t = messages[locale].about.timeline;
           </span>
         </span>
       </h2>
-      <DraftNote />
+      {isDraft && <DraftNote />}
     </div>
     <div data-timeline class="relative ps-10">
       <span

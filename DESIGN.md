@@ -183,7 +183,8 @@ and `text-stroke-<colour>` to change the stroke, e.g.
   development, and the figure is `aria-hidden`), the bio, the stage timeline, the stack chips, the
   "Outside of code" card (a stretched "Ir a Checkpoint" link to `siteConfig.checkpoint`, same tab,
   with the Cesco seal drifting at `data-speed="0.2"`) and the CTA band. The bio and the timeline
-  carry `<DraftNote />` until the owner confirms the biography.
+  carry `<DraftNote />` while `bio` and `timeline` are listed in `aboutDrafts`
+  (`src/features/about/server/drafts.ts`; `astro build` warns once about them instead).
 - **Accordion** (`src/components/ui/accordion.tsx`): the FAQ uses `size="lg"` on
   `AccordionTrigger` (64px minimum, `text-lg`) and `AccordionContent` (`text-base`,
   `muted-foreground`, 60ch, no height animation under reduced motion: `motion-reduce:animate-none`
