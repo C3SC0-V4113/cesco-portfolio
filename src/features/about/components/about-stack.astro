@@ -8,11 +8,13 @@ interface Props {
 const { locale } = Astro.props;
 const t = messages[locale].about.stack;
 
-/** Product names, the same in every locale. */
+/**
+ * Product names, the same in every locale. The sketch also listed React
+ * Router; it is left out because none of the owner's projects use it.
+ */
 const tools = [
   'Astro',
   'Next.js',
-  'React Router',
   'React',
   'TypeScript',
   'Tailwind CSS',
