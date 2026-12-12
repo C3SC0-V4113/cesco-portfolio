@@ -260,6 +260,103 @@ export const es = {
     draft: 'borrador',
   },
   start: {
+    meta: {
+      title: 'Empezar un proyecto · Francisco Valle',
+      description:
+        'Cinco pasos cortos para entender tu proyecto. No necesitas saber de tecnología. Con esto te escribo para conocerlo y después te envío una propuesta.',
+    },
+    eyebrow: 'Empezar un proyecto',
+    title: 'Cuéntame qué quieres construir',
+    lede: 'Cinco pasos cortos para entender tu proyecto. No necesitas saber de tecnología. Con esto te escribo para conocerlo y después te envío una propuesta.',
+    noscript:
+      'Este formulario necesita JavaScript para funcionar. Actívalo en tu navegador y recarga la página.',
+    formLabel: 'Cuéntame tu proyecto',
+    progress: {
+      /** `{step}` and `{total}` are replaced by the wizard. */
+      step: 'Paso {step} de {total}',
+      done: 'Listo',
+    },
+    draft: {
+      saved: 'Borrador guardado en este navegador',
+      restored: 'Retomaste tu borrador',
+    },
+    nav: {
+      back: 'Atrás',
+      next: 'Continuar',
+      submit: 'Enviar',
+      submitting: 'Enviando…',
+    },
+    optional: '(opcional)',
+    projectType: {
+      title: '¿Qué tienes en mente?',
+      hint: 'Elige lo más cercano. No tiene que ser exacto.',
+      options: {
+        new: { title: 'Algo nuevo', body: 'Empezar desde cero.' },
+        improve: { title: 'Mejorar lo que ya tengo', body: 'Rediseñar, acelerar o ampliar.' },
+        organize: {
+          title: 'Ordenar cómo trabajamos',
+          body: 'Clientes, ventas, procesos internos.',
+        },
+        unsure: { title: 'Todavía no lo sé', body: 'Lo vemos juntos.' },
+      },
+    },
+    project: {
+      title: 'Tu proyecto',
+      business: '¿Qué hace tu negocio o proyecto?',
+      audience: '¿Quién lo va a usar?',
+      audienceHint: 'Por ejemplo: clientes que buscan tus servicios, tu equipo interno.',
+      currentSite: 'Sitio actual, si existe',
+      currentSitePlaceholder: 'https://',
+    },
+    assets: {
+      title: '¿Qué tienes ya?',
+      hint: 'Marca todo lo que aplique. Me ayuda a entender el tamaño del trabajo.',
+      options: {
+        brand: 'Logo y colores',
+        copy: 'Textos',
+        media: 'Fotos o videos',
+        domain: 'Dominio',
+        integrations: 'Sistemas que conectar',
+        nothing: 'Nada todavía',
+      },
+      notes: '¿Algo más que deba saber?',
+    },
+    goal: {
+      title: '¿Qué debe lograr?',
+      goal: 'Si todo sale bien, ¿qué cambia para ti?',
+      hint: 'Por ejemplo: recibir más solicitudes, publicar cada semana sin ayuda, dejar de usar hojas de cálculo.',
+    },
+    contact: {
+      title: 'Contacto y resumen',
+      name: 'Tu nombre',
+      email: 'Correo',
+      honeypot: 'Empresa (deja este campo vacío)',
+    },
+    summary: {
+      title: 'Revisa antes de enviar',
+      edit: 'Editar',
+      /** `{label}` is replaced by the row's label. */
+      editLabel: 'Editar {label}',
+      empty: 'Sin indicar',
+      labels: {
+        projectType: 'Tienes en mente',
+        business: 'Tu proyecto',
+        audience: 'Lo usará',
+        currentSite: 'Sitio actual',
+        assets: 'Tienes',
+        goal: 'Debe lograr',
+      },
+    },
+    submitError: {
+      title: 'No se pudo enviar',
+      body: 'Tus respuestas siguen aquí. Vuelve a intentarlo en un momento.',
+      retry: 'Reintentar',
+    },
+    done: {
+      title: 'Recibido',
+      body: 'Gracias. Te escribo para conocer el proyecto y, con eso, te envío una propuesta pensada para él.',
+      restart: 'Empezar de nuevo',
+    },
     /** Validation messages, keyed by the codes `startSubmissionSchema` reports. */
     errors: {
       projectTypeRequired: 'Elige una opción para continuar. Si dudas, marca «Todavía no lo sé».',
@@ -543,6 +640,97 @@ export const en = {
     draft: 'draft',
   },
   start: {
+    meta: {
+      title: 'Start a project · Francisco Valle',
+      description:
+        "Five short steps to understand your project. You don't need to know about technology. With this, I'll reach out to learn more and then send you a proposal.",
+    },
+    eyebrow: 'Start a project',
+    title: 'Tell me what you want to build',
+    lede: "Five short steps to understand your project. You don't need to know about technology. With this, I'll reach out to learn more and then send you a proposal.",
+    noscript: 'This form needs JavaScript to work. Turn it on in your browser and reload the page.',
+    formLabel: 'Tell me about your project',
+    progress: {
+      step: 'Step {step} of {total}',
+      done: 'Done',
+    },
+    draft: {
+      saved: 'Draft saved in this browser',
+      restored: 'You picked up your draft',
+    },
+    nav: {
+      back: 'Back',
+      next: 'Continue',
+      submit: 'Send',
+      submitting: 'Sending…',
+    },
+    optional: '(optional)',
+    projectType: {
+      title: 'What do you have in mind?',
+      hint: "Pick the closest one. It doesn't have to be exact.",
+      options: {
+        new: { title: 'Something new', body: 'Start from scratch.' },
+        improve: { title: 'Improve what I have', body: 'Redesign, speed up or expand.' },
+        organize: { title: 'Organize how we work', body: 'Clients, sales, internal processes.' },
+        unsure: { title: "I don't know yet", body: "We'll figure it out together." },
+      },
+    },
+    project: {
+      title: 'Your project',
+      business: 'What does your business or project do?',
+      audience: 'Who will use it?',
+      audienceHint: 'For example: clients looking for your services, your internal team.',
+      currentSite: 'Current site, if there is one',
+      currentSitePlaceholder: 'https://',
+    },
+    assets: {
+      title: 'What do you already have?',
+      hint: 'Check everything that applies. It helps me understand the size of the work.',
+      options: {
+        brand: 'Logo and colors',
+        copy: 'Copy',
+        media: 'Photos or videos',
+        domain: 'Domain',
+        integrations: 'Systems to connect',
+        nothing: 'Nothing yet',
+      },
+      notes: 'Anything else I should know?',
+    },
+    goal: {
+      title: 'What should it achieve?',
+      goal: 'If everything goes well, what changes for you?',
+      hint: 'For example: get more requests, publish every week without help, stop using spreadsheets.',
+    },
+    contact: {
+      title: 'Contact and summary',
+      name: 'Your name',
+      email: 'Email',
+      honeypot: 'Company (leave this field empty)',
+    },
+    summary: {
+      title: 'Review before sending',
+      edit: 'Edit',
+      editLabel: 'Edit {label}',
+      empty: 'Not specified',
+      labels: {
+        projectType: 'You have in mind',
+        business: 'Your project',
+        audience: 'Who will use it',
+        currentSite: 'Current site',
+        assets: 'You have',
+        goal: 'It should achieve',
+      },
+    },
+    submitError: {
+      title: "It couldn't be sent",
+      body: 'Your answers are still here. Try again in a moment.',
+      retry: 'Try again',
+    },
+    done: {
+      title: 'Received',
+      body: "Thanks. I'll reach out to learn about the project and, with that, send you a proposal made for it.",
+      restart: 'Start over',
+    },
     errors: {
       projectTypeRequired:
         'Pick an option to continue. If you\'re unsure, choose "I don\'t know yet".',
