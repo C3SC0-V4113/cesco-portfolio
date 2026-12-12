@@ -63,6 +63,9 @@ sección: escribir el capítulo, quitar `draft` del `<Chapter … draft>` y quit
 - [ ] **«6 laboratorios» en Dónde está el foco.** El hero del propio sitio (repositorio
       `where-is-the-focus`, no este) promete 6 laboratorios y solo existen algunos. Corregirlo allá
       y luego volver a tomar las capturas (sección 3); el texto del caso en este repo no da un número.
+- [ ] **Enlace público de Lumen.** El caso enlaza `links.live` a
+      `https://lumen-staging.cescovalledev.workers.dev` (el staging). Confirmar que está bien
+      mostrarlo en público o quitarlo de `src/content/projects/{es,en}/lumen.mdx`.
 
 ### Cómo trabajo (aviso `[how]`)
 
@@ -96,6 +99,15 @@ sección: escribir el capítulo, quitar `draft` del `<Chapter … draft>` y quit
   - en `errors`, los de longitud máxima (`businessTooLong`, `audienceTooLong`, `notesTooLong`,
     `goalTooLong`, `nameTooLong`), `verificationRequired`, `spamDetected` e `invalidCharacters`.
 
+### Otros textos que redactó el agente
+
+- [ ] **Página 404**: `notFound` en `src/i18n/messages.ts` (título, descripción, «Esta página no
+      existe.», el párrafo y los dos enlaces), es y en.
+- [ ] **Título de los casos**: `project.metaTitle` («{title} · Caso de estudio · Francisco Valle» /
+      «… · Case study · …»), el título de pestaña y de buscadores de cada caso.
+- [ ] **Pie de la tarjeta Open Graph**: «Trabajo · Cómo trabajo · Sobre mí» y `cescovalle.com`
+      (`src/pages/og/[card].astro`). Si cambia, regenerar las imágenes (abajo).
+
 ## 3. Datos personales y capturas
 
 - [ ] **Foto, LinkedIn y CV** en `src/config/site.ts`: `photo` (importar la imagen desde
@@ -110,5 +122,8 @@ sección: escribir el capítulo, quitar `draft` del `<Chapter … draft>` y quit
       `node scripts/capture-screenshots.ts 'cesco-ui/home=https://ui.cescovalle.com/' …` (ver
       README, «Project screenshots», y los nombres que importa cada MDX en `cover`, `coverDark` y
       `shots`).
+- [ ] **Portada de Cesco UI recortada.** En la tarjeta de inicio y en la de Trabajo la captura
+      `src/assets/projects/cesco-ui/home-*.jpg` corta la barra lateral por la izquierda. Volver a
+      tomarla o elegir un encuadre que muestre la barra completa.
 - [ ] **Imágenes Open Graph** (`public/og/og-es.png`, `og-en.png`). Ya están generadas; si cambias
       el titular de la portada o el nombre, regenerarlas con `node scripts/capture-og.ts`.
