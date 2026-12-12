@@ -172,4 +172,25 @@ describe('with motion allowed', () => {
     }
     expect(motionMock.contextReverts).toHaveLength(4);
   });
+
+  it('buildPageMotion keeps and reverts the helpers that built when one throws', () => {
+    const error = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const realContext = motionMock.gsap.context.getMockImplementation();
+    // The second context is initReveal's.
+    motionMock.gsap.context.mockImplementationOnce(realContext!).mockImplementationOnce(() => {
+      throw new Error('broken section');
+    });
+    document.documentElement.setAttribute(MOTION_PENDING_ATTRIBUTE, '');
+
+    const teardown = buildPageMotion(document);
+
+    expect(document.documentElement.hasAttribute(MOTION_PENDING_ATTRIBUTE)).toBe(false);
+    expect(error).toHaveBeenCalledOnce();
+    expect(motionMock.contextReverts).toHaveLength(3);
+
+    teardown();
+    for (const revert of [...motionMock.contextReverts, ...motionMock.matchMediaReverts]) {
+      expect(revert).toHaveBeenCalledOnce();
+    }
+  });
 });

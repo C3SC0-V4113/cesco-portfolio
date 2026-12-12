@@ -4,16 +4,32 @@ import { initParallax } from '@/lib/motion/parallax';
 import { initReveal } from '@/lib/motion/reveal';
 import { initScrollShape } from '@/lib/motion/scroll-shape';
 
+const initializers = [initEnter, initReveal, initParallax, initScrollShape];
+
 /**
  * Builds every attribute-driven animation under `root`, then releases the
  * hidden-before-animate guard. Each helper is a no-op under reduced motion,
  * so this also serves as the "show everything" path. Returns one teardown that
  * reverts all of them.
+ *
+ * A helper that throws is reported and skipped: the others still build and
+ * are still reverted, and the guard is released either way, so one broken
+ * section never leaves the page hidden or leaks triggers.
  */
 export function buildPageMotion(root: ParentNode): () => void {
-  const teardowns = [initEnter(root), initReveal(root), initParallax(root), initScrollShape(root)];
+  const teardowns: (() => void)[] = [];
 
-  document.documentElement.removeAttribute(MOTION_PENDING_ATTRIBUTE);
+  try {
+    for (const init of initializers) {
+      try {
+        teardowns.push(init(root));
+      } catch (error) {
+        console.error('Page motion helper failed to build', error);
+      }
+    }
+  } finally {
+    document.documentElement.removeAttribute(MOTION_PENDING_ATTRIBUTE);
+  }
 
   return () => {
     for (const teardown of teardowns.reverse()) teardown();
