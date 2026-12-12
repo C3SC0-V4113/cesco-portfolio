@@ -73,6 +73,14 @@
   --stage-success: #97cda1;
   --stage-success-ring: oklch(0.6 0.12 150 / 0.3);
 
+  /* 3D "//" mark on the stage (same in both themes, like the stage text) */
+  --stage-mark: #293f8f;
+  --stage-mark-back: #132257;
+  --stage-mark-front-from: #c5d5ff;
+  --stage-mark-front-to: #4461be;
+  --stage-mark-highlight: oklch(1 0 0 / 0.25);
+  --stage-mark-floor: oklch(0.6 0.2 268 / 0.45);
+
   /* light button on the cobalt CTA band (same in both themes) */
   --on-primary: #ffffff;
   --on-primary-foreground: #111f63;
@@ -214,6 +222,13 @@
 
   /* Narrow phones: the header language switch collapses below this width. */
   --breakpoint-xs: 30rem;
+  /* Case cards go two-up from here. */
+  --breakpoint-cards: 56rem;
+  /* Two-column splits (home hero, how band); also the data-speed parallax threshold. */
+  --breakpoint-split: 60rem;
+
+  /* Depth of the 3D "//" mark on the home stage. */
+  --perspective-mark: 900px;
 
   --tracking-display: 0.06em;
 
@@ -267,6 +282,42 @@
   --text-display-case--letter-spacing: -0.04em;
   --text-display-case--font-weight: 600;
 
+  /* Home how band h2 (pair with max-w-[14ch]). */
+  --text-heading-band: clamp(2rem, 3vw + 1rem, 3.25rem);
+  --text-heading-band--line-height: 1.05;
+  --text-heading-band--letter-spacing: -0.035em;
+  --text-heading-band--font-weight: 600;
+
+  /* Step titles in the home how band. */
+  --text-heading-step: clamp(1.5rem, 1.5vw + 1rem, 2.125rem);
+  --text-heading-step--line-height: 1.15;
+  --text-heading-step--letter-spacing: -0.025em;
+  --text-heading-step--font-weight: 600;
+
+  /* Case card title. */
+  --text-heading-card: 1.25rem;
+  --text-heading-card--line-height: 1.3;
+  --text-heading-card--letter-spacing: -0.015em;
+  --text-heading-card--font-weight: 600;
+
+  /* Step body in the how band. */
+  --text-body-lg: 1.0625rem;
+  --text-body-lg--line-height: 1.6;
+
+  /* The how band's step number (01–04), one line tall. */
+  --text-display-number: clamp(5rem, 9vw, 8.5rem);
+  --text-display-number--line-height: 1;
+  --text-display-number--letter-spacing: -0.05em;
+  --text-display-number--font-weight: 600;
+
+  /* Decorative "//" glyphs behind bands. */
+  --text-deco-band: clamp(14rem, 34vw, 32rem);
+  --text-deco-band--line-height: 1;
+  --text-deco-band--letter-spacing: -0.08em;
+  --text-deco-cta: clamp(10rem, 22vw, 20rem);
+  --text-deco-cta--line-height: 1;
+  --text-deco-cta--letter-spacing: -0.08em;
+
   /* Closing CTA h2 (pair with max-w-[14ch]). */
   --text-display-cta: clamp(2.25rem, 4vw + 1rem, 4rem);
   --text-display-cta--line-height: 1.02;
@@ -319,7 +370,75 @@
    */
   [data-motion-pending] [data-motion='enter'],
   [data-motion-pending] [data-motion='hero'],
-  [data-motion-pending] [data-motion-lede] {
+  [data-motion-pending] [data-motion-lede],
+  [data-motion-pending] [data-hero-mark],
+  [data-motion-pending] [data-stage-glow] {
     visibility: hidden;
+  }
+
+  /* The cobalt focus ring disappears on dark and cobalt bands. */
+  [data-surface='stage'] :focus-visible {
+    outline-color: var(--stage-accent);
+  }
+  [data-surface='accent'] :focus-visible {
+    outline-color: var(--primary-foreground);
+  }
+}
+
+/*
+ * Home stage glow: a radial light plus a 64px grid that fades out from the
+ * same spot. Gradients, the pseudo-element grid and the mask have no utility.
+ */
+@layer components {
+  [data-stage-glow] {
+    background: radial-gradient(560px circle at 74% 46%, var(--stage-glow), transparent 70%);
+  }
+  [data-stage-glow]::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(to right, var(--stage-border) 1px, transparent 1px),
+      linear-gradient(to bottom, var(--stage-border) 1px, transparent 1px);
+    background-size: 64px 64px;
+    mask-image: radial-gradient(70% 60% at 70% 50%, black, transparent);
+    opacity: 0.55;
+  }
+
+  /*
+   * 3D "//" mark: each bar is a stack of seven slanted layers, 3px apart in
+   * depth. Layer 0 is the lit front face, layer 6 the darkest back.
+   */
+  [data-hero-mark] [data-layer] {
+    background: var(--stage-mark);
+    transform: skewX(-22deg) translateZ(calc(var(--layer-depth, 0) * -3px));
+  }
+  [data-hero-mark] [data-layer='0'] {
+    --layer-depth: 0;
+    background: linear-gradient(160deg, var(--stage-mark-front-from), var(--stage-mark-front-to));
+    box-shadow: inset 0 1px 0 var(--stage-mark-highlight);
+  }
+  [data-hero-mark] [data-layer='1'] {
+    --layer-depth: 1;
+  }
+  [data-hero-mark] [data-layer='2'] {
+    --layer-depth: 2;
+  }
+  [data-hero-mark] [data-layer='3'] {
+    --layer-depth: 3;
+  }
+  [data-hero-mark] [data-layer='4'] {
+    --layer-depth: 4;
+  }
+  [data-hero-mark] [data-layer='5'] {
+    --layer-depth: 5;
+  }
+  [data-hero-mark] [data-layer='6'] {
+    --layer-depth: 6;
+    background: var(--stage-mark-back);
+  }
+  [data-hero-mark] [data-mark-floor] {
+    background: radial-gradient(closest-side, var(--stage-mark-floor), transparent);
+    transform: rotateX(80deg);
   }
 }

@@ -78,7 +78,10 @@ stay dark in both themes:
 | `stage-success-ring` | Ring around that dot     | `oklch(0.6 0.12 150 / .3)`  | same                      |
 
 The cobalt CTA band's light button uses `on-primary` (`#ffffff`), `on-primary-foreground`
-(`#111f63`) and `on-primary-hover` (`#e8efff`), the same in both themes.
+(`#111f63`) and `on-primary-hover` (`#e8efff`), the same in both themes. The 3D `//` mark on the
+home stage paints with `--stage-mark`, `--stage-mark-back`, `--stage-mark-front-from/-to`,
+`--stage-mark-highlight` and `--stage-mark-floor`; they are only read by the `[data-layer]` and
+`[data-mark-floor]` rules in `global.css`, so they have no utility.
 
 Other tokens: `shadow-surface` (the sketch shadow, heavier in dark), `rounded-md` 8px,
 `rounded-lg` 12px, `rounded-sm` 6px, `ease-out` = `cubic-bezier(0.23, 1, 0.32, 1)`, breakpoint
