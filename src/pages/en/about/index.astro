@@ -1,0 +1,11 @@
+---
+import AboutPage from '@/features/about/components/about-page.astro';
+import { messages } from '@/i18n/messages';
+import BaseLayout from '@/layouts/base-layout.astro';
+
+const t = messages.en.about.meta;
+---
+
+<BaseLayout routeKey="about" title={t.title} description={t.description}>
+  <AboutPage locale="en" />
+</BaseLayout>

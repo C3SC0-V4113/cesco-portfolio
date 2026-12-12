@@ -173,6 +173,73 @@ export const es = {
       body: 'Cuéntame de qué trata en cinco pasos. Es la primera fase, y no te compromete a nada.',
     },
   },
+  about: {
+    meta: {
+      title: 'Sobre mí · Francisco Valle',
+      description:
+        'Ingeniero en Ciencias de la Computación y desarrollador fullstack en San Salvador, El Salvador. Mi fuerte es el frontend, con React y TypeScript.',
+    },
+    eyebrow: 'Sobre mí',
+    titleLines: ['Hola, soy', 'Francisco.'],
+    lede: 'Ingeniero en Ciencias de la Computación y desarrollador fullstack en San Salvador, El Salvador. Mi fuerte es el frontend, con React y TypeScript. Diseño y construyo sitios y sistemas, y cuido que funcionen igual de bien el primer día que un año después.',
+    portrait: {
+      alt: 'Francisco Valle',
+      placeholder: 'Tu foto',
+      placeholderLabel: 'Foto de Francisco (pendiente)',
+    },
+    bio: {
+      title: 'Por qué hago esto',
+      paragraphs: [
+        'En 2019 entré a la Universidad Don Bosco a estudiar Ingeniería en Ciencias de la Computación, de la que me gradué en 2024. Desde el principio supe que lo mío era crear aplicaciones. Me enganché con la programación orientada a objetos y las estructuras de datos, y en el segundo año descubrí la web.',
+        'Desde 2022 trabajo como desarrollador. Mi fuerte es el frontend web, pero he llevado proyectos fullstack, algunos completamente solo, y también he hecho aplicaciones móviles nativas. Eso me ayuda a entender un proyecto de punta a punta.',
+        'Me importa que lo que construyo se vea bien en cualquier pantalla, que cualquiera pueda usarlo y que sea seguro. Por eso sigo aprendiendo, proyecto tras proyecto.',
+      ],
+    },
+    timeline: {
+      title: 'Trayectoria',
+      items: [
+        {
+          when: '2019',
+          title: 'Ciencias de la Computación',
+          body: 'Entré a la Universidad Don Bosco y desde el primer día me gustó crear aplicaciones. Ahí aprendí programación orientada a objetos y estructuras de datos.',
+        },
+        {
+          when: '2020',
+          title: 'La web',
+          body: 'En el segundo año empecé a desarrollar aplicaciones web, y desde entonces no he parado.',
+        },
+        {
+          when: '2022',
+          title: 'Desarrollador profesional',
+          body: 'Desde mediados de 2022 trabajo en proyectos reales, primero para una empresa canadiense, en remoto desde El Salvador, con Gatsby, Next.js y TypeScript. Mi fuerte es el frontend web, con experiencia en apps móviles nativas y backend.',
+        },
+        {
+          when: '2024',
+          title: 'Ingeniero',
+          body: 'Me gradué de Ingeniería en Ciencias de la Computación en la Universidad Don Bosco.',
+        },
+        {
+          when: 'Ahora',
+          title: 'Proyectos propios y en equipo',
+          body: 'Trabajo como desarrollador fullstack en un estudio de diseño y desarrollo, y construyo proyectos propios como Checkpoint, mi blog con gestor propio.',
+        },
+      ],
+    },
+    stack: {
+      title: 'Con qué trabajo',
+      lede: 'Lo que uso en Checkpoint y en mis proyectos recientes, según lo que pida cada uno.',
+    },
+    outside: {
+      eyebrow: 'Fuera del código',
+      title: 'También escribo sobre videojuegos.',
+      body: 'Como Cesco, publico análisis en Checkpoint y transmito en Twitch.',
+      link: 'Ir a Checkpoint',
+    },
+    cta: {
+      title: '¿Trabajamos juntos?',
+      body: 'Cuéntame de qué trata tu proyecto en cinco pasos.',
+    },
+  },
   project: {
     ownProject: 'Proyecto propio',
     inProgress: 'En desarrollo',
@@ -368,6 +435,73 @@ export const en = {
     cta: {
       title: 'Shall we start by understanding your project?',
       body: "Tell me about it in five steps. It's the first phase, and it doesn't commit you to anything.",
+    },
+  },
+  about: {
+    meta: {
+      title: 'About · Francisco Valle',
+      description:
+        'Computer Science engineer and fullstack developer in San Salvador, El Salvador. My strength is frontend, with React and TypeScript.',
+    },
+    eyebrow: 'About',
+    titleLines: ["Hi, I'm", 'Francisco.'],
+    lede: 'Computer Science engineer and fullstack developer in San Salvador, El Salvador. My strength is frontend, with React and TypeScript. I design and build sites and systems, and make sure they work as well on day one as they do a year later.',
+    portrait: {
+      alt: 'Francisco Valle',
+      placeholder: 'Your photo',
+      placeholderLabel: 'Photo of Francisco (pending)',
+    },
+    bio: {
+      title: 'Why I do this',
+      paragraphs: [
+        'In 2019 I started Computer Science Engineering at Universidad Don Bosco, and I graduated in 2024. From the start I knew building applications was my thing. I got hooked on object-oriented programming and data structures, and in my second year I discovered the web.',
+        "I've worked as a developer since 2022. My strength is frontend web, but I've led fullstack projects, some entirely on my own, and I've also built native mobile apps. That helps me understand a project end to end.",
+        "I care that what I build looks good on any screen, that anyone can use it, and that it's secure. That's why I keep learning, project after project.",
+      ],
+    },
+    timeline: {
+      title: 'Journey',
+      items: [
+        {
+          when: '2019',
+          title: 'Computer Science',
+          body: "I started at Universidad Don Bosco, and from day one I loved building applications. That's where I learned object-oriented programming and data structures.",
+        },
+        {
+          when: '2020',
+          title: 'The web',
+          body: "In my second year I started building web applications, and I haven't stopped since.",
+        },
+        {
+          when: '2022',
+          title: 'Professional developer',
+          body: "Since mid-2022 I've worked on real projects, first for a Canadian company, remotely from El Salvador, with Gatsby, Next.js and TypeScript. My strength is frontend web, with experience in native mobile apps and backend.",
+        },
+        {
+          when: '2024',
+          title: 'Engineer',
+          body: 'I graduated in Computer Science Engineering from Universidad Don Bosco.',
+        },
+        {
+          when: 'Now',
+          title: 'Personal and team projects',
+          body: 'I work as a fullstack developer at a design and development studio, and I build my own projects like Checkpoint, my blog with its own CMS.',
+        },
+      ],
+    },
+    stack: {
+      title: 'What I work with',
+      lede: 'What I use in Checkpoint and my recent projects, depending on what each one needs.',
+    },
+    outside: {
+      eyebrow: 'Outside of code',
+      title: 'I also write about video games.',
+      body: 'As Cesco, I publish analyses on Checkpoint and stream on Twitch.',
+      link: 'Go to Checkpoint',
+    },
+    cta: {
+      title: 'Shall we work together?',
+      body: 'Tell me about your project in five steps.',
     },
   },
   project: {

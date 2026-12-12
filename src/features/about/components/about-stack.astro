@@ -1,0 +1,52 @@
+---
+import { messages, type Locale } from '@/i18n/messages';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = messages[locale].about.stack;
+
+/** Product names, the same in every locale. */
+const tools = [
+  'Astro',
+  'Next.js',
+  'React Router',
+  'React',
+  'TypeScript',
+  'Tailwind CSS',
+  'shadcn/ui',
+  'GSAP',
+  'Drizzle',
+  'Tiptap',
+  'Cloudflare Workers',
+  'D1',
+  'R2',
+  'KV',
+  'Cloudflare Access',
+  'Playwright',
+  'Vitest',
+];
+---
+
+<section
+  aria-labelledby="about-stack-title"
+  class="mx-auto grid w-full max-w-300 gap-7 px-4 pt-22 pb-10 md:px-8"
+>
+  <div class="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
+    <h2 id="about-stack-title" data-motion="reveal" class="text-heading-section">
+      <span data-mask class="mask-line">
+        <span data-mask-inner class="block">
+          {t.title}
+        </span>
+      </span>
+    </h2>
+    <p class="max-w-[48ch] text-muted-foreground">{t.lede}</p>
+  </div>
+  <ul class="flex flex-wrap gap-2">
+    {tools.map((tool) => (
+      <li class="rounded-full border px-3.5 py-2 font-mono text-sm">{tool}</li>
+    ))}
+  </ul>
+</section>

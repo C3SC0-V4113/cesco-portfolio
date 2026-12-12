@@ -1,0 +1,65 @@
+---
+import DraftNote from '@/components/common/draft-note.astro';
+import { messages, type Locale } from '@/i18n/messages';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = messages[locale].about.timeline;
+---
+
+<section
+  data-surface="stage"
+  aria-labelledby="about-timeline-title"
+  class="bg-stage py-18 text-stage-foreground split:py-24"
+>
+  <div class="mx-auto grid w-full max-w-300 gap-8 px-4 md:px-8">
+    <div class="flex flex-wrap items-start gap-3">
+      <h2 id="about-timeline-title" data-motion="reveal" class="text-heading-section">
+        <span data-mask class="mask-line">
+          <span data-mask-inner class="block">
+            {t.title}
+          </span>
+        </span>
+      </h2>
+      <DraftNote />
+    </div>
+    <div data-timeline class="relative ps-10">
+      <span
+        aria-hidden="true"
+        class="absolute start-1.5 top-3 bottom-3 w-0.5 rounded-full bg-stage-border"
+      >
+        <span
+          data-timeline-fill
+          class="block h-full origin-top rounded-full bg-stage-accent"
+        ></span>
+      </span>
+      <ol data-timeline-list>
+        {t.items.map((item) => (
+          <li
+            data-timeline-item
+            data-active
+            class="group/item relative grid max-w-[60ch] gap-1.5 py-6"
+          >
+            <span
+              aria-hidden="true"
+              class="absolute -start-10 top-7.5 size-3.5 rounded-full border-2 border-stage-border bg-stage transition-colors duration-300 ease-out group-data-active/item:border-stage-accent group-data-active/item:bg-stage-accent"
+            />
+            <span class="font-mono text-eyebrow text-stage-accent uppercase">{item.when}</span>
+            <h3 class="text-heading-item text-stage-foreground">{item.title}</h3>
+            <p class="text-stage-muted">{item.body}</p>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { mountMotion } from '@/lib/motion/lifecycle';
+  import { initTimeline } from '@/lib/motion/timeline';
+
+  mountMotion(initTimeline);
+</script>

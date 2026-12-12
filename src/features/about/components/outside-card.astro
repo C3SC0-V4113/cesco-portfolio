@@ -1,0 +1,42 @@
+---
+import { buttonVariants } from '@/components/ui/button';
+import { siteConfig } from '@/config/site';
+import CescoSeal from '@/features/about/components/cesco-seal.astro';
+import { messages, type Locale } from '@/i18n/messages';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = messages[locale].about.outside;
+---
+
+<section aria-labelledby="about-outside-title" class="mx-auto w-full max-w-300 px-4 md:px-8">
+  <div
+    data-outside-card
+    class="relative isolate mt-8 mb-22 grid justify-items-start gap-3 overflow-hidden rounded-lg border bg-muted px-6 py-10 transition-colors duration-200 ease-out hover:border-border-strong md:p-14"
+  >
+    <CescoSeal
+      speed="0.2"
+      class="pointer-events-none absolute -end-10 -bottom-17.5 -z-10 w-75 text-primary opacity-10"
+    />
+    <p class="font-mono text-eyebrow text-muted-foreground uppercase">{t.eyebrow}</p>
+    <h2 id="about-outside-title" class="max-w-[18ch] text-heading-section">
+      {t.title}
+    </h2>
+    <p class="max-w-[48ch] text-muted-foreground">{t.body}</p>
+    <a
+      href={siteConfig.checkpoint}
+      class:list={[
+        buttonVariants({ variant: 'link-arrow', size: 'inline' }),
+        'mt-1 after:absolute after:inset-0 after:rounded-lg',
+      ]}
+    >
+      {t.link}
+      <span data-arrow aria-hidden="true">
+        →
+      </span>
+    </a>
+  </div>
+</section>
