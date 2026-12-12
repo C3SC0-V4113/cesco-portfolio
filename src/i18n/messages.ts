@@ -246,6 +246,8 @@ export const es = {
     ownProject: 'Proyecto propio',
     inProgress: 'En desarrollo',
     viewCase: 'Ver caso',
+    /** Document title of a case page; `{title}` is the project name. */
+    metaTitle: '{title} · Caso de estudio · Francisco Valle',
     breadcrumbLabel: 'Ruta',
     chaptersLabel: 'Capítulos del caso',
     facts: {
@@ -640,6 +642,7 @@ export const en = {
     ownProject: 'Personal project',
     inProgress: 'In progress',
     viewCase: 'View case',
+    metaTitle: '{title} · Case study · Francisco Valle',
     breadcrumbLabel: 'Breadcrumb',
     chaptersLabel: 'Case chapters',
     facts: {
