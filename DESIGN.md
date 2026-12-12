@@ -74,6 +74,11 @@ stay dark in both themes:
 | `stage-button`       | Button on a band         | `#26282c`                   | `#132257`                 |
 | `stage-button-hover` | Button hover on a band   | `#37393e`                   | `#1f3277`                 |
 | `stage-glow`         | Glow behind band content | `oklch(0.55 0.2 268 / .55)` | `oklch(0.6 0.2 268 / .5)` |
+| `stage-success`      | Availability dot on band | `#97cda1`                   | `#97cda1`                 |
+| `stage-success-ring` | Ring around that dot     | `oklch(0.6 0.12 150 / .3)`  | same                      |
+
+The cobalt CTA band's light button uses `on-primary` (`#ffffff`), `on-primary-foreground`
+(`#111f63`) and `on-primary-hover` (`#e8efff`), the same in both themes.
 
 Other tokens: `shadow-surface` (the sketch shadow, heavier in dark), `rounded-md` 8px,
 `rounded-lg` 12px, `rounded-sm` 6px, `ease-out` = `cubic-bezier(0.23, 1, 0.32, 1)`, breakpoint
@@ -119,8 +124,17 @@ stay defined for shadcn components.
   - `size="cta"`: 40px tall, 18px inline padding, `text-control`, `rounded-md` (header CTA).
   - `size="touch"`: the same at 44px, for primary controls in page content.
   - `size="icon-cta"`: 40px square icon button that lines up with the CTA (theme toggle).
-  - Still to add when a page first needs them: the sketch's `line`, `stage` and `on-accent`
-    variants and the `link-arrow` style.
+  - `variant="stage"`: `stage-button` fill and `stage-foreground` text for dark stage bands,
+    focus ring on `stage-accent`.
+  - `variant="on-accent"`: white fill with deep cobalt text (`on-primary`,
+    `on-primary-foreground`, hover `on-primary-hover`) for the cobalt CTA band; white focus ring.
+  - `variant="line"`: transparent with an `input` border, `border-strong` on hover.
+  - `variant="link-arrow"` / `variant="link-arrow-stage"` with `size="inline"`: a text link in
+    `accent-text` (or `stage-accent` on a band), weight 500, no padding. Put the trailing arrow in
+    `<span data-arrow aria-hidden="true">→</span>`; it slides 3px on hover (fine pointers only,
+    never under reduced motion).
+  - `size="inline"`: no height or padding, 24px minimum target, `text-control`.
+  - Every press-able variant above scales to .97 on `active`, except under reduced motion.
 
 ## Motion
 

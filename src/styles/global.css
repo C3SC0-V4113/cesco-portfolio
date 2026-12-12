@@ -70,6 +70,13 @@
   --stage-glow: oklch(0.55 0.2 268 / 0.55);
   --stage-button: #26282c;
   --stage-button-hover: #37393e;
+  --stage-success: #97cda1;
+  --stage-success-ring: oklch(0.6 0.12 150 / 0.3);
+
+  /* light button on the cobalt CTA band (same in both themes) */
+  --on-primary: #ffffff;
+  --on-primary-foreground: #111f63;
+  --on-primary-hover: #e8efff;
 }
 
 .dark {
@@ -183,6 +190,11 @@
   --color-stage-glow: var(--stage-glow);
   --color-stage-button: var(--stage-button);
   --color-stage-button-hover: var(--stage-button-hover);
+  --color-stage-success: var(--stage-success);
+  --color-stage-success-ring: var(--stage-success-ring);
+  --color-on-primary: var(--on-primary);
+  --color-on-primary-foreground: var(--on-primary-foreground);
+  --color-on-primary-hover: var(--on-primary-hover);
 
   --shadow-surface: var(--surface-shadow);
 
