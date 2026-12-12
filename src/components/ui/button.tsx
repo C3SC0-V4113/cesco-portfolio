@@ -18,7 +18,7 @@ const buttonVariants = cva(
           'bg-destructive/10 text-destructive hover:bg-destructive/20 focus-visible:border-destructive/40 focus-visible:ring-destructive/20 dark:bg-destructive/20 dark:hover:bg-destructive/30 dark:focus-visible:ring-destructive/40',
         link: 'text-primary underline-offset-4 hover:underline',
         primary:
-          'bg-primary text-primary-foreground duration-160 ease-out hover:bg-primary-hover active:scale-97 motion-reduce:active:scale-100',
+          'bg-primary text-primary-foreground duration-160 ease-out hover:bg-primary-hover active:scale-97 motion-reduce:active:scale-100 in-data-[surface=stage]:focus-visible:border-stage-accent in-data-[surface=stage]:focus-visible:ring-stage-accent/50',
         stage:
           'bg-stage-button text-stage-foreground duration-160 ease-out hover:bg-stage-button-hover focus-visible:border-stage-accent focus-visible:ring-stage-accent/50 active:scale-97 motion-reduce:active:scale-100',
         'on-accent':
