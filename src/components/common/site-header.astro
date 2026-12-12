@@ -21,7 +21,8 @@ const navItems = [
   { key: 'about', label: t.nav.about },
 ] as const satisfies readonly { key: RouteKey; label: string }[];
 /** Phones show only the first word of the CTA; its accessible name stays the full label. */
-const ctaRest = t.startCta.slice(t.startCtaShort.length).trimStart();
+// Keeps its leading space, so the full label reads as words, not `Empezarun proyecto`.
+const ctaRest = t.startCta.slice(t.startCtaShort.length);
 const currentPath = Astro.url.pathname.endsWith('/')
   ? Astro.url.pathname
   : `${Astro.url.pathname}/`;
