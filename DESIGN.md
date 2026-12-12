@@ -150,7 +150,9 @@ disappears there.
   (16/10 below `cards`). Hover lifts the media 3px, zooms it to 1.03 and shows a "Ver caso →" pill
   (also on keyboard focus); no transforms under reduced motion.
 - **Case card media** gets `transitionName` (`case-media-<slug>`), shared with the case page
-  screenshot so the media morphs into it on navigation (520ms `ease-out`, motion allowed only).
+  screenshot so the media morphs into it on navigation (520ms `ease-out`, grouped by the
+  `case-media` view-transition class on `[data-case-media]`/`[data-case-shot]`), while the page
+  itself crossfades in 260ms; motion allowed only.
 - **Work and case pages** (`src/features/work/components`): the work hero with the deck fan
   (`work-deck.astro`), the grid of every project, and the case page (breadcrumb, hero with the
   facts `dl`, the stage screenshot band, chapters with a sticky nav at `lg`, and the next-case band,

@@ -486,12 +486,22 @@
 }
 
 /*
- * The clicked case card's media morphs into the case screenshot through a
- * shared `transition:name`. ClientRouter skips view transitions under reduced
- * motion, and this rule only applies when motion is allowed anyway.
+ * View transitions. The page itself crossfades in 260ms; the clicked case
+ * card's media morphs into the case screenshot (shared `transition:name`,
+ * grouped by the `case-media` view-transition class) in 520ms. ClientRouter
+ * skips view transitions under reduced motion, and these rules only apply
+ * when motion is allowed anyway.
  */
+[data-case-media],
+[data-case-shot] {
+  view-transition-class: case-media;
+}
 @media (prefers-reduced-motion: no-preference) {
-  ::view-transition-group(*) {
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation-duration: 260ms;
+  }
+  ::view-transition-group(*.case-media) {
     animation-duration: 520ms;
     animation-timing-function: var(--ease-out);
   }
