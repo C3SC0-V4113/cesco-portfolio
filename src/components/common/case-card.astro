@@ -4,8 +4,8 @@
  * line, status labels and a one-line summary. The whole card is the link's hit
  * area (stretched link), while the accessible name stays the title.
  *
- * Until project screenshots exist, the media slot falls back to a neutral box
- * with the project name; pass real media through the `media` slot.
+ * Pass the screenshot through the `media` slot; without it the box falls back
+ * to a neutral panel with the project name.
  */
 interface Props {
   href: string;
@@ -20,6 +20,11 @@ interface Props {
   featured?: boolean;
   /** Heading level of the title inside its section. */
   headingLevel?: 'h2' | 'h3';
+  /**
+   * View transition name of the media box (`case-media-<slug>`), shared with
+   * the case page screenshot so the media morphs into it.
+   */
+  transitionName: string;
 }
 
 const {
@@ -31,6 +36,7 @@ const {
   viewLabel,
   featured = false,
   headingLevel = 'h3',
+  transitionName,
 } = Astro.props;
 const Heading = headingLevel;
 ---
@@ -38,6 +44,7 @@ const Heading = headingLevel;
 <article class="group relative grid content-start gap-3.5">
   <div
     data-case-media
+    transition:name={transitionName}
     class:list={[
       'relative overflow-hidden rounded-lg border border-border transition-[translate,border-color] duration-200 ease-out group-hover:-translate-y-0.75 group-hover:border-input motion-reduce:group-hover:translate-y-0',
       featured ? 'aspect-16/10 cards:aspect-16/6' : 'aspect-video',
