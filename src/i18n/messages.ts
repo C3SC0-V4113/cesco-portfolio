@@ -37,6 +37,41 @@ export const es = {
     availability: 'Disponible para proyectos fuera de mi horario laboral',
     titleLines: ['Sitios y sistemas', 'que se ven bien', 'y no fallan.'],
     lede: 'Soy Francisco, desarrollador web. Desde la página que presenta tu negocio hasta el sistema con el que lo administras, lo construyo con el mismo cuidado.',
+    workCta: 'Ver mi trabajo',
+    work: {
+      title: 'Trabajo seleccionado',
+      allLink: 'Todo el trabajo',
+      viewCase: 'Ver caso',
+      ownProject: 'Proyecto propio',
+      inProgress: 'En desarrollo',
+    },
+    how: {
+      eyebrow: 'Cómo trabajo',
+      titleLines: ['Cada proyecto es distinto.', 'La forma de llevarlo, no.'],
+      link: 'Ver el proceso completo',
+      steps: [
+        {
+          title: 'Entender',
+          body: 'Me cuentas qué quieres lograr y qué tienes. Hago preguntas hasta tener claro el problema, no solo la pantalla.',
+        },
+        {
+          title: 'Proponer',
+          body: 'Te envío una propuesta con alcance, etapas y bocetos. Nada se construye sin que lo hayas visto.',
+        },
+        {
+          title: 'Construir',
+          body: 'Entregas que puedes revisar en cada etapa, con pruebas en lo que no puede fallar y decisiones documentadas.',
+        },
+        {
+          title: 'Acompañar',
+          body: 'Publicamos juntos y sigo disponible para ajustes, mantenimiento y lo que venga después.',
+        },
+      ],
+    },
+    cta: {
+      title: '¿Tienes un proyecto en mente?',
+      body: 'Cuéntame de qué trata en cinco pasos. Te escribo para conocerlo y después te envío una propuesta.',
+    },
   },
 } as const;
 
@@ -81,6 +116,41 @@ export const en = {
     availability: 'Available for projects outside my working hours',
     titleLines: ['Sites and systems', 'that look good', "and don't break."],
     lede: "I'm Francisco, a web developer. From the page that introduces your business to the system you run it with, I build everything with the same care.",
+    workCta: 'See my work',
+    work: {
+      title: 'Selected work',
+      allLink: 'All work',
+      viewCase: 'View case',
+      ownProject: 'Personal project',
+      inProgress: 'In progress',
+    },
+    how: {
+      eyebrow: 'How I work',
+      titleLines: ['Every project is different.', "The way I run it isn't."],
+      link: 'See the full process',
+      steps: [
+        {
+          title: 'Understand',
+          body: 'You tell me what you want to achieve and what you already have. I ask questions until the problem is clear, not just the screen.',
+        },
+        {
+          title: 'Propose',
+          body: "I send you a proposal with scope, stages and sketches. Nothing gets built before you've seen it.",
+        },
+        {
+          title: 'Build',
+          body: "Work you can review at every stage, with tests on what can't fail and decisions written down.",
+        },
+        {
+          title: 'Support',
+          body: 'We launch together, and I stay available for adjustments, maintenance and whatever comes next.',
+        },
+      ],
+    },
+    cta: {
+      title: 'Have a project in mind?',
+      body: "Tell me about it in five steps. I'll reach out to learn more, then send you a proposal.",
+    },
   },
 } as const satisfies Messages;
 

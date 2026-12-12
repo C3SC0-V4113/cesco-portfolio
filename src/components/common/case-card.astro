@@ -1,0 +1,90 @@
+---
+/**
+ * A project card that links to its case page: media box, title with the stack
+ * line, status labels and a one-line summary. The whole card is the link's hit
+ * area (stretched link), while the accessible name stays the title.
+ *
+ * Until project screenshots exist, the media slot falls back to a neutral box
+ * with the project name; pass real media through the `media` slot.
+ */
+interface Props {
+  href: string;
+  title: string;
+  stack: string;
+  summary: string;
+  /** Labels shown under the title, e.g. "Proyecto propio", "En desarrollo". */
+  labels: readonly string[];
+  /** Pill shown over the media on hover, e.g. "Ver caso". */
+  viewLabel: string;
+  /** The large first card of a grid: wider media. */
+  featured?: boolean;
+  /** Heading level of the title inside its section. */
+  headingLevel?: 'h2' | 'h3';
+}
+
+const {
+  href,
+  title,
+  stack,
+  summary,
+  labels,
+  viewLabel,
+  featured = false,
+  headingLevel = 'h3',
+} = Astro.props;
+const Heading = headingLevel;
+---
+
+<article class="group relative grid content-start gap-3.5">
+  <div
+    data-case-media
+    class:list={[
+      'relative overflow-hidden rounded-lg border border-border transition-[translate,border-color] duration-200 ease-out group-hover:-translate-y-0.75 group-hover:border-input motion-reduce:group-hover:translate-y-0',
+      featured ? 'aspect-16/10 cards:aspect-16/6' : 'aspect-video',
+    ]}
+  >
+    <div class="absolute inset-0 transition-[scale] duration-500 ease-out group-hover:scale-103 motion-reduce:group-hover:scale-100">
+      <div data-parallax-media class="absolute inset-0 scale-106">
+        {Astro.slots.has('media') ? (
+          <slot name="media" />
+        ) : (
+          <div
+            aria-hidden="true"
+            class="grid size-full place-items-center bg-muted font-mono text-sm text-muted-foreground"
+          >
+            <span>
+              {title}
+              <span class="text-accent-text"> //</span>
+            </span>
+          </div>
+        )}
+      </div>
+    </div>
+    <span
+      aria-hidden="true"
+      class="absolute end-3 bottom-3 translate-y-1.5 rounded-full bg-primary px-3.5 py-2 text-sm text-primary-foreground opacity-0 transition-[opacity,translate] duration-200 ease-out group-hover:translate-y-0 group-hover:opacity-100 group-has-focus-visible:translate-y-0 group-has-focus-visible:opacity-100 motion-reduce:translate-y-0"
+    >
+      {viewLabel} <span>→</span>
+    </span>
+  </div>
+  <div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+    <Heading class="text-heading-card">
+      <a
+        href={href}
+        class="rounded-sm outline-none after:absolute after:inset-0 after:rounded-lg focus-visible:after:outline-2 focus-visible:after:outline-offset-4 focus-visible:after:outline-ring"
+      >
+        {title}
+      </a>
+    </Heading>
+    <p class="font-mono text-xs text-muted-foreground">{stack}</p>
+  </div>
+  <ul class="flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted-foreground">
+    {labels.map((label) => (
+      <li class="inline-flex items-center gap-2">
+        <span aria-hidden="true" class="size-1.5 rounded-full bg-primary" />
+        {label}
+      </li>
+    ))}
+  </ul>
+  <p class="text-control text-muted-foreground">{summary}</p>
+</article>

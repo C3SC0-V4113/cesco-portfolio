@@ -1,0 +1,92 @@
+---
+import { buttonVariants } from '@/components/ui/button';
+import { messages, type Locale } from '@/i18n/messages';
+import { localizedPath } from '@/i18n/routes';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = messages[locale].home.how;
+const number = (index: number) => String(index + 1).padStart(2, '0');
+---
+
+<section
+  data-how
+  data-surface="stage"
+  aria-labelledby="home-how-title"
+  class="relative isolate overflow-clip bg-stage py-18 text-stage-foreground split:py-24"
+>
+  <span
+    aria-hidden="true"
+    data-speed="0.35"
+    class="pointer-events-none absolute -end-[0.04em] top-[4%] -z-10 font-mono text-deco-band font-medium text-stage-border opacity-60 select-none"
+  >
+    //
+  </span>
+  <div class="mx-auto grid w-full max-w-300 gap-10 px-4 md:px-8 split:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] split:items-start split:gap-18">
+    <div class="grid content-start justify-items-start gap-5 split:sticky split:top-30">
+      <p class="font-mono text-eyebrow text-stage-muted uppercase">{t.eyebrow}</p>
+      <h2 id="home-how-title" data-motion="reveal" class="max-w-[14ch] text-heading-band">
+        {t.titleLines.map((line, index) => (
+          <span data-mask class="mask-line">
+            <span data-mask-inner class="block">
+              {line}
+              {index < t.titleLines.length - 1 && ' '}
+            </span>
+          </span>
+        ))}
+      </h2>
+      <div
+        data-how-number
+        aria-hidden="true"
+        class="hidden h-[1em] overflow-hidden text-display-number text-stage-accent tabular-nums split:in-data-live:block"
+      >
+        <div data-how-number-track>
+          {t.steps.map((_, index) => (
+            <span class="block h-[1em]">{number(index)}</span>
+          ))}
+        </div>
+      </div>
+      <a
+        href={localizedPath('how', locale)}
+        class={buttonVariants({ variant: 'link-arrow-stage', size: 'inline' })}
+      >
+        {t.link}
+        <span data-arrow aria-hidden="true">
+          →
+        </span>
+      </a>
+    </div>
+    <div class="relative ps-7">
+      <div aria-hidden="true" class="absolute inset-y-0 start-0 w-0.5 rounded-full bg-stage-border">
+        <span
+          data-how-rail-fill
+          class="block h-full origin-top rounded-full bg-stage-accent"
+        ></span>
+      </div>
+      <ol data-how-list>
+        {t.steps.map((step, index) => (
+          <li
+            data-how-step
+            class="group/step grid content-center gap-2 border-b border-stage-border py-7 last:border-b-0 split:min-h-[36vh] split:py-10"
+          >
+            <span class="font-mono text-eyebrow text-stage-accent">// {number(index)}</span>
+            <h3 class="text-heading-step transition-colors duration-300 ease-out in-data-live:text-stage-muted in-data-live:group-data-active/step:text-stage-foreground">
+              {step.title}
+            </h3>
+            <p class="max-w-[44ch] text-body-lg text-stage-muted">{step.body}</p>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { initHomeHow } from '@/lib/motion/home-how';
+  import { mountMotion } from '@/lib/motion/lifecycle';
+
+  mountMotion(initHomeHow);
+</script>

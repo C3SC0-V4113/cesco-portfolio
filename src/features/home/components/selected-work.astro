@@ -1,0 +1,56 @@
+---
+import CaseCard from '@/components/common/case-card.astro';
+import { buttonVariants } from '@/components/ui/button';
+import { featuredProjects } from '@/features/home/shared/featured-projects';
+import { messages, type Locale } from '@/i18n/messages';
+import { localizedPath } from '@/i18n/routes';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = messages[locale].home.work;
+const workPath = localizedPath('work', locale);
+---
+
+<section
+  aria-labelledby="home-work-title"
+  class="mx-auto grid w-full max-w-300 gap-8 px-4 py-18 md:px-8"
+>
+  <div class="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
+    <h2 id="home-work-title" data-motion="reveal" class="text-heading-section">
+      <span data-mask class="mask-line">
+        <span data-mask-inner class="block">
+          {t.title}
+        </span>
+      </span>
+    </h2>
+    <a href={workPath} class={buttonVariants({ variant: 'link-arrow', size: 'inline' })}>
+      {t.allLink}
+      <span data-arrow aria-hidden="true">
+        →
+      </span>
+    </a>
+  </div>
+  <div class="grid gap-5 cards:grid-cols-2">
+    {featuredProjects.map((project, index) => {
+      const copy = project.copy[locale];
+      const labels =
+        project.status === 'in-progress' ? [t.ownProject, t.inProgress] : [t.ownProject];
+      return (
+        <div class:list={[index === 0 && 'cards:col-span-2']}>
+          <CaseCard
+            href={`${workPath}${project.slug}/`}
+            title={copy.title}
+            stack={copy.stack}
+            summary={copy.summary}
+            labels={labels}
+            viewLabel={t.viewCase}
+            featured={index === 0}
+          />
+        </div>
+      );
+    })}
+  </div>
+</section>

@@ -43,8 +43,10 @@ defined once in `src/i18n/routes.ts`:
 ```
 src/
   components/ui/        vendored shadcn components (install with the CLI)
-  components/common/    site chrome: header, footer, theme toggle, page motion, smooth scroll
+  components/common/    site chrome and shared compositions: header, footer, theme toggle,
+                        page motion, smooth scroll, case card, CTA band
   features/<feature>/   page-specific components, hooks, server and shared code
+                        (home: hero, 3D mark, selected work, how band, featured data)
   config/site.ts        name, URL and external links (LinkedIn/CV appear when set)
   i18n/                 messages and the route map
   layouts/              base layout (meta, hreflang, theme and motion bootstrap, ClientRouter)

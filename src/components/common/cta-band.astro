@@ -1,0 +1,43 @@
+---
+import { buttonVariants } from '@/components/ui/button';
+
+/**
+ * The closing cobalt band every page ends with: a question, one line of body
+ * copy and a single call to action. It opens from a rounded card to full
+ * bleed as it scrolls in (`data-scroll="open"`).
+ */
+interface Props {
+  /** Unique id for the heading, which labels the section. */
+  id: string;
+  heading: string;
+  body: string;
+  href: string;
+  action: string;
+}
+
+const { id, heading, body, href, action } = Astro.props;
+---
+
+<section
+  data-scroll="open"
+  data-surface="accent"
+  aria-labelledby={id}
+  class="relative isolate overflow-hidden bg-primary py-22 text-primary-foreground split:py-30"
+>
+  <span
+    aria-hidden="true"
+    class="pointer-events-none absolute -end-[0.05em] -bottom-[0.32em] -z-10 font-mono text-deco-cta font-medium text-primary-foreground/10 select-none"
+  >
+    //
+  </span>
+  <div class="mx-auto grid w-full max-w-300 justify-items-start gap-4.5 px-4 md:px-8">
+    <h2 id={id} class="max-w-[14ch] text-display-cta">
+      {heading}
+    </h2>
+    <p class="max-w-[52ch] text-primary-foreground/86">{body}</p>
+    <a href={href} class:list={[buttonVariants({ variant: 'on-accent', size: 'touch' }), 'mt-2']}>
+      {action}
+      <span aria-hidden="true">→</span>
+    </a>
+  </div>
+</section>

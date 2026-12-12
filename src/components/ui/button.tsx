@@ -18,7 +18,16 @@ const buttonVariants = cva(
           'bg-destructive/10 text-destructive hover:bg-destructive/20 focus-visible:border-destructive/40 focus-visible:ring-destructive/20 dark:bg-destructive/20 dark:hover:bg-destructive/30 dark:focus-visible:ring-destructive/40',
         link: 'text-primary underline-offset-4 hover:underline',
         primary:
-          'bg-primary text-primary-foreground duration-160 ease-out hover:bg-primary-hover active:scale-97 motion-reduce:active:scale-100',
+          'bg-primary text-primary-foreground duration-160 ease-out hover:bg-primary-hover active:scale-97 motion-reduce:active:scale-100 in-data-[surface=stage]:focus-visible:border-stage-accent in-data-[surface=stage]:focus-visible:ring-stage-accent/50',
+        stage:
+          'bg-stage-button text-stage-foreground duration-160 ease-out hover:bg-stage-button-hover focus-visible:border-stage-accent focus-visible:ring-stage-accent/50 active:scale-97 motion-reduce:active:scale-100',
+        'on-accent':
+          'bg-on-primary text-on-primary-foreground duration-160 ease-out hover:bg-on-primary-hover focus-visible:border-primary-foreground focus-visible:ring-primary-foreground/60 active:scale-97 motion-reduce:active:scale-100',
+        line: 'border-input bg-transparent text-foreground duration-160 ease-out hover:border-border-strong active:scale-97 motion-reduce:active:scale-100',
+        'link-arrow':
+          'text-accent-text [&_[data-arrow]]:transition-transform [&_[data-arrow]]:duration-160 [&_[data-arrow]]:ease-out hover:[&_[data-arrow]]:translate-x-0.75 motion-reduce:hover:[&_[data-arrow]]:translate-x-0',
+        'link-arrow-stage':
+          'text-stage-accent focus-visible:border-stage-accent focus-visible:ring-stage-accent/50 [&_[data-arrow]]:transition-transform [&_[data-arrow]]:duration-160 [&_[data-arrow]]:ease-out hover:[&_[data-arrow]]:translate-x-0.75 motion-reduce:hover:[&_[data-arrow]]:translate-x-0',
       },
       size: {
         default:
@@ -35,6 +44,7 @@ const buttonVariants = cva(
         cta: 'h-10 gap-1.5 rounded-md px-4.5 text-control',
         touch: 'h-11 gap-1.5 rounded-md px-4.5 text-control',
         'icon-cta': 'size-10 rounded-md',
+        inline: 'h-auto min-h-6 gap-1.5 rounded-sm p-0 text-control',
       },
     },
     defaultVariants: {
