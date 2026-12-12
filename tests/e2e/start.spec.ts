@@ -363,6 +363,28 @@ test.describe('start wizard server errors', () => {
     expect(attempts).toBe(2);
   });
 
+  test('sends the visitor back to the step of a server input error', async ({ page }) => {
+    await page.route(actionRoute, (route) =>
+      route.fulfill({
+        status: 400,
+        contentType: 'application/json',
+        body: JSON.stringify({
+          type: 'AstroActionInputError',
+          issues: [{ path: ['business'], message: 'businessTooShort' }],
+        }),
+      })
+    );
+    await openWizard(page, t);
+    await fillToContact(page, t);
+    await page.getByLabel(t.name, { exact: true }).fill('Ana');
+    await page.getByLabel(t.email, { exact: true }).fill('ana@example.com');
+    await page.getByRole('button', { name: t.send }).click();
+
+    await expect(page.getByText(t.step(2))).toBeVisible();
+    await expect(page.getByText(t.errors.business)).toBeVisible();
+    await expect(page.getByLabel(t.business)).toBeFocused();
+  });
+
   test('asks the visitor to wait after too many attempts', async ({ page }) => {
     await page.route(actionRoute, (route) =>
       route.fulfill({

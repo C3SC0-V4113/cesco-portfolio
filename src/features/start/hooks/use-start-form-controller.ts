@@ -44,6 +44,18 @@ function hasDraftContent(values: Partial<StartFormValues>): boolean {
   );
 }
 
+const fieldOrder: readonly string[] = Object.values(startStepFields).flat();
+
+/** The field the visitor meets first, walking the steps in order. */
+function firstInStepOrder(fields: readonly StartFieldName[]): StartFieldName | undefined {
+  return fields.toSorted((a, b) => rank(a) - rank(b))[0];
+}
+
+function rank(field: string): number {
+  const index = fieldOrder.indexOf(field);
+  return index === -1 ? fieldOrder.length : index;
+}
+
 function asStep(step: number): StartStep {
   return Math.min(Math.max(Math.trunc(step), 1), START_TOTAL_STEPS) as StartStep;
 }
@@ -170,18 +182,21 @@ export function useStartFormController({ locale }: UseStartFormControllerOptions
       setVerificationKey((key) => key + 1);
 
       if (result && isInputError(error)) {
-        let firstStep: StartStep | undefined;
-        let mapped = false;
+        const invalid: StartFieldName[] = [];
         for (const [field, messages] of Object.entries(error.fields)) {
           const message = messages?.[0];
           if (!(field in form.getValues()) || !isStartErrorKey(message)) continue;
           form.setError(field as StartFieldName, { type: 'server', message });
-          mapped = true;
-          const owner = stepOfField(field);
-          if (owner && (!firstStep || owner < firstStep)) firstStep = owner;
+          invalid.push(field as StartFieldName);
         }
-        if (firstStep && firstStep !== stepRef.current) wizardRef.current?.goTo(firstStep);
-        if (mapped) return;
+        const first = firstInStepOrder(invalid);
+        if (first) {
+          const owner = stepOfField(first);
+          if (owner && owner !== stepRef.current) wizardRef.current?.goTo(owner);
+          // After the field's step has rendered (and its heading took focus).
+          window.requestAnimationFrame(() => form.setFocus(first));
+        }
+        if (invalid.length > 0) return;
       }
 
       setSubmitFailure(error.code === 'TOO_MANY_REQUESTS' ? 'rateLimited' : 'server');
