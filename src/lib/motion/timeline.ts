@@ -5,6 +5,13 @@ import { noop, prefersReducedMotion, withScrollTrigger } from '@/lib/motion/core
 
 const ACTIVE_ATTRIBUTE = 'data-active';
 
+/**
+ * Set on `[data-timeline]` once the scroll state is built: the dot
+ * transitions only apply under it, so clearing the static all-active state
+ * on load never animates.
+ */
+const LIVE_ATTRIBUTE = 'data-live';
+
 /** Where an item lights up: its top crosses 65% of the viewport. */
 const ACTIVE_LINE = '65%';
 
@@ -65,7 +72,12 @@ export function initTimeline(root: ParentNode): () => void {
     }
   });
 
+  // Flush the cleared state before the transitions switch on.
+  container.getBoundingClientRect();
+  container.setAttribute(LIVE_ATTRIBUTE, '');
+
   return () => {
+    container.removeAttribute(LIVE_ATTRIBUTE);
     revert();
     activateAllTimelineItems(items);
   };

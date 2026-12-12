@@ -310,12 +310,12 @@ How I work hooks, driven by `initPhases` (`src/lib/motion/phases.ts`) through `m
 
 About timeline hooks, driven by `initTimeline` (`src/lib/motion/timeline.ts`) through `mountMotion`:
 
-| Attribute            | On                     | Effect                                                               |
-| -------------------- | ---------------------- | -------------------------------------------------------------------- |
-| `data-timeline`      | The timeline container | `initTimeline` root                                                  |
-| `data-timeline-item` | Each stage `<li>`      | Rendered with `data-active`; with motion, active once past `top 65%` |
-| `data-timeline-list` | The `<ol>`             | Trigger of the line fill                                             |
-| `data-timeline-fill` | The line's fill        | `scaleY 0 → 1` scrubbed `top 65%` → `bottom 65%`                     |
+| Attribute            | On                     | Effect                                                                               |
+| -------------------- | ---------------------- | ------------------------------------------------------------------------------------ |
+| `data-timeline`      | The timeline container | `initTimeline` root; gets `data-live` once built, which turns on the dot transitions |
+| `data-timeline-item` | Each stage `<li>`      | Rendered with `data-active`; with motion, active once past `top 65%`                 |
+| `data-timeline-list` | The `<ol>`             | Trigger of the line fill                                                             |
+| `data-timeline-fill` | The line's fill        | `scaleY 0 → 1` scrubbed `top 65%` → `bottom 65%`                                     |
 
 An active stage fills its dot with `stage-accent`; it clears again when scrolled back above the
 line. Without motion every stage stays active and the line is full.
