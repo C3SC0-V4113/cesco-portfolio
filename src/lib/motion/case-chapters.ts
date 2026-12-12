@@ -3,11 +3,14 @@ import { scrollToElement } from '@/lib/motion/smooth-scroll';
 const CURRENT = 'aria-current';
 
 /**
- * The chapter being read: the first one, in document order, that intersects
- * the top 40% of the viewport. `undefined` when none does (keep the last).
+ * The chapter being read: of the chapters that intersect the top 40% of the
+ * viewport, the last in document order, i.e. the one whose heading most
+ * recently crossed that line. Taking the first would keep the previous
+ * chapter current while its last lines (or the scroll margin above a chapter
+ * jumped to) are still in the band. `undefined` when none is (keep the last).
  */
 export function currentChapter<T>(chapters: readonly T[], visible: ReadonlySet<T>): T | undefined {
-  return chapters.find((chapter) => visible.has(chapter));
+  return chapters.findLast((chapter) => visible.has(chapter));
 }
 
 /** Sets `aria-current="true"` on the link to `id` and clears the others. */

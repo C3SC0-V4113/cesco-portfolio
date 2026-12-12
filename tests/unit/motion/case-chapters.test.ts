@@ -43,8 +43,8 @@ function section(id: string): HTMLElement {
 }
 
 describe('currentChapter', () => {
-  it('picks the first visible chapter in document order', () => {
-    expect(currentChapter(['a', 'b', 'c'], new Set(['c', 'b']))).toBe('b');
+  it('picks the last visible chapter in document order', () => {
+    expect(currentChapter(['a', 'b', 'c'], new Set(['a', 'b']))).toBe('b');
     expect(currentChapter(['a', 'b'], new Set())).toBeUndefined();
   });
 });
@@ -62,14 +62,14 @@ describe('markCurrent', () => {
 });
 
 describe('initCaseChapters', () => {
-  it('marks the topmost visible chapter and keeps it while none is visible', () => {
+  it('marks the chapter whose heading entered last and keeps it while none is visible', () => {
     const teardown = initCaseChapters(document);
 
-    observe([
-      { target: section('ch-1'), isIntersecting: true },
-      { target: section('ch-2'), isIntersecting: true },
-    ]);
+    observe([{ target: section('ch-1'), isIntersecting: true }]);
     expect(link('ch-1').getAttribute('aria-current')).toBe('true');
+
+    observe([{ target: section('ch-2'), isIntersecting: true }]);
+    expect(link('ch-2').getAttribute('aria-current')).toBe('true');
 
     observe([{ target: section('ch-1'), isIntersecting: false }]);
     expect(link('ch-2').getAttribute('aria-current')).toBe('true');

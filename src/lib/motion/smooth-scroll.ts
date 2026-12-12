@@ -69,7 +69,9 @@ export function destroySmoothScroll(): void {
 export function scrollToElement(target: HTMLElement): void {
   if (instance) {
     const margin = Number.parseFloat(getComputedStyle(target).scrollMarginTop) || 0;
-    instance.scrollTo(target, { offset: -margin });
+    // A number, not the element: the destination is measured here, against
+    // the live document, rather than left to Lenis.
+    instance.scrollTo(target.getBoundingClientRect().top + window.scrollY - margin);
     return;
   }
   target.scrollIntoView({ behavior: 'auto', block: 'start' });
