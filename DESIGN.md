@@ -130,6 +130,13 @@ disappears there.
 | `text-code`            | 0.8125rem                                 | 1.65        |          | Case code excerpts (mono)          |
 | `text-deco-band`       | `clamp(14rem, 34vw, 32rem)`               | 1           | -0.08em  | Decorative `//` behind a band      |
 | `text-deco-cta`        | `clamp(10rem, 22vw, 20rem)`               | 1           | -0.08em  | Decorative `//` on the CTA band    |
+| `text-display-phase`   | `clamp(4rem, 8vw, 7.5rem)`                | 0.9         | -0.05em  | How I work outlined phase number   |
+| `text-heading-item`    | 1.375rem                                  | 1.25        | -0.02em  | Promise titles on a stage band     |
+| `text-callout`         | 0.9375rem                                 | 1.6         |          | A phase's "You get:" note          |
+
+Outlined display text uses the `text-stroke` utility (transparent fill, 1.5px `border` stroke)
+and `text-stroke-<colour>` to change the stroke, e.g.
+`group-data-active/phase:text-stroke-accent-text` on the current phase number.
 
 ## Components
 
@@ -163,8 +170,19 @@ disappears there.
   the nav is read from these tags), `<Decisions items>`, `<CodeExcerpt label code>` (focusable,
   scrolls; comments `muted-foreground`, keywords `accent-text`), `<Compare items>`,
   `<Metrics label items caption>`, `<Gallery shots label>` (styled for the stage band) and
-  `<DraftNote />`, an inline `draft` badge rendered only by the dev server; `astro build` warns
+  `<DraftNote />` (`src/components/common/draft-note.astro`, also used outside cases), an inline
+  `draft` badge rendered only by the dev server; `astro build` warns
   with every case section listed in a project's `draft` frontmatter instead.
+- **How I work page** (`src/features/how-i-work/components`): page hero, the phases (rail, dots,
+  outlined numbers with `data-speed` parallax, a "You get:" note each), the "What you can
+  expect" stage band (marked with `<DraftNote />` until the owner confirms the promises), the FAQ
+  and the CTA band.
+- **Accordion** (`src/components/ui/accordion.tsx`): the FAQ uses `size="lg"` on
+  `AccordionTrigger` (64px minimum, `text-lg`) and `AccordionContent` (`text-base`,
+  `muted-foreground`, 60ch, no height animation under reduced motion), plus
+  `indicator="plus"` for the plus/minus icon. Wrap the list in a `border-y` box for the outer
+  rules. It renders as a `client:visible` React island with `hiddenUntilFound`, so answers are in
+  the HTML and find-in-page opens them.
 - **CTA band** (`src/components/common/cta-band.astro`): the cobalt closing band with `id`,
   `heading`, `body`, `href` and `action` props; every page ends with one.
 - **Buttons** (`src/components/ui/button.tsx`; add variants and sizes, never change existing ones):
@@ -269,6 +287,18 @@ Home-only hooks, driven by view modules rather than `PageMotion`:
 | `data-how-step`           | Each step `<li>`                     | Gets `data-active` when it crosses 62% of the viewport        |
 | `data-how-number(-track)` | The big 01–04 number and its track   | Shown only at `split` with `data-live`; slides to the step    |
 | `data-how-rail-fill`      | The rail's fill                      | `scaleY 0 → 1` scrubbed across the list                       |
+
+How I work hooks, driven by `initPhases` (`src/lib/motion/phases.ts`) through `mountMotion`:
+
+| Attribute               | On                   | Effect                                                                     |
+| ----------------------- | -------------------- | -------------------------------------------------------------------------- |
+| `data-phases`           | The phases container | `initPhases` root                                                          |
+| `data-phase`            | Each phase `<li>`    | Rendered with `data-active`; with motion, active only while it crosses 60% |
+| `data-phases-list`      | The `<ol>`           | Trigger of the rail fill                                                   |
+| `data-phases-rail-fill` | The rail's fill      | `scaleY 0 → 1` scrubbed `top 60%` → `bottom 60%`                           |
+
+An active phase fills its dot with `primary` and strokes its number in `accent-text`. Without
+motion (no JavaScript or reduced motion) every phase stays active and the rail is full.
 
 The intro animates the inner wrappers (`data-stage-glow`, `data-mark-intro`) while the tuck
 animates the outer ones (`data-stage-light`, `data-mark-turn`), so the two never write the same

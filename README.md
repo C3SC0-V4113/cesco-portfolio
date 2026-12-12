@@ -44,10 +44,11 @@ defined once in `src/i18n/routes.ts`:
 src/
   components/ui/        vendored shadcn components (install with the CLI)
   components/common/    site chrome and shared compositions: header, footer, theme toggle,
-                        page motion, smooth scroll, case card, CTA band
+                        page motion, smooth scroll, case card, CTA band, draft note
   features/<feature>/   page-specific components, hooks, server and shared code
                         (home: hero, 3D mark, selected work, how band;
-                        work: work index, case page, MDX case components, project queries)
+                        work: work index, case page, MDX case components, project queries;
+                        how-i-work: page hero, phases, promises band, FAQ island)
   content/projects/     case studies, one MDX per locale with the same slug ({es,en}/<slug>.mdx)
   content.config.ts     the projects collection (schema in features/work/shared/project-schema.ts)
   config/site.ts        name, URL and external links (LinkedIn/CV appear when set)
