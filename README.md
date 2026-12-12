@@ -1,16 +1,65 @@
-# Astro with Tailwind
+# cesco-portfolio
 
-```sh
-pnpm create astro@latest -- --template with-tailwindcss
+Source of [cescovalle.com](https://cescovalle.com), the portfolio of Francisco Valle, web developer.
+Bilingual (Spanish default, English under `/en/`), built with Astro 7, React 19 islands, Tailwind 4
+and shadcn (base-nova on Base UI), deployed to Cloudflare Workers.
+
+## Scripts
+
+| Command             | What it does                                                   |
+| ------------------- | -------------------------------------------------------------- |
+| `pnpm dev`          | Dev server (agents: `astro dev --background`)                  |
+| `pnpm build`        | Production build into `dist/` (Cloudflare adapter)             |
+| `pnpm preview`      | Serve the build with the Cloudflare runtime                    |
+| `pnpm lint`         | ESLint, including the `@shadcn/lint` design system rules       |
+| `pnpm typecheck`    | `astro check`                                                  |
+| `pnpm format:check` | Prettier                                                       |
+| `pnpm test`         | Vitest unit tests (`tests/unit`)                               |
+| `pnpm test:e2e`     | Playwright against the built site; port from `E2E_PORT` (4321) |
+| `pnpm doctor`       | React Doctor                                                   |
+| `pnpm check`        | lint + typecheck + format + unit tests + doctor                |
+
+## Routes and i18n
+
+Spanish is the default locale without a prefix; English lives under `/en/`. All localized URLs are
+defined once in `src/i18n/routes.ts`:
+
+| Key     | Spanish            | English            |
+| ------- | ------------------ | ------------------ |
+| `home`  | `/`                | `/en/`             |
+| `work`  | `/trabajo/`        | `/en/work/`        |
+| case    | `/trabajo/<slug>/` | `/en/work/<slug>/` |
+| `how`   | `/como-trabajo/`   | `/en/how-i-work/`  |
+| `about` | `/sobre-mi/`       | `/en/about/`       |
+| `start` | `/empezar/`        | `/en/start/`       |
+
+- `localizedPath(key, locale)` builds links, `alternatePath(path, locale)` powers the language
+  switch and `hreflang` tags, `getLocale(Astro.currentLocale)` normalizes the current locale.
+- A route's `published` flag adds it to `sitemap.xml`; flip it when the page ships.
+- UI copy lives in `src/i18n/messages.ts`. `es` is the source; `en` must satisfy its shape.
+
+## Structure
+
+```
+src/
+  components/ui/        vendored shadcn components (install with the CLI)
+  components/common/    site chrome: header, footer, theme toggle
+  features/<feature>/   page-specific components, hooks, server and shared code
+  config/site.ts        name, URL and external links (LinkedIn/CV appear when set)
+  i18n/                 messages and the route map
+  layouts/              base layout (meta, hreflang, theme bootstrap, skip link)
+  lib/                  cross-cutting helpers
+  pages/                routes, robots.txt and sitemap.xml
+  styles/global.css     design tokens and the few rules Tailwind cannot express
+tests/unit/             Vitest
+tests/e2e/              Playwright
 ```
 
-[![Open in StackBlitz](https://developer.stackblitz.com/img/open_in_stackblitz.svg)](https://stackblitz.com/github/withastro/astro/tree/latest/examples/with-tailwindcss)
-[![Open with CodeSandbox](https://assets.codesandbox.io/github/button-edit-lime.svg)](https://codesandbox.io/p/sandbox/github/withastro/astro/tree/latest/examples/with-tailwindcss)
-[![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/withastro/astro?devcontainer_path=.devcontainer/with-tailwindcss/devcontainer.json)
+## Conventions
 
-Astro comes with [Tailwind](https://tailwindcss.com) support out of the box. This example showcases how to style your Astro project with Tailwind.
-
-For complete setup instructions, please see our [Tailwind Styling Guide](https://docs.astro.build/en/guides/styling/#tailwind).
+See `DESIGN.md` for tokens and UI rules and `AGENTS.md` for the agent workflow. In short:
+Tailwind utilities on semantic tokens first, data attributes as JS and test hooks, Astro components
+by default with React only for real behaviour, English code, Conventional Commits.
 
 <!-- BEGIN:purrfold-managed -->
 
