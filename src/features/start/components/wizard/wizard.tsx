@@ -282,7 +282,8 @@ function WizardNav({ backLabel, nextLabel, submitLabel, submittingLabel }: Wizar
         variant="line"
         size="touch"
         disabled={submitting}
-        className={step === 1 ? 'invisible' : undefined}
+        data-hidden={step === 1 || undefined}
+        className="data-hidden:invisible"
         onClick={actions.back}
       >
         {backLabel}
