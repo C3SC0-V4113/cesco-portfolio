@@ -107,6 +107,29 @@ test.describe('how band with motion', () => {
       'rgb(187, 190, 195)'
     );
   });
+
+  test('rebuilds the band after a ClientRouter navigation', async ({ page }) => {
+    await page.goto('/en/');
+    await expect(page.locator('[data-how]')).toHaveAttribute('data-live', '');
+    // A full page load would drop this marker; a client-side swap keeps it.
+    await page.evaluate(() => {
+      (window as Window & { clientRouterMarker?: boolean }).clientRouterMarker = true;
+    });
+
+    await page
+      .getByRole('group', { name: 'Language' })
+      .getByRole('link', { name: /Español/ })
+      .click();
+
+    await expect(page).toHaveURL((url) => url.pathname === '/');
+    await expect(page.locator('html')).toHaveAttribute('lang', 'es');
+    await expect(page.locator('[data-how][data-live]')).toHaveCount(1);
+    await expect(page.locator('[data-how-step][data-active]')).toHaveCount(1);
+    const marker = await page.evaluate(
+      () => (window as Window & { clientRouterMarker?: boolean }).clientRouterMarker
+    );
+    expect(marker).toBe(true);
+  });
 });
 
 test('shows a stage-accent focus ring on the hero CTA', async ({ page }) => {
