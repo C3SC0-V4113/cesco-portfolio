@@ -1,8 +1,8 @@
 ---
-import HomeHero from '../components/home-hero';
-import Layout from '../layouts/main.astro';
+import HomePlaceholder from '@/features/home/components/home-placeholder.astro';
+import BaseLayout from '@/layouts/base-layout.astro';
 ---
 
-<Layout>
-  <HomeHero />
-</Layout>
+<BaseLayout routeKey="home">
+  <HomePlaceholder locale="es" />
+</BaseLayout>

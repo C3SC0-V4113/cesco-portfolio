@@ -1,0 +1,40 @@
+---
+import { siteConfig } from '@/config/site';
+import { messages, type Locale } from '@/i18n/messages';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = messages[locale].chrome;
+const year = new Date().getFullYear();
+const links = [
+  { label: 'GitHub', href: siteConfig.github },
+  { label: 'LinkedIn', href: siteConfig.linkedin },
+  { label: 'CV', href: siteConfig.cv },
+].filter((link): link is { label: string; href: string } => Boolean(link.href));
+const linkClass = 'rounded-sm transition-colors duration-150 ease-out hover:text-foreground';
+---
+
+<footer class="border-t border-border">
+  <div class="mx-auto flex w-full max-w-300 flex-wrap items-center justify-between gap-x-6 gap-y-3 px-4 py-7 text-sm text-muted-foreground md:px-8">
+    <span>
+      © {year} {siteConfig.name}
+    </span>
+    <nav aria-label={t.footerNavLabel} class="flex flex-wrap items-center gap-4">
+      {links.map((link) => (
+        <a href={link.href} class={linkClass}>
+          {link.label}
+        </a>
+      ))}
+      <a
+        href={siteConfig.checkpoint}
+        aria-label={t.checkpointLinkLabel}
+        class:list={[linkClass, 'font-display font-semibold tracking-display uppercase']}
+      >
+        Cesco
+      </a>
+    </nav>
+  </div>
+</footer>

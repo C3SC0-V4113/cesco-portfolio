@@ -1,0 +1,77 @@
+---
+import { ThemeToggle } from '@/components/common/theme-toggle';
+import { buttonVariants } from '@/components/ui/button';
+import { locales, messages, type Locale } from '@/i18n/messages';
+import { alternatePath, localizedPath, type LocaleAlternates, type RouteKey } from '@/i18n/routes';
+
+interface Props {
+  locale: Locale;
+  routeKey?: RouteKey;
+  hideStartCta?: boolean;
+  /** Translated paths of the current page; unknown pages switch to the other home. */
+  alternates?: LocaleAlternates;
+}
+
+const { locale, routeKey, hideStartCta = false, alternates } = Astro.props;
+const t = messages[locale].chrome;
+const navItems = [
+  { key: 'work', label: t.nav.work },
+  { key: 'how', label: t.nav.how },
+  { key: 'about', label: t.nav.about },
+] as const satisfies readonly { key: RouteKey; label: string }[];
+---
+
+<header class="border-b border-border">
+  <div class="mx-auto flex min-h-17 w-full max-w-300 flex-wrap items-center gap-x-6 gap-y-3 px-4 md:px-8">
+    <a
+      href={localizedPath('home', locale)}
+      aria-label={t.homeLink}
+      class="rounded-sm text-wordmark text-foreground"
+    >
+      Francisco Valle
+      <span aria-hidden="true" class="font-mono font-medium text-accent-text">
+        //
+      </span>
+    </a>
+    <nav aria-label={t.mainNavLabel} class="ms-auto flex items-center gap-1">
+      {navItems.map((item) => (
+        <a
+          href={localizedPath(item.key, locale)}
+          aria-current={routeKey === item.key ? 'page' : undefined}
+          data-nav-link={item.key}
+          class="hidden rounded-sm px-2.5 py-2 text-control text-muted-foreground transition-colors duration-150 ease-out hover:bg-muted hover:text-foreground aria-[current=page]:text-foreground md:inline-flex"
+        >
+          {item.label}
+        </a>
+      ))}
+      <span
+        role="group"
+        aria-label={t.languageLabel}
+        class="flex items-center rounded-full border border-border p-0.5 font-mono text-xs max-xs:border-transparent"
+      >
+        {locales.map((target) => (
+          <a
+            href={alternates?.[target] ?? alternatePath(Astro.url.pathname, target)}
+            hreflang={target}
+            lang={target}
+            aria-label={t.languageNames[target]}
+            aria-current={target === locale ? 'true' : undefined}
+            class="inline-flex min-h-7 min-w-8 items-center justify-center rounded-full px-2 text-muted-foreground uppercase transition-colors duration-150 ease-out hover:text-foreground aria-[current=true]:bg-muted aria-[current=true]:text-foreground max-xs:aria-[current=true]:hidden"
+          >
+            {target}
+          </a>
+        ))}
+      </span>
+      <ThemeToggle client:load toDarkLabel={t.theme.toDark} toLightLabel={t.theme.toLight} />
+      {!hideStartCta && (
+        <a
+          href={localizedPath('start', locale)}
+          aria-current={routeKey === 'start' ? 'page' : undefined}
+          class:list={[buttonVariants({ variant: 'primary', size: 'cta' }), 'ms-1.5']}
+        >
+          {t.startCta}
+        </a>
+      )}
+    </nav>
+  </div>
+</header>
