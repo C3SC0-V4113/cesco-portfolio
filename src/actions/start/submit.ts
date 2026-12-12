@@ -1,5 +1,11 @@
 import { defineAction } from 'astro:actions';
-import { EMAIL_FROM, INQUIRY_TO, RESEND_API_KEY, TURNSTILE_SECRET } from 'astro:env/server';
+import {
+  EMAIL_FROM,
+  INQUIRY_TO,
+  RESEND_API_KEY,
+  TURNSTILE_ALLOW_TEST_SECRET,
+  TURNSTILE_SECRET,
+} from 'astro:env/server';
 import { env } from 'cloudflare:workers';
 
 import { getDb } from '@/db';
@@ -23,6 +29,7 @@ function createStartSubmitDeps(): StartSubmitDeps {
     verifyTurnstile: createTurnstileVerifier({
       secret: TURNSTILE_SECRET,
       isDev: import.meta.env.DEV,
+      allowTestSecret: TURNSTILE_ALLOW_TEST_SECRET,
     }),
     submitInquiry: (submission) =>
       submitInquiry(

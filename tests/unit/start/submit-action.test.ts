@@ -32,6 +32,7 @@ vi.mock('astro:env/server', () => ({
   get TURNSTILE_SECRET() {
     return runtime.secrets.TURNSTILE_SECRET;
   },
+  TURNSTILE_ALLOW_TEST_SECRET: false,
 }));
 
 const { createFakeD1 } = await import('./doubles');
