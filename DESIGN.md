@@ -180,7 +180,9 @@ and `text-stroke-<colour>` to change the stroke, e.g.
   and the CTA band.
 - **Accordion** (`src/components/ui/accordion.tsx`): the FAQ uses `size="lg"` on
   `AccordionTrigger` (64px minimum, `text-lg`) and `AccordionContent` (`text-base`,
-  `muted-foreground`, 60ch, no height animation under reduced motion), plus
+  `muted-foreground`, 60ch, no height animation under reduced motion: `motion-reduce:animate-none`
+  is part of `size="lg"` only, so a default-size accordion still animates; add it to any new
+  size), plus
   `indicator="plus"` for the plus/minus icon. Wrap the list in a `border-y` box for the outer
   rules. It renders as a `client:idle` React island with `hiddenUntilFound`: answers are in the
   server HTML, and once the island hydrates closed answers become `hidden="until-found"`, so
