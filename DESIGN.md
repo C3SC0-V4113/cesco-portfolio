@@ -207,11 +207,16 @@ and `text-stroke-<colour>` to change the stroke, e.g.
   use the shadcn Field family with radio and checkbox choice cards. Hooks: `data-wizard-step`,
   `data-wizard-viewport` (its height follows the step, 320ms `ease-out`, none under reduced motion,
   from `global.css`), `data-wizard-summary`, `data-wizard-done`, `data-start-form`,
-  `data-start-error` and `data-turnstile`. The Button component's class merge drops
-  `text-primary-foreground` next to the `touch`/`cta` sizes, so the wizard renders its primary and
-  `link-arrow` buttons as native buttons with `buttonVariants`.
+  `data-start-error` and `data-turnstile`. The submit button is a native `<button>` styled with
+  `cn(buttonVariants(…))`: while sending it is `aria-disabled` (not `disabled`, so focus stays) and
+  dims with `aria-disabled:opacity-50`, a restyle the Button component does not take.
 - **CTA band** (`src/components/common/cta-band.astro`): the cobalt closing band with `id`,
   `heading`, `body`, `href` and `action` props; every page ends with one.
+- **Class merging:** import `cn` from `@/lib/utils`, never from the `cn` package. It registers the
+  custom `@theme` tokens (font sizes such as `text-control`, `shadow-surface`, `tracking-display`,
+  `perspective-mark`); the bare package reads them as colours and drops the real colour next to
+  them. Add new tokens to its lists (a unit test compares them with `global.css`). Links styled as
+  buttons use `cn(buttonVariants({ … }), layoutClasses)` so conflicting base classes resolve.
 - **Buttons** (`src/components/ui/button.tsx`; add variants and sizes, never change existing ones):
   - `variant="primary"`: cobalt fill, hover on `primary-hover`, `active` scale .97 (none under
     reduced motion). Use it for site CTAs instead of shadcn's `default`. Inside
