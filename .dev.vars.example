@@ -11,6 +11,10 @@ INQUIRY_TO=you@example.com
 # Cloudflare's always-passes test secret: answered locally, no network call.
 # Use 2x0000000000000000000000000000000AA to test a failed check.
 TURNSTILE_SECRET=1x0000000000000000000000000000000AA
+# A production build (astro preview) refuses test secrets and only accepts
+# tokens minted on cescovalle.com. Set this to true to preview locally with
+# the test secret and localhost. Never set it on the deployed Worker.
+TURNSTILE_ALLOW_TEST_SECRET=false
 
 # PUBLIC_TURNSTILE_SITE_KEY is inlined at build time, so it is read from the
 # build environment (shell or .env), not from this file. It defaults to the

@@ -12,6 +12,7 @@ import {
   startStepSchemas,
   startSubmissionSchema,
   type StartSubmissionInput,
+  START_HONEYPOT_FIELD,
 } from '@/features/start/shared/start-schema';
 import { en, es } from '@/i18n/messages';
 
@@ -168,14 +169,19 @@ describe('startSubmissionSchema', () => {
   });
 
   it('rejects a filled honeypot', () => {
-    const input: StartSubmissionInput = { ...validSubmission, company: 'ACME Corp' };
+    const input: StartSubmissionInput = { ...validSubmission, referenceCode: 'ACME Corp' };
 
-    expect(errorAt(startSubmissionSchema.safeParse(input), 'company')).toBe('spamDetected');
-    expect(startSubmissionSchema.safeParse({ ...validSubmission, company: '' }).success).toBe(true);
+    expect(errorAt(startSubmissionSchema.safeParse(input), 'referenceCode')).toBe('spamDetected');
+    expect(startSubmissionSchema.safeParse({ ...validSubmission, referenceCode: '' }).success).toBe(
+      true
+    );
   });
 
   it('lets the action accept a filled honeypot so it can answer with a fake success', () => {
-    const result = startActionInputSchema.safeParse({ ...validSubmission, company: 'ACME Corp' });
+    const result = startActionInputSchema.safeParse({
+      ...validSubmission,
+      referenceCode: 'ACME Corp',
+    });
 
     expect(result.success).toBe(true);
   });
@@ -193,7 +199,7 @@ describe('startSubmissionSchema', () => {
       email: 'x',
       locale: 'es',
       turnstileToken: '',
-      company: 'bot',
+      referenceCode: 'bot',
     });
 
     const messages = result.error?.issues.map((issue) => issue.message) ?? [];
@@ -204,6 +210,64 @@ describe('startSubmissionSchema', () => {
       expect(es.start.errors).toHaveProperty(key);
       expect(en.start.errors).toHaveProperty(key);
     }
+  });
+});
+
+describe('control characters', () => {
+  it('rejects any control character in single-line fields', () => {
+    for (const name of ['Ana\r\nBcc: x@example.com', 'Ana\u0000', 'Ana\tLópez', 'Ana\u007f']) {
+      expect(errorAt(startStep5Schema.safeParse({ name, email: 'ana@example.com' }), 'name')).toBe(
+        'invalidCharacters'
+      );
+    }
+    expect(
+      errorAt(
+        startStep2Schema.safeParse({ business: 'A small bakery.', audience: 'Locals\nBcc: x' }),
+        'audience'
+      )
+    ).toBe('invalidCharacters');
+  });
+
+  it('allows tabs and line breaks in multi-line fields, but no other control character', () => {
+    expect(startStep4Schema.safeParse({ goal: 'More orders.\r\n\tAnd fewer calls.' }).success).toBe(
+      true
+    );
+    expect(errorAt(startStep4Schema.safeParse({ goal: 'More orders\u0007 please' }), 'goal')).toBe(
+      'invalidCharacters'
+    );
+  });
+
+  it('trims surrounding line breaks before checking single-line fields', () => {
+    expect(startStep5Schema.parse({ name: '\nAna\n', email: 'ana@example.com' }).name).toBe('Ana');
+  });
+});
+
+describe('pre-trim limits', () => {
+  it('accepts padding up to twice the limit and trims it away', () => {
+    const goal = `${' '.repeat(1500)}Get more requests.${' '.repeat(1500)}`;
+
+    expect(startStep4Schema.parse({ goal }).goal).toBe('Get more requests.');
+  });
+
+  it('rejects raw input over twice the limit before trimming', () => {
+    const goal = `Get more requests.${' '.repeat(4000)}`;
+
+    expect(errorAt(startStep4Schema.safeParse({ goal }), 'goal')).toBe('goalTooLong');
+    expect(
+      errorAt(
+        startStep5Schema.safeParse({ name: ` ${' '.repeat(240)}Ana`, email: 'ana@example.com' }),
+        'name'
+      )
+    ).toBe('nameTooLong');
+  });
+});
+
+describe('START_HONEYPOT_FIELD', () => {
+  it('is a name browsers do not autofill, and is part of both schemas', () => {
+    expect(START_HONEYPOT_FIELD).toBe('referenceCode');
+    expect(startSubmissionSchema.shape).toHaveProperty(START_HONEYPOT_FIELD);
+    expect(startActionInputSchema.shape).toHaveProperty(START_HONEYPOT_FIELD);
+    expect(startSubmissionSchema.shape).not.toHaveProperty('company');
   });
 });
 

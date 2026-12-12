@@ -3,7 +3,11 @@ import { index, integer, sqliteTable, text } from 'drizzle-orm/sqlite-core';
 import type { AssetOption, ProjectType } from '@/features/start/shared/start-schema';
 import type { Locale } from '@/i18n/messages';
 
-export const deliveryStatuses = ['pending', 'sent', 'failed'] as const;
+/**
+ * `skipped`: deliberately not sent, because the same address already sent
+ * several inquiries within the hour (see `start-service.ts`).
+ */
+export const deliveryStatuses = ['pending', 'sent', 'failed', 'skipped'] as const;
 export type DeliveryStatus = (typeof deliveryStatuses)[number];
 
 /**

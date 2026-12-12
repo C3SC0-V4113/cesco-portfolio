@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import {
   createTurnstileVerifier,
+  isAllowedHostname,
   TURNSTILE_DUMMY_TOKEN,
   TURNSTILE_TEST_SECRETS,
   verifyTurnstile,
@@ -15,7 +16,7 @@ function siteverify(body: unknown, status = 200) {
 
 describe('verifyTurnstile with a real secret', () => {
   it('posts the secret, token and visitor IP to siteverify', async () => {
-    const fetchMock = siteverify({ success: true });
+    const fetchMock = siteverify({ success: true, hostname: 'cescovalle.com' });
 
     await expect(
       verifyTurnstile(
@@ -35,7 +36,7 @@ describe('verifyTurnstile with a real secret', () => {
   });
 
   it('omits the IP when there is none', async () => {
-    const fetchMock = siteverify({ success: true });
+    const fetchMock = siteverify({ success: true, hostname: 'cescovalle.com' });
 
     await verifyTurnstile(
       { secret, isDev: false, fetch: fetchMock },
@@ -74,7 +75,7 @@ describe('verifyTurnstile with a real secret', () => {
   });
 
   it('rejects an empty token without calling siteverify', async () => {
-    const fetchMock = siteverify({ success: true });
+    const fetchMock = siteverify({ success: true, hostname: 'cescovalle.com' });
 
     await expect(
       verifyTurnstile({ secret, isDev: false, fetch: fetchMock }, { token: '' })
@@ -109,15 +110,70 @@ describe('verifyTurnstile with Cloudflare test secrets', () => {
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
-  it('warns when a production build runs with a test secret', async () => {
-    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+  it('refuses test secrets in a production build', async () => {
+    const error = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const fetchMock = vi.fn<typeof fetch>();
 
-    await verifyTurnstile(
-      { secret: TURNSTILE_TEST_SECRETS.alwaysPasses, isDev: false },
-      { token: 'token' }
-    );
+    await expect(
+      verifyTurnstile(
+        { secret: TURNSTILE_TEST_SECRETS.alwaysPasses, isDev: false, fetch: fetchMock },
+        { token: TURNSTILE_DUMMY_TOKEN }
+      )
+    ).resolves.toBe(false);
+    expect(error).toHaveBeenCalledOnce();
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
 
-    expect(warn).toHaveBeenCalledOnce();
+  it('accepts test secrets in a production build with the explicit opt-in', async () => {
+    const check = { token: TURNSTILE_DUMMY_TOKEN };
+
+    await expect(
+      verifyTurnstile(
+        { secret: TURNSTILE_TEST_SECRETS.alwaysPasses, isDev: false, allowTestSecret: true },
+        check
+      )
+    ).resolves.toBe(true);
+    await expect(
+      verifyTurnstile(
+        { secret: TURNSTILE_TEST_SECRETS.alwaysFails, isDev: false, allowTestSecret: true },
+        check
+      )
+    ).resolves.toBe(false);
+  });
+});
+
+describe('siteverify hostname', () => {
+  it('rejects a token minted on another hostname, or with none', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+
+    for (const body of [
+      { success: true, hostname: 'evil.example' },
+      { success: true, hostname: 'localhost' },
+      { success: true },
+    ]) {
+      await expect(
+        verifyTurnstile({ secret, isDev: false, fetch: siteverify(body) }, { token: 'token' })
+      ).resolves.toBe(false);
+    }
+  });
+
+  it('accepts local hostnames in development or with the test-secret opt-in', async () => {
+    for (const config of [{ isDev: true }, { isDev: false, allowTestSecret: true }]) {
+      await expect(
+        verifyTurnstile(
+          { secret, ...config, fetch: siteverify({ success: true, hostname: '127.0.0.1' }) },
+          { token: 'token' }
+        )
+      ).resolves.toBe(true);
+    }
+  });
+
+  it('only allows cescovalle.com in production', () => {
+    expect(isAllowedHostname('cescovalle.com', false)).toBe(true);
+    expect(isAllowedHostname('www.cescovalle.com', false)).toBe(false);
+    expect(isAllowedHostname('localhost', false)).toBe(false);
+    expect(isAllowedHostname('localhost', true)).toBe(true);
+    expect(isAllowedHostname(undefined, true)).toBe(false);
   });
 });
 

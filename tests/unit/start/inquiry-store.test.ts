@@ -38,6 +38,26 @@ describe('createInquiryStore', () => {
     expect(statements[0]!.params).toEqual(['sent', 'failed', id]);
   });
 
+  it('counts recent inquiries from one address, case-insensitively', async () => {
+    const { d1, statements } = createFakeD1(undefined, [[4]]);
+    const store = createInquiryStore(getDb(d1));
+
+    await expect(store.countByEmailSince('Ana@Example.com', createdAt)).resolves.toBe(4);
+
+    expect(statements[0]!.sql).toMatch(
+      /^select count\(\*\) from "inquiries" where \(lower\("inquiries"."email"\) = \? and "inquiries"."created_at" >= \?\)/
+    );
+    expect(statements[0]!.params).toEqual(['ana@example.com', createdAt.getTime()]);
+  });
+
+  it('counts zero when nothing matches', async () => {
+    const { d1 } = createFakeD1();
+
+    await expect(
+      createInquiryStore(getDb(d1)).countByEmailSince('a@b.co', createdAt)
+    ).resolves.toBe(0);
+  });
+
   it('propagates a D1 failure', async () => {
     const { d1 } = createFakeD1(/insert/);
     const store = createInquiryStore(getDb(d1));

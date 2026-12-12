@@ -5,6 +5,27 @@ import mdx from '@astrojs/mdx';
 import react from '@astrojs/react';
 import tailwindcss from '@tailwindcss/vite';
 import { defineConfig, envField } from 'astro/config';
+import { loadEnv } from 'vite';
+
+import {
+  TURNSTILE_DEFAULT_SITE_KEY,
+  turnstileSiteKeyWarning,
+} from './src/lib/turnstile-site-key.ts';
+
+/** Shouts during `astro build` when the client bundle gets a Turnstile test site key. */
+function turnstileSiteKeyCheck() {
+  return {
+    name: 'turnstile-site-key-check',
+    hooks: {
+      /** @param {{ logger: import('astro').AstroIntegrationLogger }} options */
+      'astro:build:start': ({ logger }) => {
+        const siteKey = loadEnv('production', process.cwd(), '').PUBLIC_TURNSTILE_SITE_KEY;
+        const warning = turnstileSiteKeyWarning(siteKey);
+        if (warning) logger.warn(warning);
+      },
+    },
+  };
+}
 
 // https://astro.build/config
 export default defineConfig({
@@ -24,12 +45,19 @@ export default defineConfig({
       EMAIL_FROM: envField.string({ context: 'server', access: 'secret', optional: true }),
       INQUIRY_TO: envField.string({ context: 'server', access: 'secret', optional: true }),
       TURNSTILE_SECRET: envField.string({ context: 'server', access: 'secret', optional: true }),
+      // Local preview only: lets a production build use Turnstile test secrets
+      // and local hostnames. Never set it on the deployed Worker.
+      TURNSTILE_ALLOW_TEST_SECRET: envField.boolean({
+        context: 'server',
+        access: 'secret',
+        default: false,
+      }),
       // Inlined into the client bundle at build time, so production builds must set
       // it. The default is Cloudflare's always-passes test site key.
       PUBLIC_TURNSTILE_SITE_KEY: envField.string({
         context: 'client',
         access: 'public',
-        default: '1x00000000000000000000AA',
+        default: TURNSTILE_DEFAULT_SITE_KEY,
       }),
     },
   },
@@ -44,5 +72,5 @@ export default defineConfig({
     plugins: [tailwindcss()],
   },
 
-  integrations: [react(), mdx()],
+  integrations: [react(), mdx(), turnstileSiteKeyCheck()],
 });

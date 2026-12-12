@@ -17,10 +17,20 @@ export const TURNSTILE_TEST_SECRETS = {
 /** The token the widget returns when it runs with a test site key. */
 export const TURNSTILE_DUMMY_TOKEN = 'XXXX.DUMMY.TOKEN.XXXX';
 
+/** Hostnames siteverify may report for a token minted on the production site. */
+export const TURNSTILE_PRODUCTION_HOSTNAMES = ['cescovalle.com'] as const;
+/** Extra hostnames accepted only in development or with the test-secret opt-in. */
+export const TURNSTILE_LOCAL_HOSTNAMES = ['localhost', '127.0.0.1'] as const;
+
 export interface TurnstileConfig {
   secret: string | undefined;
   /** `import.meta.env.DEV`: without a secret, development accepts the dummy token. */
   isDev: boolean;
+  /**
+   * `TURNSTILE_ALLOW_TEST_SECRET`: lets a production build (`astro preview`)
+   * use Cloudflare's test secrets and local hostnames. Never set it in production.
+   */
+  allowTestSecret?: boolean;
   fetch?: typeof fetch;
   timeoutMs?: number;
 }
@@ -52,8 +62,16 @@ export async function verifyTurnstile(
     return false;
   }
 
+  const allowLocal = config.isDev || config.allowTestSecret === true;
+
   if (testSecrets.includes(config.secret)) {
-    if (!config.isDev) console.warn('Turnstile is running with a test secret.');
+    if (!allowLocal) {
+      console.error(
+        'Turnstile check refused: TURNSTILE_SECRET is a Cloudflare test secret in a production build. ' +
+          'Set the real secret, or TURNSTILE_ALLOW_TEST_SECRET=true for a local preview only.'
+      );
+      return false;
+    }
     return config.secret === TURNSTILE_TEST_SECRETS.alwaysPasses;
   }
 
@@ -73,14 +91,32 @@ export async function verifyTurnstile(
       return false;
     }
     const result: unknown = await response.json();
-    return isSuccess(result);
+    if (!isSuccess(result)) return false;
+    const hostname = reportedHostname(result);
+    if (!isAllowedHostname(hostname, allowLocal)) {
+      console.error(`Turnstile token was minted on an unexpected hostname: ${hostname ?? 'none'}.`);
+      return false;
+    }
+    return true;
   } catch (error) {
     console.error('Turnstile siteverify failed.', error);
     return false;
   }
 }
 
-function isSuccess(result: unknown): boolean {
+function reportedHostname(result: object): string | undefined {
+  return 'hostname' in result && typeof result.hostname === 'string' ? result.hostname : undefined;
+}
+
+export function isAllowedHostname(hostname: string | undefined, allowLocal: boolean): boolean {
+  if (!hostname) return false;
+  const allowed: readonly string[] = allowLocal
+    ? [...TURNSTILE_PRODUCTION_HOSTNAMES, ...TURNSTILE_LOCAL_HOSTNAMES]
+    : TURNSTILE_PRODUCTION_HOSTNAMES;
+  return allowed.includes(hostname);
+}
+
+function isSuccess(result: unknown): result is object {
   return (
     typeof result === 'object' && result !== null && 'success' in result && result.success === true
   );

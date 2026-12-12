@@ -24,6 +24,7 @@ const startErrorKeys = [
   'emailInvalid',
   'verificationRequired',
   'spamDetected',
+  'invalidCharacters',
 ] as const satisfies readonly StartErrorKey[];
 
 export function isStartErrorKey(value: unknown): value is StartErrorKey {
@@ -55,18 +56,49 @@ export const START_LIMITS = {
   maxToken: 2048,
 } as const;
 
+/**
+ * Raw input is capped at twice each limit before trimming, so a payload padded
+ * with megabytes of whitespace is rejected before any further work.
+ */
+const PRE_TRIM_FACTOR = 2;
+
+/**
+ * The hidden honeypot field. Its name is one browsers do not autofill (a field
+ * called `company` gets filled by autofill and would drop real inquiries).
+ * The wizard renders an input with exactly this name.
+ */
+export const START_HONEYPOT_FIELD = 'referenceCode';
+
+/** No control characters at all: single-line values end up in email headers. */
+const SINGLE_LINE = /^\P{Cc}*$/u;
+/** Multi-line text may keep tabs and line breaks, but no other control characters. */
+const MULTI_LINE = /^(?:\P{Cc}|[\t\n\r])*$/u;
+
 function message(key: StartErrorKey) {
   return { error: key };
 }
 
-/** Optional free text: the wizard sends `''` for an untouched field. */
-function optionalText(max: number, key: StartErrorKey) {
-  return z.string(message(key)).trim().max(max, message(key)).optional();
+interface TextRules {
+  max: number;
+  tooLong: StartErrorKey;
+  min?: { length: number; key: StartErrorKey };
+  multiline?: boolean;
+}
+
+/** Trimmed text with a pre-trim cap, a control-character check and length limits. */
+function boundedText({ max, tooLong, min, multiline = false }: TextRules) {
+  const schema = z
+    .string(message(min?.key ?? tooLong))
+    .max(max * PRE_TRIM_FACTOR, message(tooLong))
+    .trim()
+    .regex(multiline ? MULTI_LINE : SINGLE_LINE, message('invalidCharacters'));
+  return (min ? schema.min(min.length, message(min.key)) : schema).max(max, message(tooLong));
 }
 
 /** Optional absolute http(s) URL, or an empty string when the visitor has no site. */
 const currentSiteSchema = z
   .string(message('currentSiteInvalid'))
+  .max(START_LIMITS.maxUrl * PRE_TRIM_FACTOR, message('currentSiteInvalid'))
   .trim()
   .pipe(
     z.union(
@@ -90,12 +122,14 @@ export const startStep1Schema = z.object({
 });
 
 export const startStep2Schema = z.object({
-  business: z
-    .string(message('businessTooShort'))
-    .trim()
-    .min(START_LIMITS.minDescription, message('businessTooShort'))
-    .max(START_LIMITS.maxDescription, message('businessTooLong')),
-  audience: optionalText(START_LIMITS.maxAudience, 'audienceTooLong'),
+  business: boundedText({
+    max: START_LIMITS.maxDescription,
+    tooLong: 'businessTooLong',
+    min: { length: START_LIMITS.minDescription, key: 'businessTooShort' },
+    multiline: true,
+  }),
+  // Optional fields arrive as `''` when untouched.
+  audience: boundedText({ max: START_LIMITS.maxAudience, tooLong: 'audienceTooLong' }).optional(),
   currentSite: currentSiteSchema,
 });
 
@@ -104,28 +138,31 @@ export const startStep3Schema = z.object({
     .array(z.enum(assetOptions, message('assetsInvalid')), message('assetsInvalid'))
     .max(assetOptions.length, message('assetsInvalid'))
     .refine((values) => new Set(values).size === values.length, message('assetsInvalid')),
-  notes: optionalText(START_LIMITS.maxDescription, 'notesTooLong'),
+  notes: boundedText({
+    max: START_LIMITS.maxDescription,
+    tooLong: 'notesTooLong',
+    multiline: true,
+  }).optional(),
 });
 
 export const startStep4Schema = z.object({
-  goal: z
-    .string(message('goalTooShort'))
-    .trim()
-    .min(START_LIMITS.minDescription, message('goalTooShort'))
-    .max(START_LIMITS.maxDescription, message('goalTooLong')),
+  goal: boundedText({
+    max: START_LIMITS.maxDescription,
+    tooLong: 'goalTooLong',
+    min: { length: START_LIMITS.minDescription, key: 'goalTooShort' },
+    multiline: true,
+  }),
 });
 
 export const startStep5Schema = z.object({
-  name: z
-    .string(message('nameRequired'))
-    .trim()
-    .min(1, message('nameRequired'))
-    .max(START_LIMITS.maxName, message('nameTooLong')),
-  email: z
-    .string(message('emailInvalid'))
-    .trim()
-    .max(START_LIMITS.maxEmail, message('emailInvalid'))
-    .pipe(z.email(message('emailInvalid'))),
+  name: boundedText({
+    max: START_LIMITS.maxName,
+    tooLong: 'nameTooLong',
+    min: { length: 1, key: 'nameRequired' },
+  }),
+  email: boundedText({ max: START_LIMITS.maxEmail, tooLong: 'emailInvalid' }).pipe(
+    z.email(message('emailInvalid'))
+  ),
 });
 
 /** Fields that travel with the submission but are not wizard steps. */
@@ -133,13 +170,14 @@ const submissionMetaSchema = z.object({
   locale: z.enum(locales),
   turnstileToken: z
     .string(message('verificationRequired'))
+    .regex(SINGLE_LINE, message('verificationRequired'))
     .min(1, message('verificationRequired'))
     .max(START_LIMITS.maxToken, message('verificationRequired')),
 });
 
 /**
- * The full submission the wizard validates before sending. `company` is the
- * honeypot: hidden from people, so a filled value means a bot.
+ * The full submission the wizard validates before sending. The
+ * `START_HONEYPOT_FIELD` field is hidden from people, so a filled value means a bot.
  */
 export const startSubmissionSchema = startStep1Schema
   .extend(startStep2Schema.shape)
@@ -148,7 +186,7 @@ export const startSubmissionSchema = startStep1Schema
   .extend(startStep5Schema.shape)
   .extend(submissionMetaSchema.shape)
   .extend({
-    company: z.string().max(0, message('spamDetected')).optional(),
+    [START_HONEYPOT_FIELD]: z.string().max(0, message('spamDetected')).optional(),
   });
 
 /**
@@ -157,7 +195,7 @@ export const startSubmissionSchema = startStep1Schema
  * a fake success instead of an error that would tell the bot what tripped it.
  */
 export const startActionInputSchema = startSubmissionSchema.extend({
-  company: z.string().max(500).optional(),
+  [START_HONEYPOT_FIELD]: z.string().max(500).optional(),
 });
 
 export type StartSubmissionInput = z.input<typeof startSubmissionSchema>;

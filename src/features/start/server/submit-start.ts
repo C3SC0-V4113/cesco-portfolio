@@ -1,7 +1,13 @@
-import type { VerifyTurnstile } from './turnstile';
-import type { StartActionInput, StartSubmission } from '../shared/start-schema';
+import { rateLimitKey, type CheckRateLimit } from './rate-limit';
+import {
+  START_HONEYPOT_FIELD,
+  type StartActionInput,
+  type StartSubmission,
+} from '../shared/start-schema';
 
-export type StartSubmitErrorCode = 'FORBIDDEN' | 'INTERNAL_SERVER_ERROR';
+import type { VerifyTurnstile } from './turnstile';
+
+export type StartSubmitErrorCode = 'FORBIDDEN' | 'TOO_MANY_REQUESTS' | 'INTERNAL_SERVER_ERROR';
 
 /** Thrown by `handleStartSubmit`; the action turns it into an `ActionError`. */
 export class StartSubmitError extends Error {
@@ -15,6 +21,7 @@ export class StartSubmitError extends Error {
 }
 
 export interface StartSubmitDeps {
+  checkRateLimit: CheckRateLimit;
   verifyTurnstile: VerifyTurnstile;
   submitInquiry: (submission: StartSubmission) => Promise<{ id: string }>;
   uuid: () => string;
@@ -25,13 +32,16 @@ export interface StartSubmitRequest {
   remoteIp: string | null;
 }
 
-export function isHoneypotFilled(input: Pick<StartActionInput, 'company'>): boolean {
-  return (input.company ?? '').trim().length > 0;
+export function isHoneypotFilled(
+  input: Pick<StartActionInput, typeof START_HONEYPOT_FIELD>
+): boolean {
+  return (input[START_HONEYPOT_FIELD] ?? '').trim().length > 0;
 }
 
 /**
  * The `start.submit` flow, free of Astro and Cloudflare imports so it can be
  * tested with doubles:
+ * - more than the limiter allows from one IP is `TOO_MANY_REQUESTS`;
  * - a filled honeypot gets a fake success and nothing is stored or sent;
  * - a failed Turnstile check is `FORBIDDEN`;
  * - a failure to store the inquiry is `INTERNAL_SERVER_ERROR`;
@@ -42,6 +52,13 @@ export async function handleStartSubmit(
   request: StartSubmitRequest,
   deps: StartSubmitDeps
 ): Promise<{ id: string }> {
+  if (!(await deps.checkRateLimit(rateLimitKey(request.remoteIp)))) {
+    throw new StartSubmitError(
+      'TOO_MANY_REQUESTS',
+      'Too many submissions in a short time. Please wait a minute and try again.'
+    );
+  }
+
   if (isHoneypotFilled(input)) {
     return { id: deps.uuid() };
   }
@@ -54,7 +71,7 @@ export async function handleStartSubmit(
     throw new StartSubmitError('FORBIDDEN', 'The verification did not pass. Please try again.');
   }
 
-  const submission: StartSubmission = { ...input, company: '' };
+  const submission: StartSubmission = { ...input, [START_HONEYPOT_FIELD]: '' };
 
   try {
     return await deps.submitInquiry(submission);

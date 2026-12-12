@@ -77,7 +77,7 @@ tests/e2e/              Playwright
 
 The Start wizard posts to `actions.start.submit`. The inquiry is stored in D1 first, then the owner
 notification and the visitor confirmation go out through Resend; email failures only mark the row
-(`email_status`, `confirmation_status`). Turnstile and a honeypot keep bots out. Secrets are typed
+(`email_status`, `confirmation_status`). A per-IP rate limit, Turnstile, a honeypot and a per-address email throttle keep bots and spam out. Secrets are typed
 with `astro:env`; copy `.dev.vars.example` to `.dev.vars` for local work. Setup, secrets,
 migrations, inspection queries and failure modes: `docs/runbooks/start-form.md`.
 

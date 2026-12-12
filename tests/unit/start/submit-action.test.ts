@@ -8,7 +8,7 @@ import { validSubmission } from './fixtures';
  * D1 binding is a recording fake and `fetch` stands in for Resend.
  */
 const runtime = vi.hoisted(() => ({
-  env: {} as { DB?: unknown },
+  env: {} as { DB?: unknown; START_RATE_LIMITER?: unknown },
   secrets: {
     RESEND_API_KEY: 're_test' as string | undefined,
     EMAIL_FROM: 'Site <hola@example.com>' as string | undefined,
@@ -32,11 +32,13 @@ vi.mock('astro:env/server', () => ({
   get TURNSTILE_SECRET() {
     return runtime.secrets.TURNSTILE_SECRET;
   },
+  TURNSTILE_ALLOW_TEST_SECRET: false,
 }));
 
 const { createFakeD1 } = await import('./doubles');
 const { submit } = await import('@/actions/start/submit');
 const { server } = await import('@/actions');
+const { startActionInputSchema } = await import('@/features/start/shared/start-schema');
 
 interface ActionDefinition {
   accept: string;
@@ -54,12 +56,18 @@ function context() {
   };
 }
 
+/** Validates the input with the action's schema first, as Astro does. */
+function run(input: unknown) {
+  return action.handler(startActionInputSchema.parse(input), context());
+}
+
 let d1: ReturnType<typeof createFakeD1>;
 const resend = vi.fn<typeof fetch>();
 
 beforeEach(() => {
   d1 = createFakeD1();
   runtime.env.DB = d1.d1;
+  delete runtime.env.START_RATE_LIMITER;
   runtime.secrets.TURNSTILE_SECRET = '1x0000000000000000000000000000000AA';
   resend.mockReset().mockResolvedValue(new Response('{}', { status: 200 }));
   vi.stubGlobal('fetch', resend);
@@ -72,29 +80,46 @@ describe('actions.start.submit', () => {
   });
 
   it('stores the inquiry, emails owner and visitor, and records both as sent', async () => {
-    const result = await action.handler(validSubmission, context());
+    const result = await run(validSubmission);
 
     expect(result.id).toMatch(/^[0-9a-f-]{36}$/);
     expect(d1.statements.map((statement) => statement.sql.split(' ')[0])).toEqual([
       'insert',
+      'select',
       'update',
     ]);
-    expect(d1.statements[1]!.params).toEqual(['sent', 'sent', result.id]);
+    expect(d1.statements[2]!.params).toEqual(['sent', 'sent', result.id]);
     expect(resend).toHaveBeenCalledTimes(2);
   });
 
   it('pretends success for a filled honeypot and stores nothing', async () => {
-    const result = await action.handler({ ...validSubmission, company: 'ACME Corp' }, context());
+    const result = await run({ ...validSubmission, referenceCode: 'ACME Corp' });
 
     expect(result.id).toMatch(/^[0-9a-f-]{36}$/);
     expect(d1.statements).toHaveLength(0);
     expect(resend).not.toHaveBeenCalled();
   });
 
+  it('throws TOO_MANY_REQUESTS when the rate limiter refuses the IP, before anything else', async () => {
+    const limit = vi.fn().mockResolvedValue({ success: false });
+    runtime.env.START_RATE_LIMITER = { limit };
+
+    await expect(run(validSubmission)).rejects.toMatchObject({ code: 'TOO_MANY_REQUESTS' });
+    expect(limit).toHaveBeenCalledWith({ key: 'start:203.0.113.7' });
+    expect(d1.statements).toHaveLength(0);
+    expect(resend).not.toHaveBeenCalled();
+  });
+
+  it('goes through when the rate limiter allows the IP', async () => {
+    runtime.env.START_RATE_LIMITER = { limit: vi.fn().mockResolvedValue({ success: true }) };
+
+    await expect(run(validSubmission)).resolves.toHaveProperty('id');
+  });
+
   it('throws FORBIDDEN when Turnstile fails', async () => {
     runtime.secrets.TURNSTILE_SECRET = '2x0000000000000000000000000000000AA';
 
-    await expect(action.handler(validSubmission, context())).rejects.toMatchObject({
+    await expect(run(validSubmission)).rejects.toMatchObject({
       code: 'FORBIDDEN',
     });
     expect(d1.statements).toHaveLength(0);
@@ -105,7 +130,7 @@ describe('actions.start.submit', () => {
     d1 = createFakeD1(/insert/);
     runtime.env.DB = d1.d1;
 
-    await expect(action.handler(validSubmission, context())).rejects.toMatchObject({
+    await expect(run(validSubmission)).rejects.toMatchObject({
       code: 'INTERNAL_SERVER_ERROR',
       message: 'The inquiry could not be saved. Please try again.',
     });
@@ -116,9 +141,9 @@ describe('actions.start.submit', () => {
     vi.spyOn(console, 'error').mockImplementation(() => {});
     resend.mockRejectedValue(new TypeError('fetch failed'));
 
-    const result = await action.handler(validSubmission, context());
+    const result = await run(validSubmission);
 
     expect(d1.statements[0]!.sql).toMatch(/^insert/);
-    expect(d1.statements[1]!.params).toEqual(['failed', 'failed', result.id]);
+    expect(d1.statements.at(-1)!.params).toEqual(['failed', 'failed', result.id]);
   });
 });

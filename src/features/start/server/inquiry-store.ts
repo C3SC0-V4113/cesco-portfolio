@@ -1,4 +1,4 @@
-import { eq } from 'drizzle-orm';
+import { and, count, eq, gte, sql } from 'drizzle-orm';
 
 import { inquiries } from '@/db/schema';
 
@@ -14,6 +14,8 @@ export interface DeliveryStatuses {
 export interface InquiryStore {
   insert(row: NewInquiry): Promise<void>;
   updateStatuses(id: string, statuses: DeliveryStatuses): Promise<void>;
+  /** Inquiries from `email` (case-insensitive) created at or after `since`. */
+  countByEmailSince(email: string, since: Date): Promise<number>;
 }
 
 export function createInquiryStore(db: Db): InquiryStore {
@@ -23,6 +25,18 @@ export function createInquiryStore(db: Db): InquiryStore {
     },
     async updateStatuses(id, statuses) {
       await db.update(inquiries).set(statuses).where(eq(inquiries.id, id));
+    },
+    async countByEmailSince(email, since) {
+      const [row] = await db
+        .select({ total: count() })
+        .from(inquiries)
+        .where(
+          and(
+            eq(sql`lower(${inquiries.email})`, email.toLowerCase()),
+            gte(inquiries.createdAt, since)
+          )
+        );
+      return row?.total ?? 0;
     },
   };
 }

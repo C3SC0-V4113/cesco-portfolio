@@ -1,32 +1,20 @@
 // Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
 exports[`visitorConfirmationEmail > writes to the visitor in English 1`] = `
-"Hi Ana López,
+"Hi,
 
 Thanks for telling me about your project. I'll reach out to learn about it and, with that, send you a proposal made for it.
 
-This is what you sent me:
+What you selected:
 
 You have in mind:
 Something new
 
-Your project:
-A small bakery in San Salvador that sells online.
-
-Who will use it:
-Neighbours who order cakes for birthdays.
-
-Current site:
-https://example.com/
-
 You have:
 Logo and colors, Domain
 
-Anything else:
-I already pay for hosting.
-
-It should achieve:
-Take orders without answering every message by hand.
+Reference:
+7f1c2a4e-0000-4000-8000-000000000001
 
 If you want to add anything, just reply to this email.
 
@@ -35,32 +23,20 @@ Francisco Valle
 `;
 
 exports[`visitorConfirmationEmail > writes to the visitor in Spanish 1`] = `
-"Hola, Ana López:
+"Hola:
 
 Gracias por contarme de tu proyecto. Te escribo para conocerlo y, con eso, te envío una propuesta pensada para él.
 
-Esto es lo que me enviaste:
+Lo que marcaste:
 
 Tienes en mente:
 Algo nuevo
 
-Tu proyecto:
-A small bakery in San Salvador that sells online.
-
-Lo usará:
-Neighbours who order cakes for birthdays.
-
-Sitio actual:
-https://example.com/
-
 Tienes:
 Logo y colores, Dominio
 
-Algo más:
-I already pay for hosting.
-
-Debe lograr:
-Take orders without answering every message by hand.
+Referencia:
+7f1c2a4e-0000-4000-8000-000000000001
 
 Si quieres agregar algo, responde a este correo.
 
