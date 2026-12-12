@@ -144,7 +144,9 @@ disappears there.
   `heading`, `body`, `href` and `action` props; every page ends with one.
 - **Buttons** (`src/components/ui/button.tsx`; add variants and sizes, never change existing ones):
   - `variant="primary"`: cobalt fill, hover on `primary-hover`, `active` scale .97 (none under
-    reduced motion). Use it for site CTAs instead of shadcn's `default`.
+    reduced motion). Use it for site CTAs instead of shadcn's `default`. Inside
+    `data-surface="stage"` its focus ring and border switch to `stage-accent`, since the cobalt
+    ring is invisible on a dark band.
   - `size="cta"`: 40px tall, 18px inline padding, `text-control`, `rounded-md` (header CTA).
   - `size="touch"`: the same at 44px, for primary controls in page content.
   - `size="icon-cta"`: 40px square icon button that lines up with the CTA (theme toggle).

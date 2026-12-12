@@ -109,6 +109,20 @@ test.describe('how band with motion', () => {
   });
 });
 
+test('shows a stage-accent focus ring on the hero CTA', async ({ page }) => {
+  await page.goto('/');
+
+  const cta = page
+    .getByRole('region', { name: locales[0].heading })
+    .getByRole('link', { name: locales[0].start.name });
+  await cta.focus();
+
+  await expect(cta).toBeFocused();
+  // The cobalt ring disappears on the stage; stage-accent (#99b5ff) replaces it.
+  await expect(cta).toHaveCSS('border-top-color', 'rgb(153, 181, 255)');
+  await expect(cta).not.toHaveCSS('box-shadow', 'none');
+});
+
 test('has no horizontal overflow on a 375px phone', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 800 });
   await page.goto('/');
