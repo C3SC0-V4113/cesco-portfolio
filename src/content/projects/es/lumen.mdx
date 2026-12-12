@@ -2,11 +2,11 @@
 title: Lumen
 headline: Los cimientos del sitio de un estudio independiente
 eyebrow: Proyecto propio · Sitio y gestor para un estudio de videojuegos
-summary: 'Lumen es la base del sitio web de un estudio independiente de videojuegos y de su gestor de contenido privado, sobre Cloudflare Workers. El sitio público en inglés y español ya funciona en staging; el gestor es la siguiente fase.'
+summary: 'Lumen es la base del sitio web de un estudio independiente de videojuegos y de su gestor de contenido privado, sobre Cloudflare Workers. Una primera versión bilingüe del sitio público ya funciona en staging; las páginas de contenido y el gestor vienen después.'
 stackLine: Sitio y gestor de contenido · Astro · Cloudflare
 role: Diseño y desarrollo completos
 stack: [Astro 7, React, Drizzle, Zod]
-infra: [Cloudflare Workers, D1, KV, R2]
+infra: [Cloudflare Workers, D1, KV]
 facts:
   - label: Entorno
     value: Staging en workers.dev, desplegado desde CI
@@ -18,7 +18,7 @@ featured: false
 order: 4
 cover: ../../../assets/projects/lumen/home-light.jpg
 coverDark: ../../../assets/projects/lumen/home-dark.jpg
-coverAlt: Portada de Lumen en staging con el titular «Stories for curious minds.».
+coverAlt: Portada de Lumen en staging con el titular «Stories for curious minds».
 draft: [outcome]
 ---
 
@@ -42,11 +42,11 @@ Las restricciones que duran más que una fase están escritas en 7 registros de 
     },
     {
       title: 'Lo público se lee de copias publicadas.',
-      body: 'Las páginas nunca consultan borradores: leen una instantánea publicada y validada.',
+      body: 'Las páginas públicas nunca consultarán borradores: solo leerán una instantánea publicada y validada.',
     },
     {
       title: 'Traducciones con una regla explícita.',
-      body: 'Si el español queda atrás del inglés, la configuración decide si se muestra igual, se sirve el inglés o se oculta.',
+      body: 'Si el español se queda por detrás del inglés, la configuración decide si se muestra igual, se sirve el inglés o se oculta.',
     },
     {
       title: 'Imágenes optimizadas fuera del Worker.',
@@ -59,7 +59,7 @@ Las restricciones que duran más que una fase están escritas en 7 registros de 
 
 <Chapter n={3} title="Arquitectura">
 
-Cada lectura pública pasa por una instantánea publicada. Sus datos se validan con el esquema de su tipo al publicar y otra vez al leer. Si algo no coincide, el contenido se trata como ausente, y el registro guarda el tipo, el id y el idioma, nunca el contenido.
+El servicio de lectura ya fija la regla que seguirán las páginas públicas: leer solo instantáneas publicadas. Sus datos se validan con el esquema de su tipo al publicar y otra vez al leer. Si algo no coincide, el contenido se trata como ausente, y el registro guarda el tipo, el id y el idioma, nunca el contenido.
 
 <CodeExcerpt
   label="Lectura de una instantánea publicada, en src/features/content/server/snapshots.ts"
@@ -103,6 +103,6 @@ Las pruebas de integración aplican las migraciones reales y la semilla de conte
 
 <Chapter n={5} title="Resultado" draft>
 
-Por completar: Lumen sigue en desarrollo. El gestor privado y el acceso de los editores son las siguientes fases; aquí irá lo que se lance y cómo le funciona al estudio.
+Por completar: Lumen sigue en desarrollo. El gestor privado y el acceso de los editores son las siguientes fases; aquí irá lo que se lance y cómo lo usa el estudio.
 
 </Chapter>
