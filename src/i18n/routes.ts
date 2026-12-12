@@ -17,7 +17,7 @@ export const routes = {
   work: { paths: { es: '/trabajo/', en: '/en/work/' }, published: true, hasChildren: true },
   how: { paths: { es: '/como-trabajo/', en: '/en/how-i-work/' }, published: true },
   about: { paths: { es: '/sobre-mi/', en: '/en/about/' }, published: true },
-  start: { paths: { es: '/empezar/', en: '/en/start/' }, published: false },
+  start: { paths: { es: '/empezar/', en: '/en/start/' }, published: true },
 } as const satisfies Record<string, RouteDefinition>;
 
 export type RouteKey = keyof typeof routes;
