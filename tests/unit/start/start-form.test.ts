@@ -10,6 +10,7 @@ import {
   stepOfField,
   writeStartDraft,
 } from '@/features/start/shared/start-form';
+import { messages } from '@/i18n/messages';
 
 describe('start draft', () => {
   beforeEach(() => {
@@ -96,5 +97,19 @@ describe('toggleAsset', () => {
   it('keeps "nothing yet" exclusive', () => {
     expect(toggleAsset(['brand', 'domain'], 'nothing', true)).toEqual(['nothing']);
     expect(toggleAsset(['nothing'], 'copy', true)).toEqual(['copy']);
+  });
+});
+
+describe('honeypot label', () => {
+  // Words that make browsers autofill a field (company, organization, …).
+  const autofillTriggers =
+    /compan|empresa|organi|business|negocio|firma|name|nombre|mail|correo|phone|tel|address|direcci/i;
+
+  it.each(['es', 'en'] as const)('has no autofill trigger words in %s', (locale) => {
+    expect(messages[locale].start.contact.honeypot).not.toMatch(autofillTriggers);
+  });
+
+  it('names the field with no autofill trigger words either', () => {
+    expect(START_HONEYPOT_FIELD).not.toMatch(autofillTriggers);
   });
 });

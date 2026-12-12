@@ -330,7 +330,7 @@ export const es = {
       title: 'Contacto y resumen',
       name: 'Tu nombre',
       email: 'Correo',
-      honeypot: 'Empresa (deja este campo vacío)',
+      honeypot: 'No escribas aquí',
     },
     summary: {
       title: 'Revisa antes de enviar',
@@ -707,7 +707,7 @@ export const en = {
       title: 'Contact and summary',
       name: 'Your name',
       email: 'Email',
-      honeypot: 'Company (leave this field empty)',
+      honeypot: 'Leave this empty',
     },
     summary: {
       title: 'Review before sending',
