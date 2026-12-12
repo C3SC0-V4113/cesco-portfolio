@@ -21,7 +21,7 @@ export function ThemeToggle({ toDarkLabel, toLightLabel }: ThemeToggleProps) {
   }
 
   return (
-    <Button variant="ghost" size="icon-lg" data-theme-toggle onClick={handleClick}>
+    <Button variant="ghost" size="icon-cta" data-theme-toggle onClick={handleClick}>
       <Moon aria-hidden="true" className="dark:hidden" />
       <Sun aria-hidden="true" className="hidden dark:block" />
       <span className="sr-only dark:hidden">{toDarkLabel}</span>

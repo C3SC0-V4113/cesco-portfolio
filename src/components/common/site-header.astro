@@ -2,15 +2,17 @@
 import { ThemeToggle } from '@/components/common/theme-toggle';
 import { buttonVariants } from '@/components/ui/button';
 import { locales, messages, type Locale } from '@/i18n/messages';
-import { alternatePath, localizedPath, type RouteKey } from '@/i18n/routes';
+import { alternatePath, localizedPath, type LocaleAlternates, type RouteKey } from '@/i18n/routes';
 
 interface Props {
   locale: Locale;
   routeKey?: RouteKey;
   hideStartCta?: boolean;
+  /** Translated paths of the current page; unknown pages switch to the other home. */
+  alternates?: LocaleAlternates;
 }
 
-const { locale, routeKey, hideStartCta = false } = Astro.props;
+const { locale, routeKey, hideStartCta = false, alternates } = Astro.props;
 const t = messages[locale].chrome;
 const navItems = [
   { key: 'work', label: t.nav.work },
@@ -49,7 +51,7 @@ const navItems = [
       >
         {locales.map((target) => (
           <a
-            href={alternatePath(Astro.url.pathname, target)}
+            href={alternates?.[target] ?? alternatePath(Astro.url.pathname, target)}
             hreflang={target}
             lang={target}
             aria-label={t.languageNames[target]}
@@ -65,7 +67,7 @@ const navItems = [
         <a
           href={localizedPath('start', locale)}
           aria-current={routeKey === 'start' ? 'page' : undefined}
-          class:list={[buttonVariants({ size: 'lg' }), 'ms-1.5']}
+          class:list={[buttonVariants({ variant: 'primary', size: 'cta' }), 'ms-1.5']}
         >
           {t.startCta}
         </a>

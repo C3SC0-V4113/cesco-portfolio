@@ -42,27 +42,64 @@ function withTrailingSlash(path: string): string {
   return withLeadingSlash.endsWith('/') ? withLeadingSlash : `${withLeadingSlash}/`;
 }
 
+export type LocaleAlternates = Record<Locale, string>;
+
 /**
- * Returns the path of the same page in `targetLocale`, e.g.
- * `/como-trabajo` → `/en/how-i-work/` and `/trabajo/checkpoint` → `/en/work/checkpoint/`.
- * Unknown paths fall back to the target locale's home.
+ * Returns the path of the current page in every locale, e.g. `/como-trabajo` →
+ * `{ es: '/como-trabajo/', en: '/en/how-i-work/' }`, or `null` when the path is not in the
+ * route map (a 404 or a page that has no translation).
  */
-export function alternatePath(currentPath: string, targetLocale: Locale): string {
+export function localeAlternates(currentPath: string): LocaleAlternates | null {
   const path = withTrailingSlash(currentPath);
 
   for (const [, route] of routeEntries) {
     for (const locale of locales) {
       const base = route.paths[locale];
       if (path === base) {
-        return route.paths[targetLocale];
+        return { ...route.paths };
       }
       if (route.hasChildren && path.startsWith(base)) {
-        return `${route.paths[targetLocale]}${path.slice(base.length)}`;
+        const rest = path.slice(base.length);
+        return { es: `${route.paths.es}${rest}`, en: `${route.paths.en}${rest}` };
       }
     }
   }
 
-  return routes.home.paths[targetLocale];
+  return null;
+}
+
+/**
+ * Returns the path of the same page in `targetLocale`, e.g.
+ * `/trabajo/checkpoint` → `/en/work/checkpoint/`. Unknown paths fall back to the target
+ * locale's home, which is where the language switch should lead.
+ */
+export function alternatePath(currentPath: string, targetLocale: Locale): string {
+  return localeAlternates(currentPath)?.[targetLocale] ?? routes.home.paths[targetLocale];
+}
+
+interface PageUrls {
+  canonical: string;
+  /** Absolute URL per locale, or `null` when the page has no known translations. */
+  alternates: LocaleAlternates | null;
+}
+
+/**
+ * Absolute canonical and hreflang URLs for a page. Pages outside the route map keep their
+ * own path as canonical and get no alternates, so a 404 never claims to be the home page.
+ */
+export function resolvePageUrls(
+  currentPath: string,
+  locale: Locale,
+  site: URL,
+  alternatesOverride?: LocaleAlternates
+): PageUrls {
+  const paths = alternatesOverride ?? localeAlternates(currentPath);
+  const toUrl = (path: string) => new URL(path, site).href;
+
+  return {
+    canonical: toUrl(paths?.[locale] ?? withTrailingSlash(currentPath)),
+    alternates: paths && { es: toUrl(paths.es), en: toUrl(paths.en) },
+  };
 }
 
 export function publishedRouteKeys(): RouteKey[] {
