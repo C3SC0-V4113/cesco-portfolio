@@ -44,7 +44,7 @@ for (const locale of locales) {
       const firstCase = page.getByRole('link', { name: 'Checkpoint', exact: true });
       await expect(firstCase).toHaveAttribute('href', `${locale.work.href}checkpoint/`);
       await expect(
-        page.getByText(locale.lang === 'es' ? 'En desarrollo' : 'In progress')
+        page.getByText(locale.lang === 'es' ? 'Proyecto propio' : 'Personal project').first()
       ).toBeVisible();
     });
 
