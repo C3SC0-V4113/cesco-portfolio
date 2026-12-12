@@ -93,6 +93,19 @@ describe('initCaseChapters', () => {
     expect(window.location.hash).toBe('#ch-2');
   });
 
+  it.each(['metaKey', 'ctrlKey', 'shiftKey', 'altKey'] as const)(
+    'leaves a %s click to the browser',
+    (modifier) => {
+      initCaseChapters(document);
+
+      const event = new MouseEvent('click', { bubbles: true, cancelable: true, [modifier]: true });
+      link('ch-2').dispatchEvent(event);
+
+      expect(event.defaultPrevented).toBe(false);
+      expect(scrollToElement).not.toHaveBeenCalled();
+    }
+  );
+
   it('does nothing on pages without a chapters nav', () => {
     document.body.innerHTML = '';
 
