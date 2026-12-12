@@ -493,7 +493,10 @@ test.describe('start wizard at 375px', () => {
 });
 
 for (const colorScheme of ['light', 'dark'] as const) {
-  test.describe(`start wizard accessibility (${colorScheme})`, () => {
+  // Axe does not depend on the engine, and Playwright's Firefox build crashes
+  // pages that axe audits after Base UI controls were used, so this runs once,
+  // in Chromium (`@chromium-only`, see playwright.config.ts).
+  test.describe(`start wizard accessibility (${colorScheme})`, { tag: '@chromium-only' }, () => {
     // The final, static state: no entrance tweens half-way through their fade.
     test.use({ colorScheme, reducedMotion: 'reduce' });
 
@@ -504,11 +507,6 @@ for (const colorScheme of ['light', 'dark'] as const) {
       expect(results.violations).toEqual([]);
     }
 
-    // Playwright's Firefox crashes the page when it is driven after axe ran, or
-    // when axe runs on a document whose Base UI radios were used or after the
-    // action answered. So each state is audited last in its test, the last step
-    // after a reload that restores it from the draft, and the success panel in
-    // Chromium and WebKit only (`@no-firefox`, see playwright.config.ts).
     test('has no axe violations on step 1', async ({ page }) => {
       await openWizard(page, copy.es);
       await expect(heading(page, copy.es, 1)).toBeVisible();
@@ -540,7 +538,7 @@ for (const colorScheme of ['light', 'dark'] as const) {
       await expectNoViolations(page);
     });
 
-    test('has no axe violations on the success panel', { tag: '@no-firefox' }, async ({ page }) => {
+    test('has no axe violations on the success panel', async ({ page }) => {
       const t = copy.es;
       await page.route(actionRoute, succeed);
       await openWizard(page, t);

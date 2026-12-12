@@ -154,9 +154,9 @@ node scripts/capture-og.ts --base=http://127.0.0.1:4321   # reuse a running dev 
 ## End-to-end tests
 
 `pnpm test:e2e` builds the site and runs Playwright against `astro preview` in Chromium, Firefox and
-WebKit. Tags pick engines: `@no-firefox` skips Playwright's Firefox where it crashes on its own,
-and `@chromium-only` marks suites whose result does not depend on the engine (`audit.spec.ts`, axe
-on every page × locale × theme × motion mode; `seo.spec.ts`, head tags, sitemap and OG images).
+WebKit. Suites tagged `@chromium-only` check things that do not depend on the engine and run once:
+`audit.spec.ts` (axe on every page × locale × theme × motion mode), the Start wizard's axe states
+in `start.spec.ts`, and `seo.spec.ts` (head tags, sitemap and OG images).
 
 ## Runbooks and pending work
 
