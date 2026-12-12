@@ -291,8 +291,9 @@ function WizardNav({ backLabel, nextLabel, submitLabel, submittingLabel }: Wizar
       </Button>
       {/*
         A native button styled with `buttonVariants`: while sending it is
-        aria-disabled, not disabled, so focus stays on it, and the Button
-        component owns its effects, so it cannot take the dimmed state.
+        aria-disabled, not disabled, so focus stays on it. <Button> with
+        focusableWhenDisabled is never :disabled, so it would not dim, and
+        the shadcn/no-restyle lint rule rejects a dimming class on it.
       */}
       <button
         type="submit"

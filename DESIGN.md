@@ -209,7 +209,10 @@ and `text-stroke-<colour>` to change the stroke, e.g.
   from `global.css`), `data-wizard-summary`, `data-wizard-done`, `data-start-form`,
   `data-start-error` and `data-turnstile`. The submit button is a native `<button>` styled with
   `cn(buttonVariants(…))`: while sending it is `aria-disabled` (not `disabled`, so focus stays) and
-  dims with `aria-disabled:opacity-50`, a restyle the Button component does not take.
+  dims with `aria-disabled:opacity-50`. The Button component could keep focus with Base UI's
+  `focusableWhenDisabled`, but then it is not `:disabled`, so its `disabled:opacity-50` never
+  applies, and the `shadcn/no-restyle` lint rule rejects any dimming class (`aria-disabled:` or
+  `data-disabled:`) passed to `<Button>`.
 - **CTA band** (`src/components/common/cta-band.astro`): the cobalt closing band with `id`,
   `heading`, `body`, `href` and `action` props; every page ends with one.
 - **Class merging:** import `cn` from `@/lib/utils`, never from the `cn` package. It registers the
