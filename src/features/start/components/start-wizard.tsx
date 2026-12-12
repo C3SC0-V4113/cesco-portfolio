@@ -2,7 +2,7 @@ import { AlertCircleIcon } from 'lucide-react';
 import { FormProvider } from 'react-hook-form';
 
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
-import { buttonVariants } from '@/components/ui/button';
+import { Button } from '@/components/ui/button';
 import { useStartFormController } from '@/features/start/hooks/use-start-form-controller';
 import { type Locale } from '@/i18n/messages';
 
@@ -81,13 +81,14 @@ export function StartWizard({ copy, locale, turnstileSiteKey }: StartWizardProps
                               ? copy.submitError.rateLimited
                               : copy.submitError.body}
                           </p>
-                          <button
+                          <Button
                             type="button"
+                            variant="line"
+                            size="touch"
                             onClick={controller.retry}
-                            className={buttonVariants({ variant: 'line', size: 'touch' })}
                           >
                             {copy.submitError.retry}
-                          </button>
+                          </Button>
                         </div>
                       </AlertDescription>
                     </Alert>

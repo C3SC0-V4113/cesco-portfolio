@@ -11,7 +11,7 @@ import {
   type Ref,
 } from 'react';
 
-import { buttonVariants } from '@/components/ui/button';
+import { Button, buttonVariants } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
 
 import {
@@ -272,19 +272,21 @@ function WizardNav({ backLabel, nextLabel, submitLabel, submittingLabel }: Wizar
       data-wizard-nav
       className="flex items-center justify-between gap-3 border-t bg-surface-subtle px-5 py-4 sm:px-7"
     >
-      {/*
-        Native buttons styled with `buttonVariants`: the Button component's
-        class merge drops the colour of `primary` and `link-arrow` next to
-        the `text-control` size (see the PR notes).
-      */}
-      <button
+      <Button
         type="button"
-        aria-disabled={submitting || undefined}
+        variant="line"
+        size="touch"
+        disabled={submitting}
+        className={step === 1 ? 'invisible' : undefined}
         onClick={actions.back}
-        className={`${buttonVariants({ variant: 'line', size: 'touch' })} aria-disabled:opacity-50 ${step === 1 ? 'invisible' : ''}`}
       >
         {backLabel}
-      </button>
+      </Button>
+      {/*
+        A native button styled with `buttonVariants`: the Button component's
+        class merge treats the `text-control` size as a colour and drops
+        `text-primary-foreground` (and `text-accent-text` below).
+      */}
       <button
         type="submit"
         aria-disabled={submitting || undefined}
@@ -376,13 +378,9 @@ function WizardDone({ title, body, restartLabel }: WizardDoneProps) {
         {title}
       </h2>
       <p className="max-w-prose text-muted-foreground">{body}</p>
-      <button
-        type="button"
-        onClick={actions.reset}
-        className={buttonVariants({ variant: 'ghost', size: 'touch' })}
-      >
+      <Button type="button" variant="ghost" size="touch" onClick={actions.reset}>
         {restartLabel}
-      </button>
+      </Button>
     </div>
   );
 }
