@@ -48,10 +48,11 @@ src/
   features/<feature>/   page-specific components, hooks, server and shared code
                         (home: hero, 3D mark, selected work, how band;
                         work: work index, case page, MDX case components, project queries;
-                        how-i-work: page hero, phases, promises band, FAQ island)
+                        how-i-work: page hero, phases, promises band, FAQ island;
+                        about: hero with portrait, bio, timeline, stack, Checkpoint card)
   content/projects/     case studies, one MDX per locale with the same slug ({es,en}/<slug>.mdx)
   content.config.ts     the projects collection (schema in features/work/shared/project-schema.ts)
-  config/site.ts        name, URL and external links (LinkedIn/CV appear when set)
+  config/site.ts        name, URL, external links and the About photo (LinkedIn/CV/photo appear when set)
   i18n/                 messages and the route map
   layouts/              base layout (meta, hreflang, theme and motion bootstrap, ClientRouter)
   lib/                  cross-cutting helpers
