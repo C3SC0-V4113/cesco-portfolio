@@ -15,7 +15,7 @@ interface RouteDefinition {
 export const routes = {
   home: { paths: { es: '/', en: '/en/' }, published: true },
   work: { paths: { es: '/trabajo/', en: '/en/work/' }, published: true, hasChildren: true },
-  how: { paths: { es: '/como-trabajo/', en: '/en/how-i-work/' }, published: false },
+  how: { paths: { es: '/como-trabajo/', en: '/en/how-i-work/' }, published: true },
   about: { paths: { es: '/sobre-mi/', en: '/en/about/' }, published: false },
   start: { paths: { es: '/empezar/', en: '/en/start/' }, published: false },
 } as const satisfies Record<string, RouteDefinition>;
