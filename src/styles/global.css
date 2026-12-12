@@ -359,6 +359,22 @@
   --text-code: 0.8125rem;
   --text-code--line-height: 1.65;
 
+  /* Outlined phase numbers on the How I work page (01–04). */
+  --text-display-phase: clamp(4rem, 8vw, 7.5rem);
+  --text-display-phase--line-height: 0.9;
+  --text-display-phase--letter-spacing: -0.05em;
+  --text-display-phase--font-weight: 600;
+
+  /* Item titles in a stage band list ("What you can expect"). */
+  --text-heading-item: 1.375rem;
+  --text-heading-item--line-height: 1.25;
+  --text-heading-item--letter-spacing: -0.02em;
+  --text-heading-item--font-weight: 600;
+
+  /* Short supporting copy, such as a phase's "You get:" note. */
+  --text-callout: 0.9375rem;
+  --text-callout--line-height: 1.6;
+
   /* Closing CTA h2 (pair with max-w-[14ch]). */
   --text-display-cta: clamp(2.25rem, 4vw + 1rem, 4rem);
   --text-display-cta--line-height: 1.02;
@@ -376,6 +392,21 @@
   overflow: hidden;
   padding-bottom: 0.08em;
   margin-bottom: -0.08em;
+}
+
+/*
+ * Outlined display text: a transparent fill with a 1.5px stroke in the
+ * border colour. Pair with `text-stroke-<colour>` to change the stroke, e.g.
+ * `text-stroke-accent-text` on an active phase number.
+ */
+@utility text-stroke {
+  color: transparent;
+  -webkit-text-stroke-width: 1.5px;
+  -webkit-text-stroke-color: var(--color-border);
+}
+
+@utility text-stroke-* {
+  -webkit-text-stroke-color: --value(--color-*);
 }
 
 @layer base {
