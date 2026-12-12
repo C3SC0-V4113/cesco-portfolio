@@ -1,0 +1,71 @@
+---
+import { Image } from 'astro:assets';
+
+import { siteConfig } from '@/config/site';
+import { messages, type Locale } from '@/i18n/messages';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = messages[locale].about;
+const lastLine = t.titleLines.length - 1;
+const { photo } = siteConfig;
+/** The "your photo" pill is a reminder for the owner; production never shows it. */
+const showPlaceholder = !photo && import.meta.env.DEV;
+---
+
+<section
+  aria-labelledby="about-title"
+  class="mx-auto grid w-full max-w-300 items-end gap-10 px-4 pt-16 pb-12 md:px-8 split:grid-cols-[minmax(0,1.2fr)_minmax(0,0.8fr)] split:gap-16"
+>
+  <div>
+    <p class="font-mono text-eyebrow text-muted-foreground uppercase">{t.eyebrow}</p>
+    <h1 id="about-title" data-motion="enter" class="mt-3 text-display-about">
+      {t.titleLines.map((line, index) => (
+        <span data-mask class="mask-line">
+          <span data-mask-inner class="block">
+            {line}
+            {index < lastLine && ' '}
+          </span>
+        </span>
+      ))}
+    </h1>
+    <p data-motion-lede class="mt-6 max-w-[46ch] text-lede text-muted-foreground">
+      {t.lede}
+    </p>
+  </div>
+  <figure
+    data-portrait
+    aria-hidden={photo || showPlaceholder ? undefined : 'true'}
+    class="relative aspect-4/5 w-full max-w-105 overflow-hidden rounded-lg bg-stage split:justify-self-end"
+  >
+    <div
+      data-parallax
+      data-portrait-glow
+      class="absolute inset-x-0 -inset-y-[12%] grid place-items-center"
+    >
+      {photo ? (
+        <Image
+          src={photo}
+          alt={t.portrait.alt}
+          widths={[420, 840]}
+          sizes="(min-width: 60rem) 420px, 100vw"
+          loading="eager"
+          class="size-full object-cover"
+        />
+      ) : (
+        showPlaceholder && (
+          <span
+            role="img"
+            aria-label={t.portrait.placeholderLabel}
+            class="rounded-full border border-dashed border-stage-border px-4 py-2 font-mono text-sm text-stage-muted"
+          >
+            {t.portrait.placeholder}
+          </span>
+        )
+      )}
+    </div>
+  </figure>
+</section>

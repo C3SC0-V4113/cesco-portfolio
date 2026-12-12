@@ -48,10 +48,11 @@ src/
   features/<feature>/   page-specific components, hooks, server and shared code
                         (home: hero, 3D mark, selected work, how band;
                         work: work index, case page, MDX case components, project queries;
-                        how-i-work: page hero, phases, promises band, FAQ island)
+                        how-i-work: page hero, phases, promises band, FAQ island;
+                        about: hero with portrait, bio, timeline, stack, Checkpoint card)
   content/projects/     case studies, one MDX per locale with the same slug ({es,en}/<slug>.mdx)
   content.config.ts     the projects collection (schema in features/work/shared/project-schema.ts)
-  config/site.ts        name, URL and external links (LinkedIn/CV appear when set)
+  config/site.ts        name, URL, external links and the About photo (LinkedIn/CV/photo appear when set)
   i18n/                 messages and the route map
   layouts/              base layout (meta, hreflang, theme and motion bootstrap, ClientRouter)
   lib/                  cross-cutting helpers
@@ -73,7 +74,9 @@ chapters marked `draft`, and `pnpm build` prints every draft list as a warning. 
 slug of the chapter's English title (`<Chapter n={5} title="Outcome" draft>` → `outcome`) or
 `screenshots` for placeholder captures; a unit test checks that the chapters flagged `draft` in
 the body match the list, in both locales. The How I work page lists its unfinished sections in
-`howDrafts` (`src/features/how-i-work/server/drafts.ts`), with the same badge and build warning.
+`howDrafts` (`src/features/how-i-work/server/drafts.ts`) and the About page in `aboutDrafts`
+(`src/features/about/server/drafts.ts`, currently `bio` and `timeline`), with the same badge and
+build warning.
 
 ## Project screenshots
 
