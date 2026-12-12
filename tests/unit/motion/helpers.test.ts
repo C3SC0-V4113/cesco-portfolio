@@ -1,7 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { MOTION_PENDING_ATTRIBUTE } from '@/lib/motion/constants';
 import { initEnter } from '@/lib/motion/enter';
-import { buildPageMotion, MOTION_PENDING_ATTRIBUTE } from '@/lib/motion/page-motion';
+import { buildPageMotion } from '@/lib/motion/page-motion';
 import { initParallax, SPEED_QUERY } from '@/lib/motion/parallax';
 import { initReveal } from '@/lib/motion/reveal';
 import { initScrollShape } from '@/lib/motion/scroll-shape';

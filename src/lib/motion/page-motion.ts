@@ -1,10 +1,8 @@
+import { MOTION_PENDING_ATTRIBUTE } from '@/lib/motion/constants';
 import { initEnter } from '@/lib/motion/enter';
 import { initParallax } from '@/lib/motion/parallax';
 import { initReveal } from '@/lib/motion/reveal';
 import { initScrollShape } from '@/lib/motion/scroll-shape';
-
-/** Set on <html> by the head bootstrap while entrance targets wait hidden. */
-export const MOTION_PENDING_ATTRIBUTE = 'data-motion-pending';
 
 /**
  * Builds every attribute-driven animation under `root`, then releases the

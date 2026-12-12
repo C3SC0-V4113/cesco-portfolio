@@ -1,6 +1,8 @@
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
+import { REDUCED_MOTION_QUERY } from '@/lib/motion/constants';
+
 /**
  * Shared motion gates. Every helper in this folder reads them from here so the
  * reduced-motion contract in DESIGN.md is enforced in one place.
@@ -9,8 +11,6 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
  * with no importer. Add `canHover` (`(hover: hover) and (pointer: fine)`) the
  * first time a hover effect needs it.
  */
-
-export const REDUCED_MOTION_QUERY = '(prefers-reduced-motion: reduce)';
 
 /** True when the visitor asked for less motion. The single source of truth. */
 export function prefersReducedMotion(): boolean {
