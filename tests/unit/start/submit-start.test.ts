@@ -39,7 +39,11 @@ describe('handleStartSubmit', () => {
     const deps = setup();
 
     await expect(
-      handleStartSubmit({ ...validSubmission, company: 'ACME Corp' }, { remoteIp: null }, deps)
+      handleStartSubmit(
+        { ...validSubmission, referenceCode: 'ACME Corp' },
+        { remoteIp: null },
+        deps
+      )
     ).resolves.toEqual({ id: decoyId });
 
     expect(deps.verifyTurnstile).not.toHaveBeenCalled();

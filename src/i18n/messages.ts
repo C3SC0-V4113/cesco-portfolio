@@ -276,6 +276,7 @@ export const es = {
       emailInvalid: 'Escribe un correo válido, por ejemplo nombre@dominio.com.',
       verificationRequired: 'Completa la verificación antes de enviar.',
       spamDetected: 'No pudimos enviar el formulario. Inténtalo de nuevo.',
+      invalidCharacters: 'Quita los caracteres especiales o invisibles que pegaste.',
     },
   },
 } as const;
@@ -559,6 +560,7 @@ export const en = {
       emailInvalid: 'Enter a valid email, for example name@domain.com.',
       verificationRequired: 'Complete the verification before sending.',
       spamDetected: "We couldn't send the form. Please try again.",
+      invalidCharacters: 'Remove the special or invisible characters you pasted.',
     },
   },
 } as const satisfies Messages;

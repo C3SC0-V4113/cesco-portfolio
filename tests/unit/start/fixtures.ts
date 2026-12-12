@@ -12,5 +12,5 @@ export const validSubmission = {
   email: 'ana@example.com',
   locale: 'es',
   turnstileToken: 'XXXX.DUMMY.TOKEN.XXXX',
-  company: '',
+  referenceCode: '',
 } satisfies StartSubmission;

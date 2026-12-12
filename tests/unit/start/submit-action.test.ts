@@ -84,7 +84,10 @@ describe('actions.start.submit', () => {
   });
 
   it('pretends success for a filled honeypot and stores nothing', async () => {
-    const result = await action.handler({ ...validSubmission, company: 'ACME Corp' }, context());
+    const result = await action.handler(
+      { ...validSubmission, referenceCode: 'ACME Corp' },
+      context()
+    );
 
     expect(result.id).toMatch(/^[0-9a-f-]{36}$/);
     expect(d1.statements).toHaveLength(0);
