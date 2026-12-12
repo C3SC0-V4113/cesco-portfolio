@@ -1,0 +1,35 @@
+---
+/**
+ * Mounts Lenis once for the whole site and keeps it alive across ClientRouter
+ * navigations. Render it last in the body, after `PageMotion`, so its
+ * `astro:page-load` refresh measures a page whose triggers already exist.
+ */
+---
+
+<script>
+  import { ScrollTrigger } from 'gsap/ScrollTrigger';
+
+  import { REDUCED_MOTION_QUERY, prefersReducedMotion } from '@/lib/motion/core';
+  import {
+    destroySmoothScroll,
+    initSmoothScroll,
+    syncScrollPosition,
+  } from '@/lib/motion/smooth-scroll';
+
+  // ClientRouter never re-runs a module script, so everything hangs off
+  // lifecycle events; `astro:page-load` also fires on the first load.
+  function start(): void {
+    if (prefersReducedMotion()) {
+      destroySmoothScroll();
+      return;
+    }
+    initSmoothScroll();
+    ScrollTrigger.refresh();
+  }
+
+  document.addEventListener('astro:page-load', start);
+  document.addEventListener('astro:before-swap', destroySmoothScroll);
+  // After Astro has placed the new page and before any view builds.
+  document.addEventListener('astro:after-swap', syncScrollPosition);
+  window.matchMedia(REDUCED_MOTION_QUERY).addEventListener('change', start);
+</script>

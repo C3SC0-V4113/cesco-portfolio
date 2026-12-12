@@ -1,9 +1,15 @@
 ---
+import { ClientRouter } from 'astro:transitions';
+
+import PageMotion from '@/components/common/page-motion.astro';
 import SiteFooter from '@/components/common/site-footer.astro';
 import SiteHeader from '@/components/common/site-header.astro';
+import SmoothScroll from '@/components/common/smooth-scroll.astro';
 import { siteConfig } from '@/config/site';
 import { messages } from '@/i18n/messages';
 import { alternatePath, getLocale, type RouteKey } from '@/i18n/routes';
+import { REDUCED_MOTION_QUERY } from '@/lib/motion/core';
+import { MOTION_PENDING_ATTRIBUTE } from '@/lib/motion/page-motion';
 import { THEME_STORAGE_KEY } from '@/lib/theme';
 import '@/styles/global.css';
 
@@ -54,6 +60,38 @@ const ogImage = new URL(`/og/og-${locale}.png`, site).href;
         theme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
       }
       document.documentElement.classList.toggle('dark', theme === 'dark');
+
+      // ClientRouter replaces the <html> attributes with the incoming page's,
+      // so the theme is carried onto the new document before it is swapped in.
+      document.addEventListener('astro:before-swap', (event) => {
+        const isDark = document.documentElement.classList.contains('dark');
+        event.newDocument.documentElement.classList.toggle('dark', isDark);
+      });
+    </script>
+    <script
+      is:inline
+      define:vars={{
+        pendingAttribute: MOTION_PENDING_ATTRIBUTE,
+        reducedQuery: REDUCED_MOTION_QUERY,
+      }}
+    >
+      // Hides entrance targets until PageMotion has built their timelines, so
+      // they never flash in their final place first. Only set when scripting
+      // runs and motion is allowed; the timeout shows the page anyway if the
+      // motion bundle never arrives.
+      let safety = 0;
+      function holdUntilMotion(root) {
+        if (window.matchMedia(reducedQuery).matches) return;
+        root.setAttribute(pendingAttribute, '');
+        window.clearTimeout(safety);
+        safety = window.setTimeout(() => {
+          document.documentElement.removeAttribute(pendingAttribute);
+        }, 1500);
+      }
+      holdUntilMotion(document.documentElement);
+      document.addEventListener('astro:before-swap', (event) => {
+        holdUntilMotion(event.newDocument.documentElement);
+      });
     </script>
     <title>{title}</title>
     <meta name="description" content={description} />
@@ -85,6 +123,7 @@ const ogImage = new URL(`/og/og-${locale}.png`, site).href;
         src="//unpkg.com/react-scan@0.5.7/dist/auto.global.js"
       />
     )}
+    <ClientRouter />
     <slot name="head" />
   </head>
   <body class="flex min-h-svh flex-col">
@@ -99,5 +138,7 @@ const ogImage = new URL(`/og/og-${locale}.png`, site).href;
       <slot />
     </main>
     <SiteFooter locale={locale} />
+    <PageMotion />
+    <SmoothScroll />
   </body>
 </html>

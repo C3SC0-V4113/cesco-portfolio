@@ -262,6 +262,18 @@
   --text-display-cta--font-weight: 600;
 }
 
+/*
+ * Headline line mask: the line clips its inner span while it rises. The
+ * padding and matching negative margin keep descenders inside the clip
+ * without changing the line box.
+ */
+@utility mask-line {
+  display: block;
+  overflow: hidden;
+  padding-bottom: 0.08em;
+  margin-bottom: -0.08em;
+}
+
 @layer base {
   * {
     @apply border-border outline-ring/50;
@@ -286,5 +298,16 @@
   }
   :focus-visible {
     @apply outline-2 outline-offset-2 outline-ring;
+  }
+
+  /*
+   * Hidden-before-animate guard. The head bootstrap sets data-motion-pending
+   * only when scripting runs and motion is allowed; PageMotion removes it once
+   * the entrance is built (a 1.5s timeout removes it regardless).
+   */
+  [data-motion-pending] [data-motion='enter'],
+  [data-motion-pending] [data-motion='hero'],
+  [data-motion-pending] [data-motion-lede] {
+    visibility: hidden;
   }
 }

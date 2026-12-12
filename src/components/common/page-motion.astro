@@ -1,0 +1,30 @@
+---
+/**
+ * Runs the attribute-driven page motion (`src/lib/motion/`) on every page:
+ * builds on `astro:page-load`, reverts on `astro:before-swap`, and rebuilds
+ * when the reduced-motion preference changes. Render it once in the base
+ * layout, before `SmoothScroll`.
+ */
+---
+
+<script>
+  import { REDUCED_MOTION_QUERY } from '@/lib/motion/core';
+  import { buildPageMotion } from '@/lib/motion/page-motion';
+
+  // Held out here so a navigation reverts exactly what the last build made.
+  let teardown: (() => void) | null = null;
+
+  function stop(): void {
+    teardown?.();
+    teardown = null;
+  }
+
+  function build(): void {
+    stop();
+    teardown = buildPageMotion(document);
+  }
+
+  document.addEventListener('astro:page-load', build);
+  document.addEventListener('astro:before-swap', stop);
+  window.matchMedia(REDUCED_MOTION_QUERY).addEventListener('change', build);
+</script>
