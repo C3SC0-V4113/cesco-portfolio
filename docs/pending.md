@@ -20,8 +20,9 @@ y cómo cerrarlo. Cuando termines uno, bórralo de esta lista.
 - [ ] **Secretos del Worker.** `wrangler secret put` de `RESEND_API_KEY`, `EMAIL_FROM` (remitente
       del dominio verificado), `INQUIRY_TO` (tu bandeja) y `TURNSTILE_SECRET`.
       `TURNSTILE_ALLOW_TEST_SECRET` nunca en producción.
-- [ ] **Turnstile.** Crear el widget (modo Managed, hostname `cescovalle.com`) y poner la site key en
-      `PUBLIC_TURNSTILE_SITE_KEY` del entorno de build. Mientras falte, `pnpm build` imprime el
+- [ ] **Turnstile: la site key real.** Crear el widget (modo Managed, hostname `cescovalle.com`) y
+      poner su site key en `PUBLIC_TURNSTILE_SITE_KEY` del entorno de build (no es secreta, se
+      incrusta en el JavaScript del cliente al compilar; la secret key va en `TURNSTILE_SECRET`). Mientras falte, `pnpm build` imprime el
       aviso `[turnstile-site-key-check]` (`src/lib/turnstile-site-key.ts`) y esa build no se debe
       publicar: usa la clave de prueba que siempre pasa. Si el formulario se sirve también desde
       `www.` o un `workers.dev`, añadir el hostname a `TURNSTILE_PRODUCTION_HOSTNAMES` en
@@ -84,10 +85,16 @@ sección: escribir el capítulo, quitar `draft` del `<Chapter … draft>` y quit
       boceto. Revisar asunto, saludo y cierre. La confirmación no debe repetir texto libre del
       visitante (ver el runbook); los snapshots en `tests/unit/start/__snapshots__/` cambian con
       ellos (`pnpm test -u`).
-- [ ] **Mensajes de error adicionales** en `src/i18n/messages.ts`, `start` (es y en), que tampoco
-      estaban en el boceto: `submitError.rateLimited`, `noscript` y en `errors` los de longitud
-      máxima (`businessTooLong`, `audienceTooLong`, `notesTooLong`, `goalTooLong`, `nameTooLong`),
-      `verificationRequired`, `spamDetected` e `invalidCharacters`.
+- [ ] **Textos nuevos del formulario** en `src/i18n/messages.ts`, `start` (es y en), que no venían
+      en el boceto y redactó el agente. Revisarlos todos:
+  - `noscript` (aviso cuando el navegador no tiene JavaScript);
+  - `submitError` (fallo al enviar: `title`, `body`, `retry`) y `submitError.rateLimited`
+    (demasiados intentos seguidos);
+  - los estados de Turnstile en `contact.verification` (`loading`, `error`, `retry`);
+  - el enlace `draft.discard` («Descartar borrador») y la etiqueta del campo trampa
+    `contact.honeypot` («No escribas aquí», solo la leen lectores de pantalla y bots);
+  - en `errors`, los de longitud máxima (`businessTooLong`, `audienceTooLong`, `notesTooLong`,
+    `goalTooLong`, `nameTooLong`), `verificationRequired`, `spamDetected` e `invalidCharacters`.
 
 ## 3. Datos personales y capturas
 
