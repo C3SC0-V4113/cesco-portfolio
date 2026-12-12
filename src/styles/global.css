@@ -463,6 +463,19 @@
  * same spot. Gradients, the pseudo-element grid and the mask have no utility.
  */
 @layer components {
+  /*
+   * Start wizard: the card follows its measured content height between steps.
+   * Tailwind has no height-only transition utility.
+   */
+  [data-wizard-viewport] {
+    transition: height 320ms var(--ease-out);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    [data-wizard-viewport] {
+      transition: none;
+    }
+  }
+
   [data-stage-glow] {
     background: radial-gradient(560px circle at 74% 46%, var(--stage-glow), transparent 70%);
   }

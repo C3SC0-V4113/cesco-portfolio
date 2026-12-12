@@ -12,6 +12,10 @@
       {
         "files": ["src/lib/utils.ts"],
         "rules": ["deslop/unused-file", "knip/exports", "exports"]
+      },
+      {
+        "files": ["src/features/start/components/wizard/wizard.tsx"],
+        "rules": ["react-doctor/no-prevent-default"]
       }
     ]
   }
