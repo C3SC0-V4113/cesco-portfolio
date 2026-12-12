@@ -1,0 +1,44 @@
+---
+import DraftNote from '@/components/common/draft-note.astro';
+import { howDrafts, reportHowDrafts } from '@/features/how-i-work/server/drafts';
+import { messages, type Locale } from '@/i18n/messages';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = messages[locale].how.expect;
+const isDraft = howDrafts.includes('expect');
+reportHowDrafts();
+---
+
+<section
+  data-surface="stage"
+  aria-labelledby="how-expect-title"
+  class="bg-stage py-18 text-stage-foreground split:py-24"
+>
+  <div class="mx-auto w-full max-w-300 px-4 md:px-8">
+    <div class="flex flex-wrap items-end justify-between gap-3 gap-x-6">
+      <h2 id="how-expect-title" data-motion="reveal" class="text-heading-section">
+        <span data-mask class="mask-line">
+          <span data-mask-inner class="block">
+            {t.title}
+          </span>
+        </span>
+      </h2>
+      {isDraft && <DraftNote />}
+    </div>
+    <ul
+      data-motion="rise"
+      class="mt-8 grid gap-6 sm:grid-cols-[repeat(auto-fit,minmax(240px,1fr))]"
+    >
+      {t.items.map((item) => (
+        <li class="grid content-start gap-2 border-t border-stage-border pt-5">
+          <h3 class="text-heading-item text-stage-foreground">{item.title}</h3>
+          <p class="text-stage-muted">{item.body}</p>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
