@@ -4,7 +4,7 @@ import { MOTION_PENDING_ATTRIBUTE } from '@/lib/motion/constants';
 import { initEnter } from '@/lib/motion/enter';
 import { buildPageMotion } from '@/lib/motion/page-motion';
 import { initParallax, SPEED_QUERY } from '@/lib/motion/parallax';
-import { initReveal } from '@/lib/motion/reveal';
+import { initReveal, revealStart } from '@/lib/motion/reveal';
 import { initScrollShape } from '@/lib/motion/scroll-shape';
 
 import { motionMock, stubMatchMedia } from './gsap-mock';
@@ -115,11 +115,8 @@ describe('with motion allowed', () => {
     const teardown = initReveal(document);
     const [heading, list] = motionMock.gsap.from.mock.calls;
 
-    expect(heading?.[1]).toMatchObject({
-      yPercent: 105,
-      scrollTrigger: { start: 'top 90%', once: true },
-    });
-    expect(list?.[1]).toMatchObject({ y: 28, scrollTrigger: { start: 'top 85%', once: true } });
+    expect(heading?.[1]).toMatchObject({ yPercent: 105, scrollTrigger: { once: true } });
+    expect(list?.[1]).toMatchObject({ y: 28, scrollTrigger: { once: true } });
 
     teardown();
     expect(motionMock.contextReverts[0]).toHaveBeenCalledOnce();
@@ -192,5 +189,19 @@ describe('with motion allowed', () => {
     for (const revert of [...motionMock.contextReverts, ...motionMock.matchMediaReverts]) {
       expect(revert).toHaveBeenCalledOnce();
     }
+  });
+
+  it('revealStart uses the viewport line, clamped to the end of the page', () => {
+    vi.stubGlobal('innerHeight', 1000);
+    const element = document.createElement('h2');
+    const at = (top: number) => {
+      vi.spyOn(element, 'getBoundingClientRect').mockReturnValue({ top } as DOMRect);
+      return revealStart(element, 0.9)();
+    };
+
+    // maxScroll is 2000 in the mock: high on the page, 'top 90%' applies.
+    expect(at(1500)).toBe(600);
+    // In the last screen, the line is never reached; start just before the end.
+    expect(at(2950)).toBe(1999);
   });
 });

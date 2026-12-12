@@ -145,14 +145,16 @@ Astro's `<ClientRouter />` handles page transitions.
 | ---------------------------- | --------------------------------------------------------------------- |
 | Entrance lines               | `yPercent: 110 → 0`, 0.9s, stagger 0.08, `power4.out`                 |
 | Entrance lede                | `y: 14, opacity: 0 → rest`, 0.6s, overlaps the lines by 0.6s          |
-| Section heading reveal       | `yPercent: 105 → 0`, 0.8s, stagger 0.08, `power4.out`, at `top 90%`   |
-| List rise                    | `y: 28 → 0`, 0.7s, stagger 0.08, `power3.out`, at `top 85%`           |
+| Section heading reveal       | `yPercent: 105 → 0`, 0.8s, stagger 0.08, `power4.out`, at `top 90%`¹  |
+| List rise                    | `y: 28 → 0`, 0.7s, stagger 0.08, `power3.out`, at `top 85%`¹          |
 | Stage tuck (scrubbed)        | `scale 1 → 0.94`, corners `0 → 28px`, origin bottom                   |
 | Band open (scrubbed)         | `scale 0.9 → 1`, corners `28px → 0`, origin top, ends at 35% from top |
 | `data-speed` parallax        | `y: ±speed × 220px`, only at ≥60rem                                   |
 | `data-parallax` / `-media`   | `yPercent: ±8` / `±2.5`                                               |
 | Lenis                        | `{ lerp: 0.14, smoothWheel: true }`                                   |
 | Pending guard safety timeout | 1.5s                                                                  |
+
+¹ Clamped to just before the end of the page, so a reveal in the last screen still plays.
 
 ### Data-attribute API
 
