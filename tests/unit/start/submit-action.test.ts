@@ -78,9 +78,10 @@ describe('actions.start.submit', () => {
     expect(result.id).toMatch(/^[0-9a-f-]{36}$/);
     expect(d1.statements.map((statement) => statement.sql.split(' ')[0])).toEqual([
       'insert',
+      'select',
       'update',
     ]);
-    expect(d1.statements[1]!.params).toEqual(['sent', 'sent', result.id]);
+    expect(d1.statements[2]!.params).toEqual(['sent', 'sent', result.id]);
     expect(resend).toHaveBeenCalledTimes(2);
   });
 
@@ -123,6 +124,6 @@ describe('actions.start.submit', () => {
     const result = await action.handler(validSubmission, context());
 
     expect(d1.statements[0]!.sql).toMatch(/^insert/);
-    expect(d1.statements[1]!.params).toEqual(['failed', 'failed', result.id]);
+    expect(d1.statements.at(-1)!.params).toEqual(['failed', 'failed', result.id]);
   });
 });

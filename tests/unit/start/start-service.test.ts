@@ -1,6 +1,8 @@
 import { describe, expect, it, vi } from 'vitest';
 
 import {
+  EMAIL_THROTTLE_LIMIT,
+  EMAIL_THROTTLE_WINDOW_MS,
   submitInquiry,
   toInquiryRow,
   type StartServiceDeps,
@@ -14,8 +16,8 @@ import type { EmailMessage, SendEmail } from '@/lib/email';
 const id = '7f1c2a4e-0000-4000-8000-000000000001';
 const now = new Date('2026-12-12T08:00:00.000Z');
 
-function setup({ owner = true, visitor = true } = {}) {
-  const { store, events } = createFakeStore();
+function setup({ owner = true, visitor = true, recent = 1 } = {}) {
+  const { store, events } = createFakeStore([], recent);
   const sendEmail = vi.fn<SendEmail>(async (message: EmailMessage) => {
     const isOwner = message.to === 'owner@example.com';
     events.push(`send:${isOwner ? 'owner' : 'visitor'}`);
@@ -61,8 +63,9 @@ describe('submitInquiry', () => {
     await expect(submitInquiry(deps, validSubmission)).resolves.toEqual({ id });
 
     expect(events[0]).toBe(`insert:${id}`);
-    expect(events.slice(1, 3).sort()).toEqual(['send:owner', 'send:visitor']);
-    expect(events[3]).toBe(`update:${id}:sent:sent`);
+    expect(events[1]).toBe(`count:${validSubmission.email}`);
+    expect(events.slice(2, 4).sort()).toEqual(['send:owner', 'send:visitor']);
+    expect(events[4]).toBe(`update:${id}:sent:sent`);
     expect(store.insert).toHaveBeenCalledWith(toInquiryRow(id, now, validSubmission));
   });
 
@@ -125,6 +128,49 @@ describe('submitInquiry', () => {
     await expect(submitInquiry(deps, validSubmission)).resolves.toEqual({ id });
 
     expect(error).toHaveBeenCalled();
+  });
+
+  it('counts the address over the last hour, including the new row', async () => {
+    const { deps, store } = setup();
+
+    await submitInquiry(deps, validSubmission);
+
+    expect(store.countByEmailSince).toHaveBeenCalledWith(
+      validSubmission.email,
+      new Date(now.getTime() - EMAIL_THROTTLE_WINDOW_MS)
+    );
+  });
+
+  it('still sends when the address has 3 inquiries in the hour, this one included', async () => {
+    const { deps, events, sendEmail } = setup({ recent: EMAIL_THROTTLE_LIMIT });
+
+    await submitInquiry(deps, validSubmission);
+
+    expect(sendEmail).toHaveBeenCalledTimes(2);
+    expect(events.at(-1)).toBe(`update:${id}:sent:sent`);
+  });
+
+  it('stores the row but skips both emails once the address already sent 3 within the hour', async () => {
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const { deps, events, sendEmail, store } = setup({ recent: EMAIL_THROTTLE_LIMIT + 1 });
+
+    await expect(submitInquiry(deps, validSubmission)).resolves.toEqual({ id });
+
+    expect(store.insert).toHaveBeenCalledOnce();
+    expect(sendEmail).not.toHaveBeenCalled();
+    expect(events.at(-1)).toBe(`update:${id}:skipped:skipped`);
+  });
+
+  it('notifies only the owner when the recent count cannot be read', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    const { deps, events, sendEmail, store } = setup();
+    store.countByEmailSince.mockRejectedValueOnce(new Error('D1_ERROR'));
+
+    await submitInquiry(deps, validSubmission);
+
+    expect(sendEmail).toHaveBeenCalledOnce();
+    expect(sendEmail.mock.calls[0]![0].to).toBe('owner@example.com');
+    expect(events.at(-1)).toBe(`update:${id}:sent:skipped`);
   });
 
   it('uses a new id from uuid and the time from now', async () => {

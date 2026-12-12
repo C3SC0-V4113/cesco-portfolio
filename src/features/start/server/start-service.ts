@@ -18,6 +18,14 @@ export interface StartServiceDeps {
   ownerLocale?: Locale;
 }
 
+/**
+ * Emails are skipped once the same address has sent this many inquiries within
+ * `EMAIL_THROTTLE_WINDOW_MS`, so the form cannot be used to flood an inbox
+ * (the visitor's or the owner's). The rows are still stored.
+ */
+export const EMAIL_THROTTLE_LIMIT = 3;
+export const EMAIL_THROTTLE_WINDOW_MS = 60 * 60 * 1000;
+
 function emptyToNull(value: string | undefined): string | null {
   return value && value.length > 0 ? value : null;
 }
@@ -50,46 +58,82 @@ function toStatus(sent: boolean): DeliveryStatus {
  *
  * The row is written first: if it fails, this throws and nothing is sent. Once
  * it exists the inquiry is safe, so email problems only change its statuses
- * (`sent` or `failed`) and never make the submission fail.
+ * (`sent`, `failed` or `skipped` when the address is throttled) and never make
+ * the submission fail.
  */
 export async function submitInquiry(
   deps: StartServiceDeps,
   submission: StartSubmission
 ): Promise<{ id: string }> {
   const id = deps.uuid();
+  const createdAt = deps.now();
 
-  await deps.store.insert(toInquiryRow(id, deps.now(), submission));
+  await deps.store.insert(toInquiryRow(id, createdAt, submission));
 
-  const notifyOwner = async () => {
+  const delivery = await deliveryPlan(deps, submission, createdAt, id);
+
+  const notifyOwner = async (): Promise<DeliveryStatus> => {
+    if (!delivery.owner) return 'skipped';
     if (!deps.inquiryTo) {
       console.error(`Owner notification for inquiry ${id} not sent: INQUIRY_TO is not configured.`);
-      return false;
+      return 'failed';
     }
-    return deps.sendEmail({
+    const sent = await deps.sendEmail({
       to: deps.inquiryTo,
       replyTo: submission.email,
       ...ownerNotificationEmail({ id, submission, locale: deps.ownerLocale ?? 'es' }),
     });
+    return toStatus(sent);
   };
 
-  const confirmToVisitor = () =>
-    deps.sendEmail({
+  const confirmToVisitor = async (): Promise<DeliveryStatus> => {
+    if (!delivery.visitor) return 'skipped';
+    const sent = await deps.sendEmail({
       to: submission.email,
       replyTo: deps.inquiryTo,
       ...visitorConfirmationEmail({ id, submission }),
     });
+    return toStatus(sent);
+  };
 
-  const [ownerSent, visitorSent] = await Promise.all([notifyOwner(), confirmToVisitor()]);
+  const [emailStatus, confirmationStatus] = await Promise.all([notifyOwner(), confirmToVisitor()]);
 
   try {
-    await deps.store.updateStatuses(id, {
-      emailStatus: toStatus(ownerSent),
-      confirmationStatus: toStatus(visitorSent),
-    });
+    await deps.store.updateStatuses(id, { emailStatus, confirmationStatus });
   } catch (error) {
     // The inquiry is stored; only its delivery statuses stay `pending`.
     console.error(`Could not record the email statuses of inquiry ${id}.`, error);
   }
 
   return { id };
+}
+
+/**
+ * Which emails to send. The count includes the row just written. If it cannot
+ * be read, the owner is still notified (that inbox is ours) but the visitor
+ * confirmation is skipped, failing closed on the address we do not control.
+ */
+async function deliveryPlan(
+  deps: StartServiceDeps,
+  submission: StartSubmission,
+  createdAt: Date,
+  id: string
+): Promise<{ owner: boolean; visitor: boolean }> {
+  try {
+    const since = new Date(createdAt.getTime() - EMAIL_THROTTLE_WINDOW_MS);
+    const recent = await deps.store.countByEmailSince(submission.email, since);
+    const throttled = recent > EMAIL_THROTTLE_LIMIT;
+    if (throttled) {
+      console.warn(
+        `Emails for inquiry ${id} skipped: ${recent} inquiries from the address within the hour.`
+      );
+    }
+    return { owner: !throttled, visitor: !throttled };
+  } catch (error) {
+    console.error(
+      `Could not count recent inquiries for ${id}; skipping the visitor confirmation.`,
+      error
+    );
+    return { owner: true, visitor: false };
+  }
 }
