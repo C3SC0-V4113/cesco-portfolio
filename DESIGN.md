@@ -195,6 +195,17 @@ and `text-stroke-<colour>` to change the stroke, e.g.
   rules. It renders as a `client:idle` React island with `hiddenUntilFound`: answers are in the
   server HTML, and once the island hydrates closed answers become `hidden="until-found"`, so
   find-in-page opens them.
+- **Start wizard** (`src/features/start/components`): a `client:only` React island on `/empezar/`
+  and `/en/start/` (the header drops its CTA there). `useStartFormController`
+  (`src/features/start/hooks`) owns React Hook Form, the step, the `cesco-start-draft` localStorage
+  draft and the submit to `actions.start.submit`; the `Wizard` compound (`Root`, `Progress`, `Form`,
+  `Viewport`, `Step`, `Heading`, `Nav`, `Summary`, `SummaryItem`, `Done`) only renders it. Steps
+  use the shadcn Field family with radio and checkbox choice cards. Hooks: `data-wizard-step`,
+  `data-wizard-viewport` (its height follows the step, 320ms `ease-out`, none under reduced motion,
+  from `global.css`), `data-wizard-summary`, `data-wizard-done`, `data-start-form`,
+  `data-start-error` and `data-turnstile`. The Button component's class merge drops
+  `text-primary-foreground` next to the `touch`/`cta` sizes, so the wizard renders its primary and
+  `link-arrow` buttons as native buttons with `buttonVariants`.
 - **CTA band** (`src/components/common/cta-band.astro`): the cobalt closing band with `id`,
   `heading`, `body`, `href` and `action` props; every page ends with one.
 - **Buttons** (`src/components/ui/button.tsx`; add variants and sizes, never change existing ones):
