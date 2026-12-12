@@ -3,7 +3,13 @@ import SiteFooter from '@/components/common/site-footer.astro';
 import SiteHeader from '@/components/common/site-header.astro';
 import { siteConfig } from '@/config/site';
 import { messages } from '@/i18n/messages';
-import { alternatePath, getLocale, type RouteKey } from '@/i18n/routes';
+import {
+  getLocale,
+  localeAlternates,
+  resolvePageUrls,
+  type LocaleAlternates,
+  type RouteKey,
+} from '@/i18n/routes';
 import { THEME_STORAGE_KEY } from '@/lib/theme';
 import '@/styles/global.css';
 
@@ -15,6 +21,13 @@ interface Props {
   routeKey?: RouteKey;
   /** The Start page omits the header CTA that points to itself. */
   hideStartCta?: boolean;
+  /**
+   * Paths of this page in every locale. Defaults to the route map; pages outside it
+   * (e.g. a 404) get a self canonical and no hreflang alternates.
+   */
+  alternates?: LocaleAlternates;
+  /** Keeps the page out of search results. */
+  noindex?: boolean;
 }
 
 const locale = getLocale(Astro.currentLocale);
@@ -24,15 +37,13 @@ const {
   description = t.meta.description,
   routeKey,
   hideStartCta,
+  alternates: alternatesProp,
+  noindex = false,
 } = Astro.props;
 
 const site = Astro.site ?? new URL(siteConfig.url);
-const pathname = Astro.url.pathname;
-const canonical = new URL(alternatePath(pathname, locale), site).href;
-const alternates = {
-  es: new URL(alternatePath(pathname, 'es'), site).href,
-  en: new URL(alternatePath(pathname, 'en'), site).href,
-};
+const alternatePaths = alternatesProp ?? localeAlternates(Astro.url.pathname) ?? undefined;
+const { canonical, alternates } = resolvePageUrls(Astro.url.pathname, locale, site, alternatePaths);
 const ogLocale = locale === 'en' ? 'en_US' : 'es_ES';
 const ogImage = new URL(`/og/og-${locale}.png`, site).href;
 ---
@@ -60,9 +71,14 @@ const ogImage = new URL(`/og/og-${locale}.png`, site).href;
     <link rel="icon" href="/favicon.ico" sizes="32x32" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="canonical" href={canonical} />
-    <link rel="alternate" hreflang="es" href={alternates.es} />
-    <link rel="alternate" hreflang="en" href={alternates.en} />
-    <link rel="alternate" hreflang="x-default" href={alternates.es} />
+    {noindex && <meta name="robots" content="noindex" />}
+    {alternates && (
+      <>
+        <link rel="alternate" hreflang="es" href={alternates.es} />
+        <link rel="alternate" hreflang="en" href={alternates.en} />
+        <link rel="alternate" hreflang="x-default" href={alternates.es} />
+      </>
+    )}
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content={siteConfig.name} />
     <meta property="og:title" content={title} />
@@ -94,7 +110,12 @@ const ogImage = new URL(`/og/og-${locale}.png`, site).href;
     >
       {t.chrome.skipLink}
     </a>
-    <SiteHeader locale={locale} routeKey={routeKey} hideStartCta={hideStartCta} />
+    <SiteHeader
+      locale={locale}
+      routeKey={routeKey}
+      hideStartCta={hideStartCta}
+      alternates={alternatePaths}
+    />
     <main id="main" tabindex="-1" class="flex-1 focus:outline-none">
       <slot />
     </main>
