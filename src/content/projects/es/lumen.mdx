@@ -1,0 +1,108 @@
+---
+title: Lumen
+headline: Los cimientos del sitio de un estudio independiente
+eyebrow: Proyecto propio · Sitio y gestor para un estudio de videojuegos
+summary: 'Lumen es la base del sitio web de un estudio independiente de videojuegos y de su gestor de contenido privado, sobre Cloudflare Workers. El sitio público en inglés y español ya funciona en staging; el gestor es la siguiente fase.'
+stackLine: Sitio y gestor de contenido · Astro · Cloudflare
+role: Diseño y desarrollo completos
+stack: [Astro 7, React, Drizzle, Zod]
+infra: [Cloudflare Workers, D1, KV, R2]
+facts:
+  - label: Entorno
+    value: Staging en workers.dev, desplegado desde CI
+status: in-progress
+links:
+  live: https://lumen-staging.cescovalledev.workers.dev
+  repo: https://github.com/C3SC0-V4113/lumen
+featured: false
+order: 4
+cover: ../../../assets/projects/lumen/home-light.jpg
+coverDark: ../../../assets/projects/lumen/home-dark.jpg
+coverAlt: Portada de Lumen en staging con el titular «Stories for curious minds.».
+draft: [outcome]
+---
+
+import readSnapshot from '../snippets/lumen-read-snapshot.txt?raw';
+
+<Chapter n={1} title="Problema">
+
+Un estudio pequeño necesita publicar sus juegos, su equipo y sus ofertas de trabajo en dos idiomas, y editarlo todo sin tocar código. Lumen es esa base: un sitio público y, en la siguiente fase, un gestor privado, todo sobre Cloudflare Workers y sin dominio propio.
+
+</Chapter>
+
+<Chapter n={2} title="Decisiones">
+
+Las restricciones que duran más que una fase están escritas en 7 registros de decisión.
+
+<Decisions
+  items={[
+    {
+      title: 'Solo workers.dev.',
+      body: 'Sin dominio propio no hay correo ni reglas de zona, así que las invitaciones serán enlaces de un solo uso y cualquier límite de peticiones se aplica en el Worker.',
+    },
+    {
+      title: 'Lo público se lee de copias publicadas.',
+      body: 'Las páginas nunca consultan borradores: leen una instantánea publicada y validada.',
+    },
+    {
+      title: 'Traducciones con una regla explícita.',
+      body: 'Si el español queda atrás del inglés, la configuración decide si se muestra igual, se sirve el inglés o se oculta.',
+    },
+    {
+      title: 'Imágenes optimizadas fuera del Worker.',
+      body: 'El Worker gratuito tiene unos 10 ms de CPU por petición, así que las imágenes fijas se optimizan al compilar y las del gestor se prepararán al subirlas.',
+    },
+  ]}
+/>
+
+</Chapter>
+
+<Chapter n={3} title="Arquitectura">
+
+Cada lectura pública pasa por una instantánea publicada. Sus datos se validan con el esquema de su tipo al publicar y otra vez al leer. Si algo no coincide, el contenido se trata como ausente, y el registro guarda el tipo, el id y el idioma, nunca el contenido.
+
+<CodeExcerpt
+  label="Lectura de una instantánea publicada, en src/features/content/server/snapshots.ts"
+  code={readSnapshot}
+/>
+
+El modelo de datos en D1 tiene 29 tablas: cada entidad con sus traducciones, revisiones, instantáneas publicadas y un registro de auditoría.
+
+<Compare
+  items={[
+    {
+      label: 'Despliegue',
+      body: 'Staging se publica solo desde CI, después de las pruebas de calidad y de Playwright, y aplica las migraciones de D1 antes que el Worker.',
+    },
+    {
+      label: 'Recuperación',
+      body: 'Un runbook explica cómo volver a una versión anterior del Worker y cómo corregir una migración fallida con otra hacia adelante.',
+    },
+  ]}
+/>
+
+La política de seguridad de contenido usa hashes en lugar de permitir scripts y estilos en línea, y las mismas cabeceras de seguridad protegen las páginas del Worker y los archivos estáticos.
+
+</Chapter>
+
+<Chapter n={4} title="Pruebas">
+
+Las pruebas de integración aplican las migraciones reales y la semilla de contenido sobre una base de datos en memoria. Playwright comprueba que las páginas no provoquen violaciones de la política de contenido, y un escaneo de OWASP ZAP revisa las cabeceras en CI.
+
+<Metrics
+  label="Archivos de pruebas por tipo"
+  items={[
+    { value: '11', label: 'unitarias' },
+    { value: '5', label: 'de integración' },
+    { value: '3', label: 'end to end' },
+  ]}
+  caption="Conteo de archivos de pruebas del repositorio, diciembre de 2026."
+/>
+
+</Chapter>
+
+<Chapter n={5} title="Resultado" draft>
+
+Por completar: Lumen sigue en desarrollo. El gestor privado y el acceso de los editores son las siguientes fases; aquí irá lo que se lance y cómo le funciona al estudio.
+
+</Chapter>

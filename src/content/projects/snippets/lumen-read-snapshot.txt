@@ -1,0 +1,9 @@
+if (!row) return null;
+try {
+  const parsed = schema.safeParse(JSON.parse(row.data));
+  if (!parsed.success) throw new Error('snapshot schema mismatch');
+  return { data: parsed.data as T, version: row.version, sourceVersion: row.sourceVersion };
+} catch {
+  console.error('Invalid published snapshot', { entityType, entityId, locale });
+  return null;
+}
