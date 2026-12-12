@@ -10,7 +10,7 @@ const locales = [
     caseHeading: 'Un blog con su propio gestor, hecho para no fallar',
     chapters: ['Problema', 'Decisiones', 'Seguridad', 'Pruebas', 'Resultado'],
     chaptersNav: 'Capítulos del caso',
-    count: /1\s+proyecto/,
+    count: /4\s+proyectos\s+·\s+1\s+en desarrollo/,
   },
   {
     lang: 'en',
@@ -20,7 +20,7 @@ const locales = [
     caseHeading: 'A blog with its own CMS, built not to break',
     chapters: ['Problem', 'Decisions', 'Security', 'Testing', 'Outcome'],
     chaptersNav: 'Case chapters',
-    count: /1\s+project/,
+    count: /4\s+projects\s+·\s+1\s+in progress/,
   },
 ] as const;
 
@@ -53,6 +53,89 @@ for (const locale of locales) {
     });
   });
 }
+
+const cases = [
+  {
+    slug: 'checkpoint',
+    title: 'Checkpoint',
+    heading: 'Un blog con su propio gestor, hecho para no fallar',
+    chapters: ['Problema', 'Decisiones', 'Seguridad', 'Pruebas', 'Resultado'],
+  },
+  {
+    slug: 'cesco-ui',
+    title: 'Cesco UI',
+    heading: 'Componentes que se instalan en la base que ya usas',
+    chapters: ['Problema', 'Decisiones', 'Tres bases', 'Pruebas', 'Resultado'],
+  },
+  {
+    slug: 'where-is-the-focus',
+    title: 'Dónde está el foco',
+    heading: 'El foco visible, tratado como diseño',
+    chapters: ['Problema', 'Decisiones', 'Accesibilidad', 'Pruebas', 'Resultado'],
+  },
+  {
+    slug: 'lumen',
+    title: 'Lumen',
+    heading: 'Los cimientos del sitio de un estudio independiente',
+    chapters: ['Problema', 'Decisiones', 'Arquitectura', 'Pruebas', 'Resultado'],
+  },
+] as const;
+
+/** The next-case button reads "Ver proyecto" plus the project name for screen readers. */
+function nextAction(title: string): RegExp {
+  return new RegExp(`^Ver proyecto\\W*${title}$`);
+}
+
+test.describe('case pages', () => {
+  test.use({ viewport: { width: 1280, height: 800 } });
+
+  for (const [index, item] of cases.entries()) {
+    const next = cases[(index + 1) % cases.length];
+
+    test(`${item.slug} renders its chapters and points to ${next.slug}`, async ({ page }) => {
+      await page.goto(`/trabajo/${item.slug}/`);
+
+      await expect(page.getByRole('heading', { level: 1 })).toHaveText(item.heading);
+      const nav = page.getByRole('navigation', { name: 'Capítulos del caso' });
+      await expect(nav.getByRole('link')).toHaveText(
+        item.chapters.map((title, chapter) => new RegExp(`0${chapter + 1}\\s*${title}`))
+      );
+      for (const title of item.chapters) {
+        await expect(page.getByRole('region', { name: title })).toBeVisible();
+      }
+
+      const band = page.getByRole('region', { name: 'Siguiente proyecto' });
+      await expect(band).toContainText(next.title);
+      await expect(band.getByRole('link', { name: nextAction(next.title) })).toHaveAttribute(
+        'href',
+        `/trabajo/${next.slug}/`
+      );
+    });
+  }
+
+  test('the next-project chain visits every case and loops back to the first', async ({ page }) => {
+    await page.goto(`/trabajo/${cases[0].slug}/`);
+
+    for (const step of [...cases.slice(1), cases[0]]) {
+      await page
+        .getByRole('region', { name: 'Siguiente proyecto' })
+        .getByRole('link', { name: nextAction(step.title) })
+        .click();
+      await expect(page).toHaveURL((url) => url.pathname === `/trabajo/${step.slug}/`);
+      await expect(page.getByRole('heading', { level: 1 })).toHaveText(step.heading);
+    }
+  });
+
+  test('marks the in-progress case and links its staging site', async ({ page }) => {
+    await page.goto('/trabajo/lumen/');
+
+    await expect(page.locator('header').getByText('En desarrollo')).toBeVisible();
+    await expect(page.getByRole('link', { name: /Sitio/ })).toHaveAttribute(
+      'href',
+      'https://lumen-staging.cescovalledev.workers.dev'
+    );
+  });
+});
 
 test('the language switch maps the case page to its translation', async ({ page }) => {
   await page.goto('/trabajo/checkpoint/');
@@ -151,9 +234,11 @@ test('lists the case pages in the sitemap', async ({ request }) => {
   expect(body).toContain('<loc>https://cescovalle.com/trabajo/checkpoint/</loc>');
   expect(body).toContain('<loc>https://cescovalle.com/en/work/checkpoint/</loc>');
   expect(body).toContain('<loc>https://cescovalle.com/trabajo/</loc>');
+  expect(body).toContain('<loc>https://cescovalle.com/trabajo/lumen/</loc>');
+  expect(body).toContain('<loc>https://cescovalle.com/en/work/where-is-the-focus/</loc>');
 });
 
-for (const path of ['/trabajo/', '/trabajo/checkpoint/']) {
+for (const path of ['/trabajo/', ...cases.map((item) => `/trabajo/${item.slug}/`)]) {
   test(`${path} has no horizontal overflow on a 375px phone`, async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 800 });
     await page.goto(path);
@@ -169,7 +254,13 @@ for (const colorScheme of ['light', 'dark'] as const) {
   test.describe(`work accessibility (${colorScheme})`, () => {
     test.use({ colorScheme, reducedMotion: 'reduce' });
 
-    for (const path of ['/trabajo/', '/trabajo/checkpoint/', '/en/work/', '/en/work/checkpoint/']) {
+    const paths = [
+      '/trabajo/',
+      '/en/work/',
+      ...cases.flatMap((item) => [`/trabajo/${item.slug}/`, `/en/work/${item.slug}/`]),
+    ];
+
+    for (const path of paths) {
       test(`${path} has no axe violations`, async ({ page }) => {
         await page.goto(path);
 
