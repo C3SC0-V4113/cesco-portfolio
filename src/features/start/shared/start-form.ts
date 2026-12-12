@@ -5,6 +5,7 @@ import { type Locale } from '@/i18n/messages';
 import {
   assetOptions,
   projectTypes,
+  START_HONEYPOT_FIELD,
   START_LIMITS,
   startActionInputSchema,
   startStepFields,
@@ -12,16 +13,12 @@ import {
   type StartStep,
 } from './start-schema';
 
+export { START_HONEYPOT_FIELD };
+
 /**
  * Client-side helpers for the Start wizard: the form's value types, its empty
  * state and the localStorage draft. Validation itself is the shared schema.
  */
-
-/**
- * The honeypot input's name, read from this one constant so the wizard follows
- * the server when the field is renamed.
- */
-export const START_HONEYPOT_FIELD = 'company' as const;
 
 /**
  * The wizard validates with `startActionInputSchema`: it matches

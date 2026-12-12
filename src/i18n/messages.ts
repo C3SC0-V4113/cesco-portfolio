@@ -350,6 +350,7 @@ export const es = {
     submitError: {
       title: 'No se pudo enviar',
       body: 'Tus respuestas siguen aquí. Vuelve a intentarlo en un momento.',
+      rateLimited: 'Hubo demasiados intentos seguidos. Espera un minuto y vuelve a intentarlo.',
       retry: 'Reintentar',
     },
     done: {
@@ -725,6 +726,7 @@ export const en = {
     submitError: {
       title: "It couldn't be sent",
       body: 'Your answers are still here. Try again in a moment.',
+      rateLimited: 'There were too many attempts in a row. Wait a minute and try again.',
       retry: 'Try again',
     },
     done: {

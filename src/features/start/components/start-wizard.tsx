@@ -69,14 +69,18 @@ export function StartWizard({ copy, locale, turnstileSiteKey }: StartWizardProps
                   body={copy.done.body}
                   restartLabel={copy.done.restart}
                 />
-                {controller.submitFailed && wizard.status !== 'done' ? (
+                {controller.submitFailure && wizard.status !== 'done' ? (
                   <div className="px-5 pb-5 sm:px-7 sm:pb-7">
                     <Alert variant="destructive" data-start-error>
                       <AlertCircleIcon aria-hidden="true" />
                       <AlertTitle>{copy.submitError.title}</AlertTitle>
                       <AlertDescription>
                         <div className="grid justify-items-start gap-3">
-                          <p>{copy.submitError.body}</p>
+                          <p>
+                            {controller.submitFailure === 'rateLimited'
+                              ? copy.submitError.rateLimited
+                              : copy.submitError.body}
+                          </p>
                           <button
                             type="button"
                             onClick={controller.retry}

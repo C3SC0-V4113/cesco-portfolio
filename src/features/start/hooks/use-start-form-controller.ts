@@ -30,6 +30,9 @@ export const DRAFT_SAVE_DELAY_MS = 400;
 
 export type DraftStatus = 'none' | 'restored' | 'saved';
 
+/** Why the last submit failed: the server, or too many attempts from this visitor. */
+export type SubmitFailure = 'server' | 'rateLimited';
+
 interface UseStartFormControllerOptions {
   locale: Locale;
 }
@@ -56,7 +59,7 @@ export function useStartFormController({ locale }: UseStartFormControllerOptions
   const [step, setStep] = useState<StartStep>(initialDraft?.step ?? 1);
   const [status, setStatus] = useState<WizardStatus>('editing');
   const [draftStatus, setDraftStatus] = useState<DraftStatus>(initialDraft ? 'restored' : 'none');
-  const [submitFailed, setSubmitFailed] = useState(false);
+  const [submitFailure, setSubmitFailure] = useState<SubmitFailure | null>(null);
   /** Bumped to remount the Turnstile widget: a token is good for one submit only. */
   const [verificationKey, setVerificationKey] = useState(0);
 
@@ -134,7 +137,7 @@ export function useStartFormController({ locale }: UseStartFormControllerOptions
 
   const send = useCallback(
     async (values: StartFormOutput) => {
-      setSubmitFailed(false);
+      setSubmitFailure(null);
       setStatus('submitting');
       const { error } = await actions.start.submit(values);
 
@@ -165,7 +168,7 @@ export function useStartFormController({ locale }: UseStartFormControllerOptions
         if (mapped) return;
       }
 
-      setSubmitFailed(true);
+      setSubmitFailure(error.code === 'TOO_MANY_REQUESTS' ? 'rateLimited' : 'server');
     },
     [cancelPendingSave, form, setVerificationToken]
   );
@@ -188,7 +191,7 @@ export function useStartFormController({ locale }: UseStartFormControllerOptions
     stepRef.current = 1;
     setStep(1);
     setDraftStatus('none');
-    setSubmitFailed(false);
+    setSubmitFailure(null);
     setVerificationKey((key) => key + 1);
     setStatus('editing');
   }, [cancelPendingSave, form, locale]);
@@ -206,7 +209,7 @@ export function useStartFormController({ locale }: UseStartFormControllerOptions
       onReset: restart,
     },
     draftStatus,
-    submitFailed,
+    submitFailure,
     retry: complete,
     verificationKey,
     setVerificationToken,

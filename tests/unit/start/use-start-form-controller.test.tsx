@@ -126,11 +126,24 @@ describe('useStartFormController', () => {
 
     act(() => result.current.wizard.onComplete());
 
-    await waitFor(() => expect(result.current.submitFailed).toBe(true));
+    await waitFor(() => expect(result.current.submitFailure).toBe('server'));
     expect(result.current.wizard.status).toBe('editing');
     expect(result.current.verificationKey).toBe(key + 1);
     expect(result.current.form.getValues('turnstileToken')).toBe('');
     expect(result.current.form.getValues('name')).toBe('Ana');
+  });
+
+  it('tells the visitor to wait after too many attempts', async () => {
+    submit.mockResolvedValue({
+      data: undefined,
+      error: { code: 'TOO_MANY_REQUESTS', message: 'slow down' },
+    });
+    const { result } = setup();
+    fill(result);
+
+    act(() => result.current.wizard.onComplete());
+
+    await waitFor(() => expect(result.current.submitFailure).toBe('rateLimited'));
   });
 
   it('puts server input errors on their fields', async () => {
@@ -146,7 +159,7 @@ describe('useStartFormController', () => {
     await waitFor(() =>
       expect(result.current.form.getFieldState('email').error?.message).toBe('emailInvalid')
     );
-    expect(result.current.submitFailed).toBe(false);
+    expect(result.current.submitFailure).toBeNull();
   });
 
   it('starts over from an empty step 1', async () => {
