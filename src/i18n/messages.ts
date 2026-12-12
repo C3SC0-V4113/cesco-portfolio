@@ -70,6 +70,23 @@ export const es = {
       body: 'Cuéntame de qué trata en cinco pasos. Te escribo para conocerlo y después te envío una propuesta.',
     },
   },
+  work: {
+    meta: {
+      title: 'Trabajo · Francisco Valle',
+      description:
+        'Proyectos propios, de la idea al código. En cada uno cuento qué resolví y cómo.',
+    },
+    eyebrow: 'Trabajo',
+    titleLines: ['Lo que he', 'construido.'],
+    lede: 'Proyectos propios, de la idea al código. En cada uno cuento qué resolví y cómo.',
+    projectCount: { one: 'proyecto', other: 'proyectos' },
+    inProgressCount: 'en desarrollo',
+    gridTitle: 'Todos los proyectos',
+    cta: {
+      title: '¿Tu proyecto podría ser el siguiente?',
+      body: 'Cuéntame de qué trata en cinco pasos. Te escribo para conocerlo y después te envío una propuesta.',
+    },
+  },
   project: {
     ownProject: 'Proyecto propio',
     inProgress: 'En desarrollo',
@@ -162,6 +179,23 @@ export const en = {
     },
     cta: {
       title: 'Have a project in mind?',
+      body: "Tell me about it in five steps. I'll reach out to learn more, then send you a proposal.",
+    },
+  },
+  work: {
+    meta: {
+      title: 'Work · Francisco Valle',
+      description:
+        'My own projects, from idea to code. For each one I explain what I solved and how.',
+    },
+    eyebrow: 'Work',
+    titleLines: ["What I've", 'built.'],
+    lede: 'My own projects, from idea to code. For each one I explain what I solved and how.',
+    projectCount: { one: 'project', other: 'projects' },
+    inProgressCount: 'in progress',
+    gridTitle: 'All projects',
+    cta: {
+      title: 'Could your project be next?',
       body: "Tell me about it in five steps. I'll reach out to learn more, then send you a proposal.",
     },
   },

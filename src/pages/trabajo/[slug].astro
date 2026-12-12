@@ -1,0 +1,29 @@
+---
+import CasePage from '@/features/work/components/case-page.astro';
+import { getNextProject, getProjects, reportDrafts } from '@/features/work/server/projects';
+import { projectSlug } from '@/features/work/shared/projects';
+import BaseLayout from '@/layouts/base-layout.astro';
+
+import type { GetStaticPaths } from 'astro';
+
+export const getStaticPaths = (async () => {
+  await reportDrafts();
+  const projects = await getProjects('es');
+  return Promise.all(
+    projects.map(async (project) => {
+      const slug = projectSlug(project);
+      return { params: { slug }, props: { project, next: await getNextProject('es', slug) } };
+    })
+  );
+}) satisfies GetStaticPaths;
+
+const { project, next } = Astro.props;
+---
+
+<BaseLayout
+  routeKey="work"
+  title={`${project.data.title} · Francisco Valle`}
+  description={project.data.summary}
+>
+  <CasePage project={project} next={next} locale="es" />
+</BaseLayout>

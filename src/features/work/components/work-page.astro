@@ -1,0 +1,90 @@
+---
+import CaseCard from '@/components/common/case-card.astro';
+import CtaBand from '@/components/common/cta-band.astro';
+import ProjectMedia from '@/features/work/components/project-media.astro';
+import WorkDeck from '@/features/work/components/work-deck.astro';
+import { getProjects } from '@/features/work/server/projects';
+import { projectLabels, projectPath, projectSlug } from '@/features/work/shared/projects';
+import { messages, type Locale } from '@/i18n/messages';
+import { localizedPath } from '@/i18n/routes';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = messages[locale];
+const projects = await getProjects(locale);
+const inProgress = projects.filter((project) => project.data.status === 'in-progress').length;
+const plural = new Intl.PluralRules(locale).select(projects.length) === 'one' ? 'one' : 'other';
+const lastLine = t.work.titleLines.length - 1;
+---
+
+<section aria-labelledby="work-title" class="overflow-hidden py-6 split:py-12">
+  <div class="mx-auto grid w-full max-w-300 items-center gap-8 px-4 md:px-8 split:min-h-135 split:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
+    <div>
+      <p class="font-mono text-eyebrow text-muted-foreground uppercase">{t.work.eyebrow}</p>
+      <h1 id="work-title" data-motion="enter" class="mt-3 text-display-page">
+        {t.work.titleLines.map((line, index) => (
+          <span data-mask class="mask-line">
+            <span data-mask-inner class="block">
+              {line}
+              {index < lastLine && ' '}
+            </span>
+          </span>
+        ))}
+      </h1>
+      <p data-motion-lede class="mt-5 max-w-[44ch] text-lg text-muted-foreground">
+        {t.work.lede}
+      </p>
+      <p data-project-count class="mt-5 font-mono text-meta text-muted-foreground">
+        <b class="font-medium text-foreground">{projects.length}</b> {t.work.projectCount[plural]}
+        {inProgress > 0 && (
+          <>
+            {' · '}
+            <b class="font-medium text-foreground">{inProgress}</b> {t.work.inProgressCount}
+          </>
+        )}
+      </p>
+    </div>
+    <WorkDeck projects={projects} />
+  </div>
+</section>
+
+<section aria-labelledby="work-grid-title" class="mx-auto w-full max-w-300 px-4 md:px-8">
+  <h2 id="work-grid-title" class="sr-only">
+    {t.work.gridTitle}
+  </h2>
+  <div class="grid gap-x-5 gap-y-8 pb-22 md:grid-cols-2">
+    {projects.map((project) => {
+      const slug = projectSlug(project);
+      return (
+        <CaseCard
+          href={projectPath(locale, slug)}
+          title={project.data.title}
+          stack={project.data.stackLine}
+          summary={project.data.summary}
+          labels={projectLabels(project.data.status, t.project)}
+          viewLabel={t.project.viewCase}
+          transitionName={`case-media-${slug}`}
+        >
+          <ProjectMedia
+            slot="media"
+            src={project.data.cover}
+            darkSrc={project.data.coverDark}
+            alt=""
+            sizes="(min-width: 48rem) 36rem, 100vw"
+          />
+        </CaseCard>
+      );
+    })}
+  </div>
+</section>
+
+<CtaBand
+  id="work-cta-title"
+  heading={t.work.cta.title}
+  body={t.work.cta.body}
+  href={localizedPath('start', locale)}
+  action={t.chrome.startCta}
+/>
