@@ -68,7 +68,10 @@ test fails when one is missing). The frontmatter follows `createProjectSchema`; 
 projects appear on the home, `order` sets the grid and next-case order. The body is a sequence of
 `<Chapter n={…} title="…">` blocks using the MDX components described in `DESIGN.md`. List
 sections still waiting for real content in `draft`: the dev server shows a "borrador" badge on
-chapters marked `draft`, and `pnpm build` prints every draft list as a warning.
+chapters marked `draft`, and `pnpm build` prints every draft list as a warning. Draft keys are the
+slug of the chapter's English title (`<Chapter n={5} title="Outcome" draft>` → `outcome`) or
+`screenshots` for placeholder captures; a unit test checks that the chapters flagged `draft` in
+the body match the list, in both locales.
 
 ## Project screenshots
 

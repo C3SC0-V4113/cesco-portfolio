@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import {
+  chapterDraftKey,
   chaptersFromBody,
   missingTwins,
   nextProject,
@@ -99,12 +100,33 @@ text
 </Chapter>`;
 
     expect(chaptersFromBody(body)).toEqual([
-      { id: 'ch-1', number: '01', title: 'Problema' },
-      { id: 'ch-2', number: '02', title: 'Decisiones' },
+      { id: 'ch-1', number: '01', title: 'Problema', draft: true },
+      { id: 'ch-2', number: '02', title: 'Decisiones', draft: false },
+    ]);
+  });
+
+  it('reads draft only from the attribute, never from a title or draft={false}', () => {
+    const body = `<Chapter n={1} title="My draft notes">
+<Chapter n={2} title="B" draft={false}>
+<Chapter n={3} title="C" draft={true}>
+<Chapter draft n={4} title="D">`;
+
+    expect(chaptersFromBody(body).map((chapter) => chapter.draft)).toEqual([
+      false,
+      false,
+      true,
+      true,
     ]);
   });
 
   it('fails loudly on a chapter without a number or title', () => {
     expect(() => chaptersFromBody('<Chapter title="Sin número">')).toThrow(/n=\{…\}/);
+  });
+});
+
+describe('chapterDraftKey', () => {
+  it('slugs the English chapter title', () => {
+    expect(chapterDraftKey('Outcome')).toBe('outcome');
+    expect(chapterDraftKey('Design system')).toBe('design-system');
   });
 });

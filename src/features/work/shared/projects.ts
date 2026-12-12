@@ -76,6 +76,23 @@ export interface ChapterLink {
   id: string;
   number: string;
   title: string;
+  /** The tag has a `draft` attribute: its copy still waits for the owner. */
+  draft: boolean;
+}
+
+/**
+ * Frontmatter `draft` keys that name something other than a chapter. Every
+ * other key is the slug of a draft chapter's English title ("Outcome" → `outcome`).
+ */
+export const NON_CHAPTER_DRAFT_KEYS = ['screenshots'] as const;
+
+/** `draft` key of a chapter from its English title: "Problem" → `problem`. */
+export function chapterDraftKey(englishTitle: string): string {
+  return englishTitle
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '');
 }
 
 export function chapterId(n: number): string {
@@ -100,7 +117,13 @@ export function chaptersFromBody(body: string): ChapterLink[] {
     if (!n || !title) {
       throw new Error(`A <Chapter> needs n={…} and title="…": <Chapter${attributes}>`);
     }
-    return { id: chapterId(Number(n)), number: chapterNumber(Number(n)), title };
+    return {
+      id: chapterId(Number(n)),
+      number: chapterNumber(Number(n)),
+      title,
+      // Quoted values are blanked first so a title containing "draft" never counts.
+      draft: /(^|\s)draft(?!=\{false\})(\s|=|\/|$)/.test(attributes.replace(/"[^"]*"/g, '""')),
+    };
   });
 }
 

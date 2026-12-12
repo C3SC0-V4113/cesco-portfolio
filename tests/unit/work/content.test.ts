@@ -6,7 +6,12 @@ import { describe, expect, it } from 'vitest';
 import { parse } from 'yaml';
 
 import { createProjectSchema } from '@/features/work/shared/project-schema';
-import { chaptersFromBody, missingTwins } from '@/features/work/shared/projects';
+import {
+  chapterDraftKey,
+  chaptersFromBody,
+  missingTwins,
+  NON_CHAPTER_DRAFT_KEYS,
+} from '@/features/work/shared/projects';
 import { locales } from '@/i18n/messages';
 
 const root = path.resolve('src/content/projects');
@@ -73,6 +78,29 @@ describe('project case files', () => {
     expect(chapters.map((chapter) => chapter.number)).toEqual(
       chapters.map((_, index) => String(index + 1).padStart(2, '0'))
     );
+  });
+
+  it('flag in the body exactly the chapters the frontmatter lists as draft', () => {
+    for (const entry of cases.filter((item) => item.id.startsWith('en/'))) {
+      const twin = cases.find((item) => item.id === entry.id.replace(/^en\//, 'es/'));
+      const chapters = chaptersFromBody(entry.body);
+      const declared = schema
+        .parse(entry.frontmatter)
+        .draft.filter((key) => !NON_CHAPTER_DRAFT_KEYS.some((other) => other === key))
+        .sort();
+      const flagged = chapters
+        .filter((chapter) => chapter.draft)
+        .map((chapter) => chapterDraftKey(chapter.title))
+        .sort();
+      const twinFlagged = chaptersFromBody(twin?.body ?? '')
+        .filter((chapter) => chapter.draft)
+        .map((chapter) => chapter.number);
+
+      expect({ id: entry.id, flagged }).toEqual({ id: entry.id, flagged: declared });
+      expect(twinFlagged).toEqual(
+        chapters.filter((chapter) => chapter.draft).map((chapter) => chapter.number)
+      );
+    }
   });
 
   it('keep the same structure and drafts in both locales', () => {
