@@ -69,3 +69,16 @@ test('the 404 page fits a phone without sideways scroll', async ({ page }) => {
   );
   expect(overflow).toBe(0);
 });
+
+test('keeps the decorative 404 clear of the links on a phone', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto(missingPages.en);
+
+  const deco = await page.locator('[data-deco]').boundingBox();
+  const work = await page
+    .getByRole('main')
+    .getByRole('link', { name: 'See my work' })
+    .boundingBox();
+  // The glyphs start about a fifth of the way down the line box.
+  expect(work!.y + work!.height).toBeLessThan(deco!.y + deco!.height * 0.2);
+});
