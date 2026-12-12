@@ -13,6 +13,7 @@ import {
 
 import { Button, buttonVariants } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
+import { cn } from '@/lib/utils';
 
 import {
   stepHeadingId,
@@ -289,14 +290,18 @@ function WizardNav({ backLabel, nextLabel, submitLabel, submittingLabel }: Wizar
         {backLabel}
       </Button>
       {/*
-        A native button styled with `buttonVariants`: the Button component's
-        class merge treats the `text-control` size as a colour and drops
-        `text-primary-foreground` (and `text-accent-text` below).
+        A native button styled with `buttonVariants`: while sending it is
+        aria-disabled, not disabled, so focus stays on it. <Button> with
+        focusableWhenDisabled is never :disabled, so it would not dim, and
+        the shadcn/no-restyle lint rule rejects a dimming class on it.
       */}
       <button
         type="submit"
         aria-disabled={submitting || undefined}
-        className={`${buttonVariants({ variant: 'primary', size: 'touch' })} aria-disabled:opacity-50`}
+        className={cn(
+          buttonVariants({ variant: 'primary', size: 'touch' }),
+          'aria-disabled:opacity-50'
+        )}
       >
         {primaryLabel}
       </button>
@@ -331,14 +336,15 @@ function WizardSummaryItem({ step, label, editText, editLabel, children }: Wizar
       <dt className="text-meta text-muted-foreground">{label}</dt>
       <dd className="flex items-start justify-between gap-4 text-control">
         <span className="min-w-0 break-words whitespace-pre-line">{children}</span>
-        <button
+        <Button
           type="button"
+          variant="link-arrow"
+          size="inline"
           aria-label={editLabel}
           onClick={() => actions.goTo(step)}
-          className={buttonVariants({ variant: 'link-arrow', size: 'inline' })}
         >
           {editText}
-        </button>
+        </Button>
       </dd>
     </div>
   );

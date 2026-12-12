@@ -21,6 +21,8 @@ export const es = {
       about: 'Sobre mí',
     },
     startCta: 'Empezar un proyecto',
+    /** Visible header label on narrow phones; must be the start of `startCta`. */
+    startCtaShort: 'Empezar',
     languageLabel: 'Idioma',
     languageNames: {
       es: 'Español',
@@ -244,6 +246,8 @@ export const es = {
     ownProject: 'Proyecto propio',
     inProgress: 'En desarrollo',
     viewCase: 'Ver caso',
+    /** Document title of a case page; `{title}` is the project name. */
+    metaTitle: '{title} · Caso de estudio · Francisco Valle',
     breadcrumbLabel: 'Ruta',
     chaptersLabel: 'Capítulos del caso',
     facts: {
@@ -258,6 +262,17 @@ export const es = {
     nextLabel: 'Siguiente proyecto',
     nextAction: 'Ver proyecto',
     draft: 'borrador',
+  },
+  notFound: {
+    meta: {
+      title: 'Página no encontrada · Francisco Valle',
+      description: 'Esta página no existe o cambió de dirección.',
+    },
+    eyebrow: 'Error 404',
+    titleLines: ['Esta página', 'no existe.'],
+    lede: 'Puede que el enlace esté mal escrito o que la página haya cambiado de dirección. Desde aquí puedes volver al inicio o ver mi trabajo.',
+    homeLink: 'Volver al inicio',
+    workLink: 'Ver mi trabajo',
   },
   start: {
     meta: {
@@ -410,6 +425,7 @@ export const en = {
       about: 'About',
     },
     startCta: 'Start a project',
+    startCtaShort: 'Start',
     languageLabel: 'Language',
     languageNames: {
       es: 'Español',
@@ -632,6 +648,7 @@ export const en = {
     ownProject: 'Personal project',
     inProgress: 'In progress',
     viewCase: 'View case',
+    metaTitle: '{title} · Case study · Francisco Valle',
     breadcrumbLabel: 'Breadcrumb',
     chaptersLabel: 'Case chapters',
     facts: {
@@ -646,6 +663,17 @@ export const en = {
     nextLabel: 'Next project',
     nextAction: 'View project',
     draft: 'draft',
+  },
+  notFound: {
+    meta: {
+      title: 'Page not found · Francisco Valle',
+      description: "This page doesn't exist or has moved.",
+    },
+    eyebrow: 'Error 404',
+    titleLines: ['This page', "doesn't exist."],
+    lede: 'The link may be mistyped, or the page may have moved. From here you can go back home or see my work.',
+    homeLink: 'Back to home',
+    workLink: 'See my work',
   },
   start: {
     meta: {

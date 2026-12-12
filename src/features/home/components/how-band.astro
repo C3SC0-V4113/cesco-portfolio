@@ -2,6 +2,7 @@
 import { buttonVariants } from '@/components/ui/button';
 import { messages, type Locale } from '@/i18n/messages';
 import { localizedPath } from '@/i18n/routes';
+import { cn } from '@/lib/utils';
 
 interface Props {
   locale: Locale;
@@ -51,7 +52,7 @@ const number = (index: number) => String(index + 1).padStart(2, '0');
       </div>
       <a
         href={localizedPath('how', locale)}
-        class={buttonVariants({ variant: 'link-arrow-stage', size: 'inline' })}
+        class={cn(buttonVariants({ variant: 'link-arrow-stage', size: 'inline' }))}
       >
         {t.link}
         <span data-arrow aria-hidden="true">

@@ -2,6 +2,7 @@
 import { buttonVariants } from '@/components/ui/button';
 import { projectSlug, projectPath } from '@/features/work/shared/projects';
 import { messages, type Locale } from '@/i18n/messages';
+import { cn } from '@/lib/utils';
 
 import type { ProjectEntry } from '@/features/work/server/projects';
 
@@ -29,7 +30,7 @@ const t = messages[locale].project;
     </div>
     <a
       href={projectPath(locale, projectSlug(project))}
-      class={buttonVariants({ variant: 'stage', size: 'touch' })}
+      class={cn(buttonVariants({ variant: 'stage', size: 'touch' }))}
     >
       {t.nextAction}
       <span class="sr-only">: {project.data.title}</span>

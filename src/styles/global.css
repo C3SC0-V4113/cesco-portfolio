@@ -231,7 +231,9 @@
 @theme {
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
 
-  /* Narrow phones: the header language switch collapses below this width. */
+  /* The smallest phones (under 360px): the header drops its CTA to stay on one line. */
+  --breakpoint-narrow: 22.5rem;
+  /* Narrow phones: the header language switch collapses and tightens below this width. */
   --breakpoint-xs: 30rem;
   /* Case cards go two-up from here. */
   --breakpoint-cards: 56rem;

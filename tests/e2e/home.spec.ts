@@ -119,5 +119,43 @@ test.describe('header navigation', () => {
     await expect(nav.getByRole('link', { name: 'Español' })).toBeHidden();
     await expect(nav.getByRole('link', { name: 'English' })).toBeVisible();
     await expect(nav.getByRole('link', { name: 'Empezar un proyecto' })).toBeVisible();
+    // Only "Empezar" shows; the rest of the label stays for screen readers.
+    const cta = await nav.getByRole('link', { name: 'Empezar un proyecto' }).boundingBox();
+    expect(cta?.width).toBeLessThan(100);
+  });
+
+  for (const { path, width } of [
+    { path: '/', width: 320 },
+    { path: '/', width: 375 },
+    { path: '/', width: 480 },
+    { path: '/', width: 768 },
+    { path: '/en/', width: 375 },
+    { path: '/en/', width: 768 },
+  ]) {
+    test(`keeps the header on one line at ${width}px on ${path}`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 800 });
+      await page.goto(path);
+
+      const banner = page.getByRole('banner');
+      const wordmark = await banner.getByRole('link', { name: /inicio|home/ }).boundingBox();
+      const toggle = await banner.getByRole('button', { name: /tema|theme/ }).boundingBox();
+
+      expect(wordmark).not.toBeNull();
+      expect(toggle).not.toBeNull();
+      // One row: the controls share the wordmark's vertical band.
+      expect(
+        Math.abs(wordmark!.y + wordmark!.height / 2 - (toggle!.y + toggle!.height / 2))
+      ).toBeLessThan(4);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+    });
+  }
+
+  test('drops the header CTA on the smallest phones', async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 800 });
+    await page.goto('/');
+
+    const nav = page.getByRole('navigation', { name: 'Principal' });
+    await expect(nav.getByRole('link', { name: 'Empezar un proyecto' })).toBeHidden();
+    await expect(nav.getByRole('link', { name: 'English' })).toBeVisible();
   });
 });

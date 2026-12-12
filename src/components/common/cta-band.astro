@@ -1,5 +1,6 @@
 ---
 import { buttonVariants } from '@/components/ui/button';
+import { cn } from '@/lib/utils';
 
 /**
  * The closing cobalt band every page ends with: a question, one line of body
@@ -35,7 +36,7 @@ const { id, heading, body, href, action } = Astro.props;
       {heading}
     </h2>
     <p class="max-w-[52ch] text-primary-foreground/86">{body}</p>
-    <a href={href} class:list={[buttonVariants({ variant: 'on-accent', size: 'touch' }), 'mt-2']}>
+    <a href={href} class={cn(buttonVariants({ variant: 'on-accent', size: 'touch' }), 'mt-2')}>
       {action}
       <span aria-hidden="true">→</span>
     </a>

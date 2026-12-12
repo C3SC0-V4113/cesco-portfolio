@@ -87,8 +87,8 @@ home stage paints with `--stage-mark`, `--stage-mark-back`, `--stage-mark-front-
 
 Other tokens: `shadow-surface` (the sketch shadow, heavier in dark), `shadow-deck` (floating
 screenshots: work deck cards, case shots), `rounded-md` 8px,
-`rounded-lg` 12px, `rounded-sm` 6px, `ease-out` = `cubic-bezier(0.23, 1, 0.32, 1)`, breakpoint
-`xs` = 30rem, `cards` = 56rem (case cards go two-up), `split` = 60rem (two-column hero and how
+`rounded-lg` 12px, `rounded-sm` 6px, `ease-out` = `cubic-bezier(0.23, 1, 0.32, 1)`, breakpoints
+`narrow` = 22.5rem (below it the header drops its CTA), `xs` = 30rem, `cards` = 56rem (case cards go two-up), `split` = 60rem (two-column hero and how
 band, same threshold as `data-speed` parallax), alongside Tailwind's `sm` 40rem, `md` 48rem and
 `lg` 64rem. `perspective-mark` (900px) is the depth of the hero's 3D mark. Chart and sidebar
 tokens stay defined for shadcn components.
@@ -149,6 +149,10 @@ and `text-stroke-<colour>` to change the stroke, e.g.
   `aria-current="page"` (hidden below `md`), the language switch (links to the translated route,
   current one `aria-current="true"`, only the other locale shown below `xs`), the theme toggle
   (Light/Dark, label names the action) and the "Start a project" CTA (omitted on the Start page).
+  The header stays on one line at every width: below `sm` and between `md` and `lg` the CTA shows
+  only its first word (`chrome.startCtaShort`, "Empezar"/"Start") while its accessible name stays
+  the full label; below `xs` the gaps and the CTA padding tighten; below `narrow` (under 360px)
+  the CTA is dropped, since the page's own CTAs remain.
   The footer has the year, GitHub, LinkedIn/CV when configured in `src/config/site.ts`, and "Cesco".
 - **Case card** (`src/components/common/case-card.astro`): media box, title (a stretched link, so
   the whole card is clickable while the name stays the title), mono stack line, labels with an
@@ -203,11 +207,19 @@ and `text-stroke-<colour>` to change the stroke, e.g.
   use the shadcn Field family with radio and checkbox choice cards. Hooks: `data-wizard-step`,
   `data-wizard-viewport` (its height follows the step, 320ms `ease-out`, none under reduced motion,
   from `global.css`), `data-wizard-summary`, `data-wizard-done`, `data-start-form`,
-  `data-start-error` and `data-turnstile`. The Button component's class merge drops
-  `text-primary-foreground` next to the `touch`/`cta` sizes, so the wizard renders its primary and
-  `link-arrow` buttons as native buttons with `buttonVariants`.
+  `data-start-error` and `data-turnstile`. The submit button is a native `<button>` styled with
+  `cn(buttonVariants(…))`: while sending it is `aria-disabled` (not `disabled`, so focus stays) and
+  dims with `aria-disabled:opacity-50`. The Button component could keep focus with Base UI's
+  `focusableWhenDisabled`, but then it is not `:disabled`, so its `disabled:opacity-50` never
+  applies, and the `shadcn/no-restyle` lint rule rejects any dimming class (`aria-disabled:` or
+  `data-disabled:`) passed to `<Button>`.
 - **CTA band** (`src/components/common/cta-band.astro`): the cobalt closing band with `id`,
   `heading`, `body`, `href` and `action` props; every page ends with one.
+- **Class merging:** import `cn` from `@/lib/utils`, never from the `cn` package. It registers the
+  custom `@theme` tokens (font sizes such as `text-control`, `shadow-surface`, `tracking-display`,
+  `perspective-mark`); the bare package reads them as colours and drops the real colour next to
+  them. Add new tokens to its lists (a unit test compares them with `global.css`). Links styled as
+  buttons use `cn(buttonVariants({ … }), layoutClasses)` so conflicting base classes resolve.
 - **Buttons** (`src/components/ui/button.tsx`; add variants and sizes, never change existing ones):
   - `variant="primary"`: cobalt fill, hover on `primary-hover`, `active` scale .97 (none under
     reduced motion). Use it for site CTAs instead of shadcn's `default`. Inside

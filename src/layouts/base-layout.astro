@@ -6,7 +6,7 @@ import SiteFooter from '@/components/common/site-footer.astro';
 import SiteHeader from '@/components/common/site-header.astro';
 import SmoothScroll from '@/components/common/smooth-scroll.astro';
 import { siteConfig } from '@/config/site';
-import { messages } from '@/i18n/messages';
+import { messages, type Locale } from '@/i18n/messages';
 import {
   getLocale,
   localeAlternates,
@@ -31,11 +31,13 @@ interface Props {
    * (e.g. a 404) get a self canonical and no hreflang alternates.
    */
   alternates?: LocaleAlternates;
-  /** Keeps the page out of search results. */
+  /** Keeps the page out of search results; such a page also gets no canonical or hreflang. */
   noindex?: boolean;
+  /** Overrides the locale Astro derives from the route (the 404 serves every path). */
+  locale?: Locale;
 }
 
-const locale = getLocale(Astro.currentLocale);
+const locale = Astro.props.locale ?? getLocale(Astro.currentLocale);
 const t = messages[locale];
 const {
   title = t.meta.title,
@@ -107,9 +109,8 @@ const ogImage = new URL(`/og/og-${locale}.png`, site).href;
     <meta name="description" content={description} />
     <link rel="icon" href="/favicon.ico" sizes="32x32" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <link rel="canonical" href={canonical} />
-    {noindex && <meta name="robots" content="noindex" />}
-    {alternates && (
+    {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
+    {!noindex && alternates && (
       <>
         <link rel="alternate" hreflang="es" href={alternates.es} />
         <link rel="alternate" hreflang="en" href={alternates.en} />

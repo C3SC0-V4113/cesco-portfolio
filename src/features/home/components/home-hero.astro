@@ -3,6 +3,7 @@ import { buttonVariants } from '@/components/ui/button';
 import HeroMark from '@/features/home/components/hero-mark.astro';
 import { messages, type Locale } from '@/i18n/messages';
 import { localizedPath } from '@/i18n/routes';
+import { cn } from '@/lib/utils';
 
 interface Props {
   locale: Locale;
@@ -53,13 +54,13 @@ const lastLine = t.home.titleLines.length - 1;
         <div class="mt-8 flex flex-wrap gap-3">
           <a
             href={localizedPath('start', locale)}
-            class={buttonVariants({ variant: 'primary', size: 'touch' })}
+            class={cn(buttonVariants({ variant: 'primary', size: 'touch' }))}
           >
             {t.chrome.startCta}
           </a>
           <a
             href={localizedPath('work', locale)}
-            class={buttonVariants({ variant: 'stage', size: 'touch' })}
+            class={cn(buttonVariants({ variant: 'stage', size: 'touch' }))}
           >
             {t.home.workCta}
           </a>
