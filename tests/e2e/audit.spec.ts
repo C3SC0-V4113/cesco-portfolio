@@ -19,22 +19,28 @@ const auditedPages = [
 ];
 
 /**
- * Waits until the entrance has released its guard and no element is caught
- * half-way through a GSAP fade (an inline opacity between 0 and 1), so contrast
- * is measured on the final colours. Reveals further down the page still sit at
- * opacity 0, which axe treats as hidden. With reduced motion it passes at once.
+ * Waits until the entrance has released its guard, the page's headline and lede
+ * have faded in fully, and no element is caught half-way through a GSAP fade
+ * (an inline opacity between 0 and 1), so contrast is measured on the final
+ * colours. Reveals further down the page still sit at opacity 0, which axe
+ * treats as hidden. With reduced motion it passes at once.
  */
 async function settleMotion(page: Page) {
   await expect(page.locator('html')).not.toHaveAttribute('data-motion-pending');
   await expect
     .poll(() =>
-      page.evaluate(
-        () =>
-          [...document.querySelectorAll<HTMLElement>('[style*="opacity"]')].filter((element) => {
-            const opacity = Number(getComputedStyle(element).opacity);
-            return opacity > 0 && opacity < 1;
-          }).length
-      )
+      page.evaluate(() => {
+        const opacity = (element: Element) => Number(getComputedStyle(element).opacity);
+        const entrance = [
+          ...document.querySelectorAll(
+            '[data-motion="enter"], [data-motion="hero"], [data-motion-lede]'
+          ),
+        ].filter((element) => opacity(element) < 1);
+        const fading = [...document.querySelectorAll('[style*="opacity"]')].filter(
+          (element) => opacity(element) > 0 && opacity(element) < 1
+        );
+        return entrance.length + fading.length;
+      })
     )
     .toBe(0);
 }
