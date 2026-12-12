@@ -259,6 +259,25 @@ export const es = {
     nextAction: 'Ver proyecto',
     draft: 'borrador',
   },
+  start: {
+    /** Validation messages, keyed by the codes `startSubmissionSchema` reports. */
+    errors: {
+      projectTypeRequired: 'Elige una opción para continuar. Si dudas, marca «Todavía no lo sé».',
+      businessTooShort: 'Cuéntame en una o dos frases qué hace tu negocio.',
+      businessTooLong: 'Resúmelo en menos de 2000 caracteres.',
+      audienceTooLong: 'Resúmelo en menos de 500 caracteres.',
+      currentSiteInvalid: 'Escribe la dirección completa, por ejemplo https://tusitio.com.',
+      assetsInvalid: 'Elige solo entre las opciones de la lista.',
+      notesTooLong: 'Resúmelo en menos de 2000 caracteres.',
+      goalTooShort: 'Describe en una frase qué debería cambiar.',
+      goalTooLong: 'Resúmelo en menos de 2000 caracteres.',
+      nameRequired: 'Escribe tu nombre para saber cómo llamarte.',
+      nameTooLong: 'Usa menos de 120 caracteres.',
+      emailInvalid: 'Escribe un correo válido, por ejemplo nombre@dominio.com.',
+      verificationRequired: 'Completa la verificación antes de enviar.',
+      spamDetected: 'No pudimos enviar el formulario. Inténtalo de nuevo.',
+    },
+  },
 } as const;
 
 type Localized<T> = T extends readonly unknown[]
@@ -522,6 +541,25 @@ export const en = {
     nextLabel: 'Next project',
     nextAction: 'View project',
     draft: 'draft',
+  },
+  start: {
+    errors: {
+      projectTypeRequired:
+        'Pick an option to continue. If you\'re unsure, choose "I don\'t know yet".',
+      businessTooShort: 'Tell me in a sentence or two what your business does.',
+      businessTooLong: 'Keep it under 2000 characters.',
+      audienceTooLong: 'Keep it under 500 characters.',
+      currentSiteInvalid: 'Enter the full address, for example https://yoursite.com.',
+      assetsInvalid: 'Choose only from the options in the list.',
+      notesTooLong: 'Keep it under 2000 characters.',
+      goalTooShort: 'Describe in one sentence what should change.',
+      goalTooLong: 'Keep it under 2000 characters.',
+      nameRequired: 'Write your name so I know what to call you.',
+      nameTooLong: 'Use fewer than 120 characters.',
+      emailInvalid: 'Enter a valid email, for example name@domain.com.',
+      verificationRequired: 'Complete the verification before sending.',
+      spamDetected: "We couldn't send the form. Please try again.",
+    },
   },
 } as const satisfies Messages;
 
