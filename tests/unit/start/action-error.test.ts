@@ -27,6 +27,17 @@ describe('toActionError', () => {
     });
   });
 
+  it('does not pass through the code or message of other errors that carry a code', () => {
+    const thirdParty = Object.assign(new Error('SQLITE_BUSY: internal path /var/db'), {
+      code: 'FORBIDDEN',
+    });
+
+    expect(toActionError(thirdParty)).toMatchObject({
+      code: 'INTERNAL_SERVER_ERROR',
+      message: 'The request could not be processed.',
+    });
+  });
+
   it('ignores unknown codes', () => {
     expect(toActionError({ code: 'TEAPOT', message: 'x' })).toMatchObject({
       code: 'INTERNAL_SERVER_ERROR',
