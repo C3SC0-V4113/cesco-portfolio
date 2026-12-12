@@ -56,7 +56,12 @@ describe('useStartFormController', () => {
   it('restores the step and the answers from a draft', () => {
     localStorage.setItem(
       START_DRAFT_KEY,
-      JSON.stringify({ version: 1, step: 2, values: { projectType: 'improve', business: 'Shop' } })
+      JSON.stringify({
+        version: 2,
+        savedAt: Date.now(),
+        step: 2,
+        values: { projectType: 'improve', business: 'Shop' },
+      })
     );
 
     const { result } = setup();
@@ -101,6 +106,28 @@ describe('useStartFormController', () => {
     }
   });
 
+  it('drops the draft when every answer is cleared', () => {
+    vi.useFakeTimers();
+    try {
+      const { result } = setup();
+      act(() => result.current.form.setValue('business', 'A bakery'));
+      act(() => {
+        vi.advanceTimersByTime(DRAFT_SAVE_DELAY_MS);
+      });
+      expect(localStorage.getItem(START_DRAFT_KEY)).not.toBeNull();
+
+      act(() => result.current.form.setValue('business', ''));
+      act(() => {
+        vi.advanceTimersByTime(DRAFT_SAVE_DELAY_MS);
+      });
+
+      expect(localStorage.getItem(START_DRAFT_KEY)).toBeNull();
+      expect(result.current.draftStatus).toBe('none');
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it('sends the answers, clears the draft and finishes', async () => {
     submit.mockResolvedValue({ data: { id: '1' }, error: undefined });
     const { result } = setup();
@@ -131,6 +158,38 @@ describe('useStartFormController', () => {
     expect(result.current.verificationKey).toBe(key + 1);
     expect(result.current.form.getValues('turnstileToken')).toBe('');
     expect(result.current.form.getValues('name')).toBe('Ana');
+  });
+
+  it('recovers when the request cannot reach the server', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    submit.mockRejectedValue(new TypeError('Failed to fetch'));
+    const { result } = setup();
+    fill(result);
+    const key = result.current.verificationKey;
+
+    act(() => result.current.wizard.onComplete());
+
+    await waitFor(() => expect(result.current.submitFailure).toBe('server'));
+    expect(result.current.wizard.status).toBe('editing');
+    expect(result.current.verificationKey).toBe(key + 1);
+    expect(result.current.form.getValues('name')).toBe('Ana');
+  });
+
+  it('sends once when the visitor submits twice in a row', async () => {
+    let resolve: (value: unknown) => void = () => {};
+    submit.mockReturnValue(new Promise((done) => (resolve = done)));
+    const { result } = setup();
+    fill(result);
+
+    act(() => result.current.wizard.onComplete());
+    await waitFor(() => expect(result.current.wizard.status).toBe('submitting'));
+    act(() => result.current.retry());
+    await act(async () => {
+      resolve({ data: { id: '1' }, error: undefined });
+    });
+
+    await waitFor(() => expect(result.current.wizard.status).toBe('done'));
+    expect(submit).toHaveBeenCalledOnce();
   });
 
   it('tells the visitor to wait after too many attempts', async () => {

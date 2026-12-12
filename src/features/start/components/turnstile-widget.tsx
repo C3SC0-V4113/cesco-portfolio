@@ -1,5 +1,8 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
+import { Button } from '@/components/ui/button';
+import { FieldDescription } from '@/components/ui/field';
+import { useStartCopy } from '@/features/start/components/start-copy';
 import { type Locale } from '@/i18n/messages';
 
 interface TurnstileRenderOptions {
@@ -57,12 +60,19 @@ interface TurnstileWidgetProps {
   onToken: (token: string) => void;
 }
 
+type TurnstileStatus = 'loading' | 'ready' | 'error';
+
 /**
- * Cloudflare Turnstile, rendered explicitly into its container. Remount it
- * (change its `key`) to get a fresh token after a failed submit.
+ * Cloudflare Turnstile, rendered explicitly into its container, with a
+ * loading line and, when the script or the widget fails, an error line and a
+ * retry that renders it again. Remount it (change its `key`) to get a fresh
+ * token after a failed submit.
  */
 export function TurnstileWidget({ siteKey, locale, onToken }: TurnstileWidgetProps) {
+  const copy = useStartCopy().contact.verification;
   const container = useRef<HTMLDivElement>(null);
+  const [status, setStatus] = useState<TurnstileStatus>('loading');
+  const [attempt, setAttempt] = useState(0);
 
   // Syncs with an external widget: render it once the script is ready, remove it on unmount.
   useEffect(() => {
@@ -70,6 +80,10 @@ export function TurnstileWidget({ siteKey, locale, onToken }: TurnstileWidgetPro
     if (!target) return;
     let widgetId: string | undefined;
     let active = true;
+    const fail = () => {
+      onToken('');
+      if (active) setStatus('error');
+    };
 
     loadTurnstile()
       .then((turnstile) => {
@@ -81,18 +95,43 @@ export function TurnstileWidget({ siteKey, locale, onToken }: TurnstileWidgetPro
           size: 'flexible',
           callback: onToken,
           'expired-callback': () => onToken(''),
-          'error-callback': () => onToken(''),
+          'error-callback': fail,
         });
+        setStatus('ready');
       })
       .catch((error: unknown) => {
         console.error(error);
+        fail();
       });
 
     return () => {
       active = false;
       if (widgetId) window.turnstile?.remove(widgetId);
     };
-  }, [locale, onToken, siteKey]);
+  }, [attempt, locale, onToken, siteKey]);
 
-  return <div ref={container} data-turnstile className="min-h-16.5" />;
+  return (
+    <div className="grid gap-2">
+      <div ref={container} data-turnstile data-status={status} className="min-h-16.5" />
+      <div aria-live="polite" className="grid justify-items-start gap-2">
+        {status === 'loading' ? <FieldDescription>{copy.loading}</FieldDescription> : null}
+        {status === 'error' ? (
+          <>
+            <p className="text-sm text-destructive">{copy.error}</p>
+            <Button
+              type="button"
+              variant="line"
+              size="touch"
+              onClick={() => {
+                setStatus('loading');
+                setAttempt((value) => value + 1);
+              }}
+            >
+              {copy.retry}
+            </Button>
+          </>
+        ) : null}
+      </div>
+    </div>
+  );
 }

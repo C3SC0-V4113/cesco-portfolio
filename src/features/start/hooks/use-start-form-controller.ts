@@ -44,6 +44,18 @@ function hasDraftContent(values: Partial<StartFormValues>): boolean {
   );
 }
 
+const fieldOrder: readonly string[] = Object.values(startStepFields).flat();
+
+/** The field the visitor meets first, walking the steps in order. */
+function firstInStepOrder(fields: readonly StartFieldName[]): StartFieldName | undefined {
+  return fields.toSorted((a, b) => rank(a) - rank(b))[0];
+}
+
+function rank(field: string): number {
+  const index = fieldOrder.indexOf(field);
+  return index === -1 ? fieldOrder.length : index;
+}
+
 function asStep(step: number): StartStep {
   return Math.min(Math.max(Math.trunc(step), 1), START_TOTAL_STEPS) as StartStep;
 }
@@ -62,10 +74,13 @@ export function useStartFormController({ locale }: UseStartFormControllerOptions
   const [submitFailure, setSubmitFailure] = useState<SubmitFailure | null>(null);
   /** Bumped to remount the Turnstile widget: a token is good for one submit only. */
   const [verificationKey, setVerificationKey] = useState(0);
+  /** Bumped on restart so every step remounts with the emptied form. */
+  const [resetKey, setResetKey] = useState(0);
 
   const stepRef = useRef<StartStep>(step);
   const saveTimer = useRef<number | undefined>(undefined);
   const wizardRef = useRef<WizardHandle>(null);
+  const inFlight = useRef(false);
 
   const form = useForm<StartFormValues, unknown, StartFormOutput>({
     resolver: zodResolver(startFormSchema),
@@ -82,7 +97,12 @@ export function useStartFormController({ locale }: UseStartFormControllerOptions
   const saveDraft = useCallback(
     (values: Partial<StartFormValues>) => {
       cancelPendingSave();
-      if (!hasDraftContent(values)) return;
+      if (!hasDraftContent(values)) {
+        // Every answer was cleared: there is nothing left worth resuming.
+        clearStartDraft();
+        setDraftStatus('none');
+        return;
+      }
       if (writeStartDraft(stepRef.current, values)) setDraftStatus('saved');
     },
     [cancelPendingSave]
@@ -139,7 +159,15 @@ export function useStartFormController({ locale }: UseStartFormControllerOptions
     async (values: StartFormOutput) => {
       setSubmitFailure(null);
       setStatus('submitting');
-      const { error } = await actions.start.submit(values);
+
+      let result: Awaited<ReturnType<typeof actions.start.submit>> | undefined;
+      try {
+        result = await actions.start.submit(values);
+      } catch (networkError) {
+        // The fetch itself failed (offline, DNS, aborted): treat it like a server failure.
+        console.error(networkError);
+      }
+      const error = result ? result.error : { code: 'INTERNAL_SERVER_ERROR' as const };
 
       if (!error) {
         cancelPendingSave();
@@ -153,19 +181,22 @@ export function useStartFormController({ locale }: UseStartFormControllerOptions
       setVerificationToken('');
       setVerificationKey((key) => key + 1);
 
-      if (isInputError(error)) {
-        let firstStep: StartStep | undefined;
-        let mapped = false;
+      if (result && isInputError(error)) {
+        const invalid: StartFieldName[] = [];
         for (const [field, messages] of Object.entries(error.fields)) {
           const message = messages?.[0];
           if (!(field in form.getValues()) || !isStartErrorKey(message)) continue;
           form.setError(field as StartFieldName, { type: 'server', message });
-          mapped = true;
-          const owner = stepOfField(field);
-          if (owner && (!firstStep || owner < firstStep)) firstStep = owner;
+          invalid.push(field as StartFieldName);
         }
-        if (firstStep && firstStep !== stepRef.current) wizardRef.current?.goTo(firstStep);
-        if (mapped) return;
+        const first = firstInStepOrder(invalid);
+        if (first) {
+          const owner = stepOfField(first);
+          if (owner && owner !== stepRef.current) wizardRef.current?.goTo(owner);
+          // After the field's step has rendered (and its heading took focus).
+          window.requestAnimationFrame(() => form.setFocus(first));
+        }
+        if (invalid.length > 0) return;
       }
 
       setSubmitFailure(error.code === 'TOO_MANY_REQUESTS' ? 'rateLimited' : 'server');
@@ -174,14 +205,20 @@ export function useStartFormController({ locale }: UseStartFormControllerOptions
   );
 
   const complete = useCallback(() => {
-    void form.handleSubmit(send, (errors) => {
+    // A second Enter or click while validating or sending must not send twice.
+    if (inFlight.current) return;
+    inFlight.current = true;
+    const submitOnce = form.handleSubmit(send, (errors) => {
       // A restored draft can reach the last step with an earlier step invalid.
       const owners = Object.keys(errors)
         .map(stepOfField)
         .filter((owner) => owner !== undefined);
       const first = Math.min(...owners);
       if (owners.length > 0 && first !== stepRef.current) wizardRef.current?.goTo(first);
-    })();
+    });
+    void submitOnce().finally(() => {
+      inFlight.current = false;
+    });
   }, [form, send]);
 
   const restart = useCallback(() => {
@@ -193,6 +230,7 @@ export function useStartFormController({ locale }: UseStartFormControllerOptions
     setDraftStatus('none');
     setSubmitFailure(null);
     setVerificationKey((key) => key + 1);
+    setResetKey((key) => key + 1);
     setStatus('editing');
   }, [cancelPendingSave, form, locale]);
 
@@ -212,6 +250,7 @@ export function useStartFormController({ locale }: UseStartFormControllerOptions
     submitFailure,
     retry: complete,
     verificationKey,
+    resetKey,
     setVerificationToken,
   };
 }

@@ -54,6 +54,7 @@ const copy = {
     editBusiness: 'Editar Tu proyecto',
     empty: 'Sin indicar',
     restored: 'Retomaste tu borrador',
+    discard: 'Descartar borrador',
     saved: 'Borrador guardado en este navegador',
     done: 'Recibido',
     restart: 'Empezar de nuevo',
@@ -91,6 +92,7 @@ const copy = {
     editBusiness: 'Edit Your project',
     empty: 'Not specified',
     restored: 'You picked up your draft',
+    discard: 'Discard draft',
     saved: 'Draft saved in this browser',
     done: 'Received',
     restart: 'Start over',
@@ -151,9 +153,19 @@ async function tabTo(page: Page, target: Locator, limit = 30) {
   await expect(target).toBeFocused();
 }
 
+/**
+ * Starts from the step 1 heading (where focus lands after navigation) and
+ * tabs into the radio group, as a keyboard user would.
+ */
+async function tabIntoProjectTypes(page: Page, t: Copy) {
+  await heading(page, t, 1).focus();
+  await page.keyboard.press('Tab');
+  await expect(page.getByRole('radio', { name: t.options.first })).toBeFocused();
+}
+
 /** Fills steps 1–4 with the keyboard, ending on step 5. */
 async function fillToContact(page: Page, t: Copy) {
-  await page.getByRole('radio', { name: t.options.first }).focus();
+  await tabIntoProjectTypes(page, t);
   await page.keyboard.press('Space');
   await tabTo(page, page.getByRole('button', { name: t.next }));
   await page.keyboard.press('Enter');
@@ -194,7 +206,7 @@ for (const [lang, t] of Object.entries(copy)) {
       await expect(page.getByRole('button', { name: t.back })).toBeHidden();
 
       // Step 1: continuing without a choice shows the error on the first radio.
-      await page.getByRole('radio', { name: t.options.first }).focus();
+      await tabIntoProjectTypes(page, t);
       await tabTo(page, page.getByRole('button', { name: t.next }));
       await page.keyboard.press('Enter');
       await expect(page.getByText(t.errors.projectType)).toBeVisible();
@@ -307,7 +319,7 @@ for (const [lang, t] of Object.entries(copy)) {
 
     test('restores the draft after a reload', async ({ page }) => {
       await openWizard(page, t);
-      await page.getByRole('radio', { name: t.options.first }).focus();
+      await tabIntoProjectTypes(page, t);
       await page.keyboard.press('Space');
       await tabTo(page, page.getByRole('button', { name: t.next }));
       await page.keyboard.press('Enter');
@@ -325,6 +337,13 @@ for (const [lang, t] of Object.entries(copy)) {
       await expect(page.getByLabel(t.business)).toHaveValue('A bakery with three shops.');
       await page.getByRole('button', { name: t.back }).click();
       await expect(page.getByRole('radio', { name: t.options.first })).toBeChecked();
+
+      // Discarding empties the wizard and forgets the draft.
+      await page.getByRole('button', { name: t.discard }).click();
+      await expect(heading(page, t, 1)).toBeFocused();
+      await expect(page.getByRole('radio', { name: t.options.first })).not.toBeChecked();
+      await expect(page.getByText(t.restored)).toBeHidden();
+      expect(await page.evaluate((key) => localStorage.getItem(key), DRAFT_KEY)).toBeNull();
     });
   });
 }
@@ -352,6 +371,28 @@ test.describe('start wizard server errors', () => {
     await alert.getByRole('button', { name: t.retry }).click();
     await expect(page.getByRole('region', { name: t.done })).toBeFocused();
     expect(attempts).toBe(2);
+  });
+
+  test('sends the visitor back to the step of a server input error', async ({ page }) => {
+    await page.route(actionRoute, (route) =>
+      route.fulfill({
+        status: 400,
+        contentType: 'application/json',
+        body: JSON.stringify({
+          type: 'AstroActionInputError',
+          issues: [{ path: ['business'], message: 'businessTooShort' }],
+        }),
+      })
+    );
+    await openWizard(page, t);
+    await fillToContact(page, t);
+    await page.getByLabel(t.name, { exact: true }).fill('Ana');
+    await page.getByLabel(t.email, { exact: true }).fill('ana@example.com');
+    await page.getByRole('button', { name: t.send }).click();
+
+    await expect(page.getByText(t.step(2))).toBeVisible();
+    await expect(page.getByText(t.errors.business)).toBeVisible();
+    await expect(page.getByLabel(t.business)).toBeFocused();
   });
 
   test('asks the visitor to wait after too many attempts', async ({ page }) => {
@@ -395,6 +436,28 @@ test.describe('start wizard server errors', () => {
 
     await expect(page.getByText(t.errors.email)).toBeVisible();
     await expect(page.locator('[data-start-error]')).toBeHidden();
+  });
+});
+
+test.describe('start wizard verification', () => {
+  test('shows a retry when the Turnstile script fails to load', async ({ page }) => {
+    const t = copy.es;
+    let available = false;
+    await page.route(actionRoute, succeed);
+    await page.goto(t.path);
+    await page.route('https://challenges.cloudflare.com/**', (route) =>
+      available
+        ? route.fulfill({ contentType: 'text/javascript', body: TURNSTILE_STUB })
+        : route.abort()
+    );
+    await expect(page.locator('[data-wizard-step]')).toBeVisible();
+    await fillToContact(page, t);
+
+    await expect(page.getByText('No se pudo cargar la verificación.')).toBeVisible();
+    available = true;
+    await page.getByRole('button', { name: 'Reintentar verificación' }).click();
+    await expect(page.locator('[data-turnstile]')).toHaveAttribute('data-status', 'ready');
+    await expect(page.getByText('No se pudo cargar la verificación.')).toBeHidden();
   });
 });
 
@@ -446,11 +509,15 @@ for (const colorScheme of ['light', 'dark'] as const) {
     // action answered. So each state is audited last in its test, the last step
     // after a reload that restores it from the draft, and the success panel in
     // Chromium and WebKit only (`@no-firefox`, see playwright.config.ts).
-    test('has no axe violations on step 1 and its error', async ({ page }) => {
+    test('has no axe violations on step 1', async ({ page }) => {
+      await openWizard(page, copy.es);
+      await expect(heading(page, copy.es, 1)).toBeVisible();
+      await expectNoViolations(page);
+    });
+
+    test('has no axe violations on the step 1 error', async ({ page }) => {
       const t = copy.es;
       await openWizard(page, t);
-      await expectNoViolations(page);
-
       await page.getByRole('button', { name: t.next }).click();
       await expect(page.getByText(t.errors.projectType)).toBeVisible();
       await expectNoViolations(page);
@@ -480,7 +547,8 @@ for (const colorScheme of ['light', 'dark'] as const) {
       await page.evaluate(([key, draft]) => localStorage.setItem(key, draft), [
         DRAFT_KEY,
         JSON.stringify({
-          version: 1,
+          version: 2,
+          savedAt: Date.now(),
           step: 5,
           values: {
             projectType: 'new',

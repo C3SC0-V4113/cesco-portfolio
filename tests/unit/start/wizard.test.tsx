@@ -113,7 +113,7 @@ describe('Wizard', () => {
     expect(screen.getByRole('button', { name: 'Enviar' })).toBeDefined();
     await press('Atrás');
     await press('Atrás');
-    expect(screen.getByText('Atrás', { selector: 'button' }).className).toContain('invisible');
+    expect(screen.getByText('Atrás', { selector: 'button' }).dataset.hidden).toBe('true');
   });
 
   it('stays on the step when it does not validate', async () => {
