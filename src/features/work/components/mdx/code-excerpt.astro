@@ -3,7 +3,8 @@ import { highlight } from '@/features/work/shared/highlight';
 
 /**
  * A short, faithfully quoted code excerpt. The block scrolls on its own and is
- * focusable so keyboard users can scroll it too; the label names it.
+ * focusable so keyboard users can scroll it too. It is a labelled region so
+ * screen readers announce the name when focus lands on it.
  */
 interface Props {
   /** Accessible name, e.g. "Access policy, in src/lib/access.ts". */
@@ -16,6 +17,7 @@ const tokens = highlight(code.trim());
 ---
 
 <pre
+  role="region"
   tabindex="0"
   aria-label={label}
   class="overflow-auto rounded-lg border border-border bg-surface-subtle px-5 py-4.5 font-mono text-code"
