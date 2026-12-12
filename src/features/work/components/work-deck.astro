@@ -1,0 +1,68 @@
+---
+import ProjectMedia from '@/features/work/components/project-media.astro';
+
+import type { ProjectEntry } from '@/features/work/server/projects';
+import type { ImageMetadata } from 'astro';
+
+/**
+ * Decorative fan of three screenshots beside the work headline. The cards
+ * deal in on load and fan out while the hero scrolls away (`initWorkDeck`);
+ * without motion they rest in the fan below.
+ */
+interface Props {
+  projects: readonly ProjectEntry[];
+}
+
+const { projects } = Astro.props;
+
+interface DeckImage {
+  src: ImageMetadata;
+  darkSrc?: ImageMetadata | undefined;
+}
+
+// Covers first (they follow the theme), then the other screenshots; cycle
+// when there are fewer than three.
+const pool: DeckImage[] = [
+  ...projects.map((project) => ({ src: project.data.cover, darkSrc: project.data.coverDark })),
+  ...projects.flatMap((project) =>
+    project.data.shots.map((shot) => ({ src: shot.src, darkSrc: shot.srcDark }))
+  ),
+];
+const images = pool.length > 0 ? [0, 1, 2].map((index) => pool[index % pool.length]) : [];
+
+// Painted back to front: d2 (back left), d3 (back right), d1 (front).
+const cards = [
+  { card: '2', image: images[1], rest: '-translate-x-[16%] -translate-y-[8%] -rotate-5' },
+  { card: '3', image: images[2], rest: 'translate-x-[16%] -translate-y-[18%] rotate-5' },
+  { card: '1', image: images[0], rest: 'translate-y-[10%]' },
+];
+---
+
+{images.length > 0 && (
+  <div data-deck aria-hidden="true" class="relative aspect-5/4">
+    {cards.map(({ card, image, rest }) => (
+      <div data-deck-card={card} class:list={['absolute top-[18%] left-[14%] w-[72%]', rest]}>
+        <div data-deck-enter>
+          <div class="aspect-16/10 overflow-hidden rounded-lg bg-background shadow-deck">
+            {image && (
+              <ProjectMedia
+                src={image.src}
+                darkSrc={image.darkSrc}
+                alt=""
+                sizes="(min-width: 60rem) 40vw, 72vw"
+                loading={card === '1' ? 'eager' : 'lazy'}
+              />
+            )}
+          </div>
+        </div>
+      </div>
+    ))}
+  </div>
+)}
+
+<script>
+  import { mountMotion } from '@/lib/motion/lifecycle';
+  import { initWorkDeck } from '@/lib/motion/work-deck';
+
+  mountMotion(initWorkDeck);
+</script>

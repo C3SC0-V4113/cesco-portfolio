@@ -1,0 +1,37 @@
+---
+import DraftNote from '@/features/work/components/mdx/draft-note.astro';
+import { chapterId, chapterNumber } from '@/features/work/shared/projects';
+
+/**
+ * One numbered chapter of a case study. `n` sets its anchor (`#ch-<n>`) and its
+ * number; the page reads the same attributes from the MDX source to build the
+ * chapters nav (`chaptersFromBody`).
+ */
+interface Props {
+  n: number;
+  title: string;
+  /** Shows the draft badge next to the title in development. */
+  draft?: boolean;
+}
+
+const { n, title, draft = false } = Astro.props;
+const id = chapterId(n);
+const headingId = `${id}-title`;
+---
+
+<section
+  id={id}
+  data-chapter
+  aria-labelledby={headingId}
+  tabindex="-1"
+  class="grid max-w-[68ch] scroll-mt-20 content-start gap-4 pb-12 focus:outline-none"
+>
+  <span aria-hidden="true" class="font-mono text-xs text-accent-text">
+    {chapterNumber(n)}
+  </span>
+  <h2 id={headingId} class="flex flex-wrap items-center gap-x-3 gap-y-1 text-heading-chapter">
+    {title}
+    {draft && <DraftNote />}
+  </h2>
+  <slot />
+</section>

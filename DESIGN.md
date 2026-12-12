@@ -60,6 +60,8 @@ Use the Tailwind utility (`bg-…`, `text-…`, `border-…`). Sketch names are 
 | `success-subtle`     | Positive tint [pass-subtle]               | `#e7f4e9` | `#13261a` |
 | `destructive`        | Errors [fail]                             | `#ac2624` | `#ffa196` |
 | `destructive-subtle` | Error tint [fail-subtle]                  | `#ffebe8` | `#3a1714` |
+| `draft`              | Draft badge background (dev only)         | `#fbf0dc` | `#3a2a0a` |
+| `draft-foreground`   | Draft badge text                          | `#6b4300` | `#f5cf8a` |
 
 **Stage** tokens paint the full-bleed dark bands (hero, how-I-work band, timeline, next case). They
 stay dark in both themes:
@@ -83,7 +85,8 @@ home stage paints with `--stage-mark`, `--stage-mark-back`, `--stage-mark-front-
 `--stage-mark-highlight` and `--stage-mark-floor`; they are only read by the `[data-layer]` and
 `[data-mark-floor]` rules in `global.css`, so they have no utility.
 
-Other tokens: `shadow-surface` (the sketch shadow, heavier in dark), `rounded-md` 8px,
+Other tokens: `shadow-surface` (the sketch shadow, heavier in dark), `shadow-deck` (floating
+screenshots: work deck cards, case shots), `rounded-md` 8px,
 `rounded-lg` 12px, `rounded-sm` 6px, `ease-out` = `cubic-bezier(0.23, 1, 0.32, 1)`, breakpoint
 `xs` = 30rem, `cards` = 56rem (case cards go two-up), `split` = 60rem (two-column hero and how
 band, same threshold as `data-speed` parallax), alongside Tailwind's `sm` 40rem, `md` 48rem and
@@ -119,6 +122,12 @@ disappears there.
 | `text-heading-card`    | 1.25rem                                   | 1.3         | -0.015em | Case card title (600)              |
 | `text-body-lg`         | 1.0625rem                                 | 1.6         |          | How band step body                 |
 | `text-display-number`  | `clamp(5rem, 9vw, 8.5rem)`                | 1           | -0.05em  | How band step number (600)         |
+| `text-heading-chapter` | 1.75rem                                   | 1.15        | -0.025em | Case chapter h2 (600)              |
+| `text-display-next`    | `clamp(2rem, 4vw + 0.5rem, 3.5rem)`       | 1.05        | -0.035em | Next-case band project name (600)  |
+| `text-metric`          | 1.75rem                                   | 1.2         |          | Case metrics figures (600)         |
+| `text-meta`            | 0.8125rem                                 | 1.5         |          | Project count, captions            |
+| `text-label`           | 0.6875rem                                 | 1.4         | 0.05em   | Mono uppercase fact/compare labels |
+| `text-code`            | 0.8125rem                                 | 1.65        |          | Case code excerpts (mono)          |
 | `text-deco-band`       | `clamp(14rem, 34vw, 32rem)`               | 1           | -0.08em  | Decorative `//` behind a band      |
 | `text-deco-cta`        | `clamp(10rem, 22vw, 20rem)`               | 1           | -0.08em  | Decorative `//` on the CTA band    |
 
@@ -140,6 +149,22 @@ disappears there.
   without it a neutral `bg-muted` box shows the project name. `featured` widens the media to 16/6
   (16/10 below `cards`). Hover lifts the media 3px, zooms it to 1.03 and shows a "Ver caso →" pill
   (also on keyboard focus); no transforms under reduced motion.
+- **Case card media** gets `transitionName` (`case-media-<slug>`), shared with the case page
+  screenshot so the media morphs into it on navigation (520ms `ease-out`, grouped by the
+  `case-media` view-transition class on `[data-case-media]`/`[data-case-shot]`), while the page
+  itself crossfades in 260ms; motion allowed only.
+- **Work and case pages** (`src/features/work/components`): the work hero with the deck fan
+  (`work-deck.astro`), the grid of every project, and the case page (breadcrumb, hero with the
+  facts `dl`, the stage screenshot band, chapters with a sticky nav at `lg`, and the next-case band,
+  or the CTA band when there is no other case). Screenshots follow the theme through
+  `project-media.astro` (`coverDark`, `srcDark`).
+- **Case MDX components** (`src/features/work/components/mdx`), passed to `<Content components>`,
+  so case MDX uses them without imports: `<Chapter n={1} title="…" draft>` (anchor `#ch-<n>`;
+  the nav is read from these tags), `<Decisions items>`, `<CodeExcerpt label code>` (focusable,
+  scrolls; comments `muted-foreground`, keywords `accent-text`), `<Compare items>`,
+  `<Metrics label items caption>`, `<Gallery shots label>` (styled for the stage band) and
+  `<DraftNote />`, an inline `draft` badge rendered only by the dev server; `astro build` warns
+  with every case section listed in a project's `draft` frontmatter instead.
 - **CTA band** (`src/components/common/cta-band.astro`): the cobalt closing band with `id`,
   `heading`, `body`, `href` and `action` props; every page ends with one.
 - **Buttons** (`src/components/ui/button.tsx`; add variants and sizes, never change existing ones):
@@ -216,6 +241,21 @@ Markup opts in with attributes; `PageMotion` (in the base layout) finds them on 
 | `data-stage-light`              | Glow layer inside the tucked stage     | Drifts up-left and dims with the tuck         |
 | `data-mark-turn`                | 3D mark wrapper inside the stage       | Turns `rotationY: 48` with the tuck           |
 | `data-scroll="open"`            | Cobalt CTA bands, case screenshot band | Opens from a rounded card to full bleed       |
+
+Work and case hooks, driven by view modules through `mountMotion`:
+
+| Attribute                | On                                 | Effect                                                         |
+| ------------------------ | ---------------------------------- | -------------------------------------------------------------- |
+| `data-deck`              | The work hero deck (`aria-hidden`) | `initWorkDeck` root                                            |
+| `data-deck-card="1"…"3"` | Each card's outer wrapper          | Rests in the CSS fan; fans out scrubbed as the hero leaves     |
+| `data-deck-enter`        | Each card's inner wrapper          | Deals in on load; hidden by the pending guard                  |
+| `data-chapters`          | The case chapters nav              | `initCaseChapters` root (runs under reduced motion too)        |
+| `data-chapter-link`      | Each chapter link                  | `aria-current="true"` on the chapter being read; click scrolls |
+| `data-chapter`           | Each chapter `<section id="ch-n">` | Observed with `rootMargin: 0px 0px -60% 0px`                   |
+
+The chapter being read is the last one, in document order, that intersects the top 40% of the
+viewport: the chapter whose heading most recently crossed that line. A click scrolls through Lenis
+when it runs (instantly otherwise), focuses the section and updates the hash.
 
 Home-only hooks, driven by view modules rather than `PageMotion`:
 

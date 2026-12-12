@@ -1,0 +1,106 @@
+---
+title: Checkpoint
+headline: A blog with its own CMS, built not to break
+eyebrow: Personal project · Blog with its own CMS
+summary: 'Checkpoint is my video game analysis blog. I designed and built all of it: the public site in Spanish and English, and the dashboard where I write, review and publish.'
+stackLine: Blog with its own CMS · Astro · Cloudflare
+role: Design and development, end to end
+stack: [Astro 7, React, Drizzle, Tiptap]
+infra: [Cloudflare Workers, D1, R2, KV]
+facts:
+  - label: Dashboard access
+    value: Cloudflare Access, verified in the Worker
+status: live
+links:
+  repo: https://github.com/C3SC0-V4113/CESCO-Blog
+featured: true
+order: 1
+cover: ../../../assets/projects/checkpoint/home-light.jpg
+coverDark: ../../../assets/projects/checkpoint/home-dark.jpg
+coverAlt: Checkpoint home page with the latest analyses.
+shots:
+  - src: ../../../assets/projects/checkpoint/article-light.jpg
+    srcDark: ../../../assets/projects/checkpoint/article-dark.jpg
+    alt: An analysis page on Checkpoint.
+draft: [problem, outcome, screenshots]
+---
+
+import accessPolicy from '../snippets/checkpoint-access-policy.txt?raw';
+
+<Chapter n={1} title="Problem" draft>
+
+I wanted to publish long analyses in two languages without depending on someone else's platform, with my own dashboard that stays out of the way while I write.
+
+</Chapter>
+
+<Chapter n={2} title="Decisions">
+
+Every important decision was written down before it was built: 41 decision records, from the database to the typography.
+
+<Decisions
+  items={[
+    {
+      title: 'Astro first, React only where there is behavior.',
+      body: 'Pages render on the server, and React loads only in the interactive pieces.',
+    },
+    {
+      title: 'Drafts kept apart from revisions.',
+      body: "Editing something published doesn't change it until it's approved.",
+    },
+    {
+      title: 'Autosave with compare-and-swap.',
+      body: "Two open tabs don't overwrite each other's work.",
+    },
+    {
+      title: 'Motion with CSS only.',
+      body: 'Page transitions are native and turn off with "reduce motion".',
+    },
+  ]}
+/>
+
+</Chapter>
+
+<Chapter n={3} title="Security">
+
+The dashboard sits behind Cloudflare Access, and the Worker still verifies identity again. If the configuration is incomplete, the dashboard doesn't stay open: it's treated as misconfigured and refuses entry.
+
+<CodeExcerpt label="Dashboard access policy, in src/lib/access.ts" code={accessPolicy} />
+
+<Compare
+  items={[
+    {
+      label: 'Local mode',
+      body: 'Only answers on 127.0.0.1, localhost or [::1]. On any other host it is misconfigured.',
+    },
+    {
+      label: 'Cloudflare mode',
+      body: 'Requires the team domain and the audience. If either is missing, it is misconfigured.',
+    },
+  ]}
+/>
+
+Uploaded images are also normalized and validated before they're stored in R2.
+
+</Chapter>
+
+<Chapter n={4} title="Testing">
+
+End-to-end tests walk through the key pages and audit them with axe, including with reduced motion.
+
+<Metrics
+  label="Test files by type"
+  items={[
+    { value: '41', label: 'unit' },
+    { value: '16', label: 'integration' },
+    { value: '19', label: 'end-to-end' },
+  ]}
+  caption="Count of test files in the repository, October 2026."
+/>
+
+</Chapter>
+
+<Chapter n={5} title="Outcome" draft>
+
+To be completed: what changed since launch, with readers, analyses published and visits coming from Twitch.
+
+</Chapter>

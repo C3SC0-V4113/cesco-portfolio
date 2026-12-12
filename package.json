@@ -31,6 +31,7 @@
   },
   "dependencies": {
     "@astrojs/cloudflare": "^14.4.11",
+    "@astrojs/mdx": "^8.2.0",
     "@astrojs/react": "^7.1.10",
     "@base-ui/react": "^1.9.0",
     "@fontsource-variable/geist": "^5.3.1",
@@ -90,6 +91,7 @@
     "shadcn": "^4.24.1",
     "typescript-eslint": "8.75.0",
     "vitest": "5.1.2",
-    "wrangler": "4.173.1"
+    "wrangler": "4.173.1",
+    "yaml": "2.9.1"
   }
 }

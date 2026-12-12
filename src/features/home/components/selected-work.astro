@@ -1,7 +1,9 @@
 ---
 import CaseCard from '@/components/common/case-card.astro';
 import { buttonVariants } from '@/components/ui/button';
-import { featuredProjects } from '@/features/home/shared/featured-projects';
+import ProjectMedia from '@/features/work/components/project-media.astro';
+import { getProjects } from '@/features/work/server/projects';
+import { projectLabels, projectPath, projectSlug } from '@/features/work/shared/projects';
 import { messages, type Locale } from '@/i18n/messages';
 import { localizedPath } from '@/i18n/routes';
 
@@ -10,8 +12,8 @@ interface Props {
 }
 
 const { locale } = Astro.props;
-const t = messages[locale].home.work;
-const workPath = localizedPath('work', locale);
+const t = messages[locale];
+const featured = (await getProjects(locale)).filter((project) => project.data.featured);
 ---
 
 <section
@@ -22,33 +24,45 @@ const workPath = localizedPath('work', locale);
     <h2 id="home-work-title" data-motion="reveal" class="text-heading-section">
       <span data-mask class="mask-line">
         <span data-mask-inner class="block">
-          {t.title}
+          {t.home.work.title}
         </span>
       </span>
     </h2>
-    <a href={workPath} class={buttonVariants({ variant: 'link-arrow', size: 'inline' })}>
-      {t.allLink}
+    <a
+      href={localizedPath('work', locale)}
+      class={buttonVariants({ variant: 'link-arrow', size: 'inline' })}
+    >
+      {t.home.work.allLink}
       <span data-arrow aria-hidden="true">
         →
       </span>
     </a>
   </div>
   <div class="grid gap-5 cards:grid-cols-2">
-    {featuredProjects.map((project, index) => {
-      const copy = project.copy[locale];
-      const labels =
-        project.status === 'in-progress' ? [t.ownProject, t.inProgress] : [t.ownProject];
+    {featured.map((project, index) => {
+      const slug = projectSlug(project);
       return (
         <div class:list={[index === 0 && 'cards:col-span-2']}>
           <CaseCard
-            href={`${workPath}${project.slug}/`}
-            title={copy.title}
-            stack={copy.stack}
-            summary={copy.summary}
-            labels={labels}
-            viewLabel={t.viewCase}
+            href={projectPath(locale, slug)}
+            title={project.data.title}
+            stack={project.data.stackLine}
+            summary={project.data.summary}
+            labels={projectLabels(project.data.status, t.project)}
+            viewLabel={t.project.viewCase}
             featured={index === 0}
-          />
+            transitionName={`case-media-${slug}`}
+          >
+            <ProjectMedia
+              slot="media"
+              src={project.data.cover}
+              darkSrc={project.data.coverDark}
+              alt=""
+              sizes={
+                index === 0 ? '(min-width: 75rem) 72rem, 100vw' : '(min-width: 56rem) 36rem, 100vw'
+              }
+            />
+          </CaseCard>
         </div>
       );
     })}

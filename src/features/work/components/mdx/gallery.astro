@@ -1,0 +1,32 @@
+---
+import ProjectMedia from '@/features/work/components/project-media.astro';
+
+import type { ImageMetadata } from 'astro';
+
+/**
+ * Extra screenshots of a project, two-up from 40rem, styled for the dark
+ * screenshot band. Each one follows the theme when it has a dark capture.
+ */
+interface Props {
+  shots: readonly { src: ImageMetadata; srcDark?: ImageMetadata | undefined; alt: string }[];
+  /** Accessible name of the list. */
+  label: string;
+}
+
+const { shots, label } = Astro.props;
+---
+
+{shots.length > 0 && (
+  <ul aria-label={label} class="grid gap-5 sm:grid-cols-2">
+    {shots.map((shot) => (
+      <li class="aspect-16/10 overflow-hidden rounded-lg border border-stage-border shadow-deck">
+        <ProjectMedia
+          src={shot.src}
+          darkSrc={shot.srcDark}
+          alt={shot.alt}
+          sizes="(min-width: 40rem) 50vw, 100vw"
+        />
+      </li>
+    ))}
+  </ul>
+)}

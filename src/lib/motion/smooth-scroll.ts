@@ -60,3 +60,19 @@ export function destroySmoothScroll(): void {
     trigger.kill();
   }
 }
+
+/**
+ * Scrolls to `target`, honouring its `scroll-margin-top`: through Lenis when it
+ * runs, otherwise natively (instantly, since Lenis is off only under reduced
+ * motion).
+ */
+export function scrollToElement(target: HTMLElement): void {
+  if (instance) {
+    const margin = Number.parseFloat(getComputedStyle(target).scrollMarginTop) || 0;
+    // A number, not the element: the destination is measured here, against
+    // the live document, rather than left to Lenis.
+    instance.scrollTo(target.getBoundingClientRect().top + window.scrollY - margin);
+    return;
+  }
+  target.scrollIntoView({ behavior: 'auto', block: 'start' });
+}

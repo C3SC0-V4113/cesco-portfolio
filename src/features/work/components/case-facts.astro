@@ -1,0 +1,52 @@
+---
+import { messages, type Locale } from '@/i18n/messages';
+
+import type { ProjectEntry } from '@/features/work/server/projects';
+
+/** The facts row of a case hero: role, stack, infrastructure, extras and links. */
+interface Props {
+  project: ProjectEntry;
+  locale: Locale;
+}
+
+const { project, locale } = Astro.props;
+const t = messages[locale].project;
+const { role, stack, infra, facts, links } = project.data;
+const list = new Intl.ListFormat(locale, { type: 'conjunction' });
+
+const rows = [
+  { label: t.facts.role, value: role },
+  { label: t.facts.stack, value: stack.join(', ') },
+  ...(infra.length > 0 ? [{ label: t.facts.infra, value: list.format(infra) }] : []),
+  ...facts,
+];
+const linkItems = [
+  ...(links.live ? [{ label: t.liveLink, href: links.live }] : []),
+  ...(links.repo ? [{ label: t.repoLink, href: links.repo }] : []),
+];
+---
+
+<dl class="grid grid-cols-[repeat(auto-fit,minmax(170px,1fr))] gap-4 border-y border-border py-5">
+  {rows.map((row) => (
+    <div class="grid content-start gap-1">
+      <dt class="font-mono text-label text-muted-foreground uppercase">{row.label}</dt>
+      <dd class="text-control">{row.value}</dd>
+    </div>
+  ))}
+  {linkItems.length > 0 && (
+    <div class="grid content-start gap-1">
+      <dt class="font-mono text-label text-muted-foreground uppercase">{t.facts.links}</dt>
+      <dd class="flex flex-wrap gap-x-4 gap-y-1 text-control">
+        {linkItems.map((link) => (
+          <a
+            href={link.href}
+            class="inline-flex min-h-6 items-center gap-1 rounded-sm font-medium text-accent-text underline-offset-4 hover:underline"
+          >
+            {link.label}
+            <span aria-hidden="true">↗</span>
+          </a>
+        ))}
+      </dd>
+    </div>
+  )}
+</dl>

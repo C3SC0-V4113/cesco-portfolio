@@ -1,0 +1,42 @@
+---
+import type { ChapterLink } from '@/features/work/shared/projects';
+
+/**
+ * Sticky index of the case chapters (wide screens only). `initCaseChapters`
+ * marks the chapter being read with `aria-current="true"`.
+ */
+interface Props {
+  label: string;
+  chapters: readonly ChapterLink[];
+}
+
+const { label, chapters } = Astro.props;
+---
+
+<nav
+  data-chapters
+  aria-label={label}
+  class="sticky top-[calc(env(safe-area-inset-top)+4.5rem)] hidden self-start lg:block"
+>
+  <ol class="grid gap-0.5">
+    {chapters.map((chapter) => (
+      <li>
+        <a
+          href={`#${chapter.id}`}
+          data-chapter-link
+          class="grid grid-cols-[28px_1fr] items-baseline rounded-sm px-2 py-1.5 text-control text-muted-foreground transition-colors duration-150 ease-out hover:text-foreground aria-[current=true]:bg-muted aria-[current=true]:text-foreground"
+        >
+          <span class="font-mono text-xs">{chapter.number}</span>
+          {chapter.title}
+        </a>
+      </li>
+    ))}
+  </ol>
+</nav>
+
+<script>
+  import { initCaseChapters } from '@/lib/motion/case-chapters';
+  import { mountMotion } from '@/lib/motion/lifecycle';
+
+  mountMotion(initCaseChapters);
+</script>
