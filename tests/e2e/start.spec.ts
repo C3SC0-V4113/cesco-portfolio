@@ -59,6 +59,7 @@ const copy = {
     restart: 'Empezar de nuevo',
     alert: 'No se pudo enviar',
     retry: 'Reintentar',
+    rateLimited: 'Hubo demasiados intentos seguidos. Espera un minuto y vuelve a intentarlo.',
   },
   en: {
     path: '/en/start/',
@@ -95,6 +96,7 @@ const copy = {
     restart: 'Start over',
     alert: "It couldn't be sent",
     retry: 'Try again',
+    rateLimited: 'There were too many attempts in a row. Wait a minute and try again.',
   },
 } as const;
 
@@ -292,7 +294,7 @@ for (const [lang, t] of Object.entries(copy)) {
         name: 'Ana',
         email: 'ana@example.com',
         turnstileToken: DUMMY_TOKEN,
-        company: '',
+        referenceCode: '',
       });
       expect(await page.evaluate((key) => localStorage.getItem(key), DRAFT_KEY)).toBeNull();
 
@@ -350,6 +352,28 @@ test.describe('start wizard server errors', () => {
     await alert.getByRole('button', { name: t.retry }).click();
     await expect(page.getByRole('region', { name: t.done })).toBeFocused();
     expect(attempts).toBe(2);
+  });
+
+  test('asks the visitor to wait after too many attempts', async ({ page }) => {
+    await page.route(actionRoute, (route) =>
+      route.fulfill({
+        status: 429,
+        contentType: 'application/json',
+        body: JSON.stringify({
+          type: 'AstroActionError',
+          code: 'TOO_MANY_REQUESTS',
+          status: 429,
+          message: 'Too many submissions. Please wait a minute and try again.',
+        }),
+      })
+    );
+    await openWizard(page, t);
+    await fillToContact(page, t);
+    await page.getByLabel(t.name, { exact: true }).fill('Ana');
+    await page.getByLabel(t.email, { exact: true }).fill('ana@example.com');
+    await page.getByRole('button', { name: t.send }).click();
+
+    await expect(page.locator('[data-start-error]')).toContainText(t.rateLimited);
   });
 
   test('shows input errors from the server under their field', async ({ page }) => {
@@ -417,8 +441,11 @@ for (const colorScheme of ['light', 'dark'] as const) {
       expect(results.violations).toEqual([]);
     }
 
-    // Axe runs only after the radios have been used: Playwright's Firefox
-    // crashes when a Base UI radio is focused or clicked after axe ran.
+    // Playwright's Firefox crashes the page when it is driven after axe ran, or
+    // when axe runs on a document whose Base UI radios were used or after the
+    // action answered. So each state is audited last in its test, the last step
+    // after a reload that restores it from the draft, and the success panel in
+    // Chromium and WebKit only (`@no-firefox`, see playwright.config.ts).
     test('has no axe violations on step 1 and its error', async ({ page }) => {
       const t = copy.es;
       await openWizard(page, t);
@@ -429,18 +456,44 @@ for (const colorScheme of ['light', 'dark'] as const) {
       await expectNoViolations(page);
     });
 
-    test('has no axe violations on the summary and the success panel', async ({ page }) => {
+    test('has no axe violations on the last step and its error', async ({ page }) => {
       const t = copy.es;
       await page.route(actionRoute, succeed);
       await openWizard(page, t);
       await fillToContact(page, t);
       await page.getByLabel(t.name, { exact: true }).fill('Ana');
       await page.getByLabel(t.email, { exact: true }).fill('ana@');
+      await expect
+        .poll(() => page.evaluate((key) => localStorage.getItem(key) ?? '', DRAFT_KEY))
+        .toContain('ana@');
+      await page.reload();
+      await expect(heading(page, t, 5)).toBeVisible();
       await page.getByRole('button', { name: t.send }).click();
       await expect(page.getByText(t.errors.email)).toBeVisible();
       await expectNoViolations(page);
+    });
 
-      await page.getByLabel(t.email, { exact: true }).fill('ana@example.com');
+    test('has no axe violations on the success panel', { tag: '@no-firefox' }, async ({ page }) => {
+      const t = copy.es;
+      await page.route(actionRoute, succeed);
+      await openWizard(page, t);
+      await page.evaluate(([key, draft]) => localStorage.setItem(key, draft), [
+        DRAFT_KEY,
+        JSON.stringify({
+          version: 1,
+          step: 5,
+          values: {
+            projectType: 'new',
+            business: 'A bakery in the old town.',
+            assets: ['brand'],
+            goal: 'More orders on weekdays.',
+            name: 'Ana',
+            email: 'ana@example.com',
+          },
+        }),
+      ] as const);
+      await page.reload();
+      await expect(heading(page, t, 5)).toBeVisible();
       await page.getByRole('button', { name: t.send }).click();
       await expect(page.getByRole('region', { name: t.done })).toBeVisible();
       await expectNoViolations(page);
