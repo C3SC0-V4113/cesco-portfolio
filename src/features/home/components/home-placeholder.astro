@@ -1,0 +1,27 @@
+---
+import { messages, type Locale } from '@/i18n/messages';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = messages[locale].home;
+---
+
+<!-- Placeholder until the real home ships; it only proves routing, i18n and the layout. -->
+<section class="mx-auto flex w-full max-w-300 flex-col gap-6 px-4 py-24 md:px-8">
+  <p class="flex items-center gap-2.5 font-mono text-eyebrow text-muted-foreground uppercase">
+    <span
+      aria-hidden="true"
+      class="size-2 rounded-full bg-success ring-3 ring-success-subtle"
+    ></span>
+    {t.availability}
+  </p>
+  <h1 class="text-display-hero">
+    {t.titleLines.map((line) => (
+      <span class="block">{line}</span>
+    ))}
+  </h1>
+  <p class="max-w-[52ch] text-lede text-muted-foreground">{t.lede}</p>
+</section>
