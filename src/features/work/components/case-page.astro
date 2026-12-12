@@ -81,6 +81,11 @@ const mdxComponents = { Chapter, Decisions, CodeExcerpt, Compare, Metrics, Galle
 
 <div data-scroll="open" data-surface="stage" class="bg-stage py-12 split:py-18">
   <div class="mx-auto grid w-full max-w-300 gap-5 px-4 md:px-8">
+    {import.meta.env.DEV && data.draft.includes('screenshots') && (
+      <p>
+        <DraftNote />
+      </p>
+    )}
     <div
       data-case-shot
       transition:name={`case-media-${slug}`}
