@@ -85,16 +85,16 @@ La página empieza con un enlace para saltar al contenido, y los laboratorios mu
 
 <Chapter n={4} title="Pruebas">
 
-Cada componente que recibe foco tiene una prueba end to end que comprueba su anillo. axe audita la página en los dos idiomas y en tema claro y oscuro, y otras pruebas cubren el alto contraste y el movimiento reducido. En cada pull request, un escaneo de OWASP ZAP revisa las cabeceras de seguridad.
+Los componentes interactivos principales, del botón al diálogo y el deslizador, tienen pruebas end to end de su anillo de foco. axe audita la página en los dos idiomas y en tema claro y oscuro, y otras pruebas cubren el alto contraste y el movimiento reducido. En cada pull request, un escaneo de OWASP ZAP revisa las cabeceras de seguridad.
 
 <Metrics
   label="Archivos de pruebas por tipo"
   items={[
-    { value: '19', label: 'unitarias' },
-    { value: '27', label: 'end to end' },
-    { value: '8', label: 'de ellas, solo del anillo de foco' },
+    { value: '40', label: 'unitarias' },
+    { value: '39', label: 'end to end' },
+    { value: '11', label: 'de ellas, solo del anillo de foco' },
   ]}
-  caption="Conteo de archivos de pruebas del repositorio, diciembre de 2026."
+  caption="Conteo de archivos de pruebas en la rama main de GitHub, 12 de diciembre de 2026."
 />
 
 </Chapter>

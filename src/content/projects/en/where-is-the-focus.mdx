@@ -85,16 +85,16 @@ The page starts with a skip-to-content link, and the labs move focus on purpose:
 
 <Chapter n={4} title="Testing">
 
-Every component that takes focus has an end-to-end test that checks its ring. axe audits the page in both languages and in light and dark themes, and other tests cover high contrast and reduced motion. On every pull request, an OWASP ZAP scan checks the security headers.
+The main interactive components, from the button to the dialog and the slider, have end-to-end tests for their focus ring. axe audits the page in both languages and in light and dark themes, and other tests cover high contrast and reduced motion. On every pull request, an OWASP ZAP scan checks the security headers.
 
 <Metrics
   label="Test files by type"
   items={[
-    { value: '19', label: 'unit' },
-    { value: '27', label: 'end-to-end' },
-    { value: '8', label: 'of them, for the focus ring alone' },
+    { value: '40', label: 'unit' },
+    { value: '39', label: 'end-to-end' },
+    { value: '11', label: 'of them, for the focus ring alone' },
   ]}
-  caption="Count of test files in the repository, December 2026."
+  caption="Count of test files on the GitHub main branch, December 12, 2026."
 />
 
 </Chapter>

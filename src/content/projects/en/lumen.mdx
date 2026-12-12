@@ -2,11 +2,11 @@
 title: Lumen
 headline: The foundations of an independent studio’s website
 eyebrow: Personal project · Website and CMS for a game studio
-summary: 'Lumen is the foundation of an independent game studio’s website and its private content management system, on Cloudflare Workers. The public site in English and Spanish already runs on staging; the CMS is the next phase.'
+summary: 'Lumen is the foundation of an independent game studio’s website and its private content management system, on Cloudflare Workers. A bilingual shell of the public site already runs on staging; the content pages and the CMS come next.'
 stackLine: Website and CMS · Astro · Cloudflare
 role: Design and development, end to end
 stack: [Astro 7, React, Drizzle, Zod]
-infra: [Cloudflare Workers, D1, KV, R2]
+infra: [Cloudflare Workers, D1, KV]
 facts:
   - label: Environment
     value: Staging on workers.dev, deployed from CI
@@ -42,7 +42,7 @@ The constraints that outlast a single phase are written down in 7 decision recor
     },
     {
       title: 'Public pages read published copies.',
-      body: 'Pages never query drafts: they read a published, validated snapshot.',
+      body: 'Public pages will never query drafts: they will read only a published, validated snapshot.',
     },
     {
       title: 'Translations with an explicit rule.',
@@ -59,7 +59,7 @@ The constraints that outlast a single phase are written down in 7 decision recor
 
 <Chapter n={3} title="Architecture">
 
-Every public read goes through a published snapshot. Its data is validated against its type’s schema on publish and again on read. If something doesn’t match, the content is treated as absent, and the log records the type, id and locale, never the content.
+The read service already sets the rule public pages will follow: they read only published snapshots. Their data is validated against its type’s schema on publish and again on read. If something doesn’t match, the content is treated as absent, and the log records the type, id and locale, never the content.
 
 <CodeExcerpt
   label="Reading a published snapshot, in src/features/content/server/snapshots.ts"
@@ -92,11 +92,11 @@ Integration tests apply the real migrations and the content seed to an in-memory
 <Metrics
   label="Test files by type"
   items={[
-    { value: '11', label: 'unit' },
-    { value: '5', label: 'integration' },
-    { value: '3', label: 'end-to-end' },
+    { value: '8', label: 'unit' },
+    { value: '4', label: 'integration' },
+    { value: '2', label: 'end-to-end' },
   ]}
-  caption="Count of test files in the repository, December 2026."
+  caption="Count of test files on the GitHub main branch, December 12, 2026."
 />
 
 </Chapter>
