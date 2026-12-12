@@ -479,6 +479,16 @@
   }
 
   /*
+   * About portrait: a soft stage glow from the upper right over a darkening
+   * fall-off at the bottom. Two stacked gradients have no utility.
+   */
+  [data-portrait-glow] {
+    background:
+      radial-gradient(60% 50% at 60% 35%, var(--stage-glow), transparent 70%),
+      linear-gradient(180deg, transparent, oklch(0 0 0 / 0.25));
+  }
+
+  /*
    * 3D "//" mark: each bar is a stack of seven slanted layers, 3px apart in
    * depth. Layer 0 is the lit front face, layer 6 the darkest back.
    */
