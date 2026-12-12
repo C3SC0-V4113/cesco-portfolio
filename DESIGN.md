@@ -175,7 +175,8 @@ and `text-stroke-<colour>` to change the stroke, e.g.
   with every case section listed in a project's `draft` frontmatter instead.
 - **How I work page** (`src/features/how-i-work/components`): page hero, the phases (rail, dots,
   outlined numbers with `data-speed` parallax, a "You get:" note each), the "What you can
-  expect" stage band (marked with `<DraftNote />` until the owner confirms the promises), the FAQ
+  expect" stage band (marked with `<DraftNote />` while `expect` is listed in `howDrafts`, in
+  `src/features/how-i-work/server/drafts.ts`; `astro build` warns once about it instead), the FAQ
   and the CTA band.
 - **Accordion** (`src/components/ui/accordion.tsx`): the FAQ uses `size="lg"` on
   `AccordionTrigger` (64px minimum, `text-lg`) and `AccordionContent` (`text-base`,

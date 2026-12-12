@@ -1,5 +1,6 @@
 ---
 import DraftNote from '@/components/common/draft-note.astro';
+import { howDrafts, reportHowDrafts } from '@/features/how-i-work/server/drafts';
 import { messages, type Locale } from '@/i18n/messages';
 
 interface Props {
@@ -8,6 +9,8 @@ interface Props {
 
 const { locale } = Astro.props;
 const t = messages[locale].how.expect;
+const isDraft = howDrafts.includes('expect');
+reportHowDrafts();
 ---
 
 <section
@@ -24,7 +27,7 @@ const t = messages[locale].how.expect;
           </span>
         </span>
       </h2>
-      <DraftNote />
+      {isDraft && <DraftNote />}
     </div>
     <ul
       data-motion="rise"
