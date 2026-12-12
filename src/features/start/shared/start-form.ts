@@ -71,7 +71,10 @@ export function isStartStep(value: number): value is StartStep {
 // --- Draft ----------------------------------------------------------------
 
 export const START_DRAFT_KEY = 'cesco-start-draft';
-const DRAFT_VERSION = 1;
+const DRAFT_VERSION = 2;
+
+/** Drafts older than this are dropped when read. */
+export const START_DRAFT_MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000;
 
 const draftText = (max: number) => z.string().max(max).catch('');
 
@@ -100,6 +103,8 @@ export type StartDraftValues = z.output<typeof draftValuesSchema>;
 
 const draftSchema = z.object({
   version: z.literal(DRAFT_VERSION),
+  /** `Date.now()` of the last save. */
+  savedAt: z.number().int().nonnegative(),
   step: z.number().int().min(1).max(START_TOTAL_STEPS),
   values: draftValuesSchema,
 });
@@ -132,23 +137,31 @@ function storage(): Storage | null {
   }
 }
 
-export function readStartDraft(): StartDraft | null {
+export function readStartDraft(now = Date.now()): StartDraft | null {
   try {
     const raw = storage()?.getItem(START_DRAFT_KEY);
     if (!raw) return null;
     const parsed = draftSchema.safeParse(JSON.parse(raw));
     if (!parsed.success || !isStartStep(parsed.data.step)) return null;
+    if (now - parsed.data.savedAt > START_DRAFT_MAX_AGE_MS) {
+      clearStartDraft();
+      return null;
+    }
     return { step: parsed.data.step, values: parsed.data.values };
   } catch {
     return null;
   }
 }
 
-export function writeStartDraft(step: StartStep, values: Partial<StartFormValues>): boolean {
+export function writeStartDraft(
+  step: StartStep,
+  values: Partial<StartFormValues>,
+  now = Date.now()
+): boolean {
   try {
     const target = storage();
     if (!target) return false;
-    const draft = { version: DRAFT_VERSION, step, values: toDraftValues(values) };
+    const draft = { version: DRAFT_VERSION, savedAt: now, step, values: toDraftValues(values) };
     target.setItem(START_DRAFT_KEY, JSON.stringify(draft));
     return true;
   } catch {

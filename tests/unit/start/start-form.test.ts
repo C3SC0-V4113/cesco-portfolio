@@ -6,6 +6,7 @@ import {
   emptyStartValues,
   readStartDraft,
   START_DRAFT_KEY,
+  START_DRAFT_MAX_AGE_MS,
   START_HONEYPOT_FIELD,
   stepOfField,
   writeStartDraft,
@@ -45,10 +46,16 @@ describe('start draft', () => {
     localStorage.setItem(START_DRAFT_KEY, '{not json');
     expect(readStartDraft()).toBeNull();
 
-    localStorage.setItem(START_DRAFT_KEY, JSON.stringify({ version: 99, step: 2, values: {} }));
+    localStorage.setItem(
+      START_DRAFT_KEY,
+      JSON.stringify({ version: 99, savedAt: Date.now(), step: 2, values: {} })
+    );
     expect(readStartDraft()).toBeNull();
 
-    localStorage.setItem(START_DRAFT_KEY, JSON.stringify({ version: 1, step: 9, values: {} }));
+    localStorage.setItem(
+      START_DRAFT_KEY,
+      JSON.stringify({ version: 2, savedAt: Date.now(), step: 9, values: {} })
+    );
     expect(readStartDraft()).toBeNull();
   });
 
@@ -56,7 +63,8 @@ describe('start draft', () => {
     localStorage.setItem(
       START_DRAFT_KEY,
       JSON.stringify({
-        version: 1,
+        version: 2,
+        savedAt: Date.now(),
         step: 3,
         values: { projectType: 'spaceship', assets: ['brand', 'yacht'], business: 'Shop' },
       })
@@ -68,6 +76,20 @@ describe('start draft', () => {
       business: 'Shop',
       goal: '',
     });
+  });
+
+  it('drops drafts older than seven days', () => {
+    const savedAt = Date.UTC(2026, 0, 1);
+    writeStartDraft(2, { ...emptyStartValues('es'), business: 'Bakery' }, savedAt);
+
+    expect(readStartDraft(savedAt + START_DRAFT_MAX_AGE_MS)).not.toBeNull();
+    expect(readStartDraft(savedAt + START_DRAFT_MAX_AGE_MS + 1)).toBeNull();
+    expect(localStorage.getItem(START_DRAFT_KEY)).toBeNull();
+  });
+
+  it('ignores drafts from the first draft format', () => {
+    localStorage.setItem(START_DRAFT_KEY, JSON.stringify({ version: 1, step: 2, values: {} }));
+    expect(readStartDraft()).toBeNull();
   });
 
   it('clears the draft', () => {

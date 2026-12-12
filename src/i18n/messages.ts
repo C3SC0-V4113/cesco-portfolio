@@ -279,6 +279,7 @@ export const es = {
     draft: {
       saved: 'Borrador guardado en este navegador',
       restored: 'Retomaste tu borrador',
+      discard: 'Descartar borrador',
     },
     nav: {
       back: 'Atrás',
@@ -664,6 +665,7 @@ export const en = {
     draft: {
       saved: 'Draft saved in this browser',
       restored: 'You picked up your draft',
+      discard: 'Discard draft',
     },
     nav: {
       back: 'Back',

@@ -56,7 +56,12 @@ describe('useStartFormController', () => {
   it('restores the step and the answers from a draft', () => {
     localStorage.setItem(
       START_DRAFT_KEY,
-      JSON.stringify({ version: 1, step: 2, values: { projectType: 'improve', business: 'Shop' } })
+      JSON.stringify({
+        version: 2,
+        savedAt: Date.now(),
+        step: 2,
+        values: { projectType: 'improve', business: 'Shop' },
+      })
     );
 
     const { result } = setup();
@@ -96,6 +101,28 @@ describe('useStartFormController', () => {
 
       expect(localStorage.getItem(START_DRAFT_KEY)).toContain('A bakery');
       expect(result.current.draftStatus).toBe('saved');
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('drops the draft when every answer is cleared', () => {
+    vi.useFakeTimers();
+    try {
+      const { result } = setup();
+      act(() => result.current.form.setValue('business', 'A bakery'));
+      act(() => {
+        vi.advanceTimersByTime(DRAFT_SAVE_DELAY_MS);
+      });
+      expect(localStorage.getItem(START_DRAFT_KEY)).not.toBeNull();
+
+      act(() => result.current.form.setValue('business', ''));
+      act(() => {
+        vi.advanceTimersByTime(DRAFT_SAVE_DELAY_MS);
+      });
+
+      expect(localStorage.getItem(START_DRAFT_KEY)).toBeNull();
+      expect(result.current.draftStatus).toBe('none');
     } finally {
       vi.useRealTimers();
     }

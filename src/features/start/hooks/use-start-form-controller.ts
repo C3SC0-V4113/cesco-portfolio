@@ -62,6 +62,8 @@ export function useStartFormController({ locale }: UseStartFormControllerOptions
   const [submitFailure, setSubmitFailure] = useState<SubmitFailure | null>(null);
   /** Bumped to remount the Turnstile widget: a token is good for one submit only. */
   const [verificationKey, setVerificationKey] = useState(0);
+  /** Bumped on restart so every step remounts with the emptied form. */
+  const [resetKey, setResetKey] = useState(0);
 
   const stepRef = useRef<StartStep>(step);
   const saveTimer = useRef<number | undefined>(undefined);
@@ -83,7 +85,12 @@ export function useStartFormController({ locale }: UseStartFormControllerOptions
   const saveDraft = useCallback(
     (values: Partial<StartFormValues>) => {
       cancelPendingSave();
-      if (!hasDraftContent(values)) return;
+      if (!hasDraftContent(values)) {
+        // Every answer was cleared: there is nothing left worth resuming.
+        clearStartDraft();
+        setDraftStatus('none');
+        return;
+      }
       if (writeStartDraft(stepRef.current, values)) setDraftStatus('saved');
     },
     [cancelPendingSave]
@@ -208,6 +215,7 @@ export function useStartFormController({ locale }: UseStartFormControllerOptions
     setDraftStatus('none');
     setSubmitFailure(null);
     setVerificationKey((key) => key + 1);
+    setResetKey((key) => key + 1);
     setStatus('editing');
   }, [cancelPendingSave, form, locale]);
 
@@ -227,6 +235,7 @@ export function useStartFormController({ locale }: UseStartFormControllerOptions
     submitFailure,
     retry: complete,
     verificationKey,
+    resetKey,
     setVerificationToken,
   };
 }

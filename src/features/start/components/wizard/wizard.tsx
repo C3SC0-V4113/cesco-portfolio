@@ -103,6 +103,8 @@ function WizardRoot({
         },
         goTo,
         reset: () => {
+          if (status === 'submitting') return;
+          // The owner remounts the steps, so the step 1 heading takes focus.
           pendingFocus.current = true;
           onReset();
         },
@@ -120,7 +122,10 @@ interface WizardProgressProps {
   template: string;
   /** Replaces the step text once the wizard is done. */
   doneLabel: string;
-  /** Status text on the other side, such as the draft notice. */
+  /**
+   * The other side: status text (wrap it in its own `aria-live` region) and
+   * actions such as discarding the draft.
+   */
   children?: ReactNode;
 }
 
@@ -145,7 +150,7 @@ function WizardProgress({ template, doneLabel, children }: WizardProgressProps) 
         <p aria-live="polite" className="font-medium text-foreground">
           {done ? doneLabel : formatStep(template, step, total)}
         </p>
-        <p aria-live="polite">{children}</p>
+        <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">{children}</div>
       </div>
       <Progress value={value} aria-hidden="true" />
     </div>

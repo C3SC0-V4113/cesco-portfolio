@@ -1,8 +1,9 @@
 import { AlertCircleIcon } from 'lucide-react';
+import { Fragment } from 'react';
 import { FormProvider } from 'react-hook-form';
 
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
-import { Button } from '@/components/ui/button';
+import { Button, buttonVariants } from '@/components/ui/button';
 import { useStartFormController } from '@/features/start/hooks/use-start-form-controller';
 import { type Locale } from '@/i18n/messages';
 
@@ -13,6 +14,21 @@ import { GoalStep } from './steps/goal-step';
 import { ProjectStep } from './steps/project-step';
 import { ProjectTypeStep } from './steps/project-type-step';
 import { Wizard } from './wizard/wizard';
+import { useWizard } from './wizard/wizard-context';
+
+/** Throws the draft away: the wizard empties and returns to step 1. */
+function DiscardDraftButton({ label }: { label: string }) {
+  const { actions } = useWizard();
+  return (
+    <button
+      type="button"
+      onClick={actions.reset}
+      className={buttonVariants({ variant: 'link-arrow', size: 'inline' })}
+    >
+      {label}
+    </button>
+  );
+}
 
 interface StartWizardProps {
   copy: StartCopy;
@@ -36,7 +52,8 @@ export function StartWizard({ copy, locale, turnstileSiteKey }: StartWizardProps
         <Wizard.Root {...wizard}>
           <div className="grid gap-7">
             <Wizard.Progress template={copy.progress.step} doneLabel={copy.progress.done}>
-              {draftText}
+              <span aria-live="polite">{draftText}</span>
+              {draftText ? <DiscardDraftButton label={copy.draft.discard} /> : null}
             </Wizard.Progress>
             <Wizard.Form
               aria-label={copy.formLabel}
@@ -44,26 +61,28 @@ export function StartWizard({ copy, locale, turnstileSiteKey }: StartWizardProps
               className="overflow-hidden rounded-lg border bg-background shadow-surface"
             >
               <Wizard.Viewport>
-                <Wizard.Step step={1}>
-                  <ProjectTypeStep />
-                </Wizard.Step>
-                <Wizard.Step step={2}>
-                  <ProjectStep />
-                </Wizard.Step>
-                <Wizard.Step step={3}>
-                  <AssetsStep />
-                </Wizard.Step>
-                <Wizard.Step step={4}>
-                  <GoalStep />
-                </Wizard.Step>
-                <Wizard.Step step={5}>
-                  <ContactStep
-                    siteKey={turnstileSiteKey}
-                    locale={locale}
-                    verificationKey={controller.verificationKey}
-                    onVerificationToken={controller.setVerificationToken}
-                  />
-                </Wizard.Step>
+                <Fragment key={controller.resetKey}>
+                  <Wizard.Step step={1}>
+                    <ProjectTypeStep />
+                  </Wizard.Step>
+                  <Wizard.Step step={2}>
+                    <ProjectStep />
+                  </Wizard.Step>
+                  <Wizard.Step step={3}>
+                    <AssetsStep />
+                  </Wizard.Step>
+                  <Wizard.Step step={4}>
+                    <GoalStep />
+                  </Wizard.Step>
+                  <Wizard.Step step={5}>
+                    <ContactStep
+                      siteKey={turnstileSiteKey}
+                      locale={locale}
+                      verificationKey={controller.verificationKey}
+                      onVerificationToken={controller.setVerificationToken}
+                    />
+                  </Wizard.Step>
+                </Fragment>
                 <Wizard.Done
                   title={copy.done.title}
                   body={copy.done.body}

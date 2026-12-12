@@ -54,6 +54,7 @@ const copy = {
     editBusiness: 'Editar Tu proyecto',
     empty: 'Sin indicar',
     restored: 'Retomaste tu borrador',
+    discard: 'Descartar borrador',
     saved: 'Borrador guardado en este navegador',
     done: 'Recibido',
     restart: 'Empezar de nuevo',
@@ -91,6 +92,7 @@ const copy = {
     editBusiness: 'Edit Your project',
     empty: 'Not specified',
     restored: 'You picked up your draft',
+    discard: 'Discard draft',
     saved: 'Draft saved in this browser',
     done: 'Received',
     restart: 'Start over',
@@ -325,6 +327,13 @@ for (const [lang, t] of Object.entries(copy)) {
       await expect(page.getByLabel(t.business)).toHaveValue('A bakery with three shops.');
       await page.getByRole('button', { name: t.back }).click();
       await expect(page.getByRole('radio', { name: t.options.first })).toBeChecked();
+
+      // Discarding empties the wizard and forgets the draft.
+      await page.getByRole('button', { name: t.discard }).click();
+      await expect(heading(page, t, 1)).toBeFocused();
+      await expect(page.getByRole('radio', { name: t.options.first })).not.toBeChecked();
+      await expect(page.getByText(t.restored)).toBeHidden();
+      expect(await page.evaluate((key) => localStorage.getItem(key), DRAFT_KEY)).toBeNull();
     });
   });
 }
@@ -502,7 +511,8 @@ for (const colorScheme of ['light', 'dark'] as const) {
       await page.evaluate(([key, draft]) => localStorage.setItem(key, draft), [
         DRAFT_KEY,
         JSON.stringify({
-          version: 1,
+          version: 2,
+          savedAt: Date.now(),
           step: 5,
           values: {
             projectType: 'new',

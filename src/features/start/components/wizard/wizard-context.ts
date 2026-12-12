@@ -17,7 +17,10 @@ export interface WizardActions {
   next: () => Promise<void>;
   back: () => void;
   goTo: (step: number) => void;
-  /** Leaves the success panel and starts again from step 1. */
+  /**
+   * Starts again from step 1 and focuses its heading. The owner must remount
+   * the steps (e.g. with a `key`) so controlled fields drop their old values.
+   */
   reset: () => void;
 }
 
