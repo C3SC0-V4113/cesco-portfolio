@@ -509,11 +509,15 @@ for (const colorScheme of ['light', 'dark'] as const) {
     // action answered. So each state is audited last in its test, the last step
     // after a reload that restores it from the draft, and the success panel in
     // Chromium and WebKit only (`@no-firefox`, see playwright.config.ts).
-    test('has no axe violations on step 1 and its error', async ({ page }) => {
+    test('has no axe violations on step 1', async ({ page }) => {
+      await openWizard(page, copy.es);
+      await expect(heading(page, copy.es, 1)).toBeVisible();
+      await expectNoViolations(page);
+    });
+
+    test('has no axe violations on the step 1 error', async ({ page }) => {
       const t = copy.es;
       await openWizard(page, t);
-      await expectNoViolations(page);
-
       await page.getByRole('button', { name: t.next }).click();
       await expect(page.getByText(t.errors.projectType)).toBeVisible();
       await expectNoViolations(page);
