@@ -153,9 +153,19 @@ async function tabTo(page: Page, target: Locator, limit = 30) {
   await expect(target).toBeFocused();
 }
 
+/**
+ * Starts from the step 1 heading (where focus lands after navigation) and
+ * tabs into the radio group, as a keyboard user would.
+ */
+async function tabIntoProjectTypes(page: Page, t: Copy) {
+  await heading(page, t, 1).focus();
+  await page.keyboard.press('Tab');
+  await expect(page.getByRole('radio', { name: t.options.first })).toBeFocused();
+}
+
 /** Fills steps 1–4 with the keyboard, ending on step 5. */
 async function fillToContact(page: Page, t: Copy) {
-  await page.getByRole('radio', { name: t.options.first }).focus();
+  await tabIntoProjectTypes(page, t);
   await page.keyboard.press('Space');
   await tabTo(page, page.getByRole('button', { name: t.next }));
   await page.keyboard.press('Enter');
@@ -196,7 +206,7 @@ for (const [lang, t] of Object.entries(copy)) {
       await expect(page.getByRole('button', { name: t.back })).toBeHidden();
 
       // Step 1: continuing without a choice shows the error on the first radio.
-      await page.getByRole('radio', { name: t.options.first }).focus();
+      await tabIntoProjectTypes(page, t);
       await tabTo(page, page.getByRole('button', { name: t.next }));
       await page.keyboard.press('Enter');
       await expect(page.getByText(t.errors.projectType)).toBeVisible();
@@ -309,7 +319,7 @@ for (const [lang, t] of Object.entries(copy)) {
 
     test('restores the draft after a reload', async ({ page }) => {
       await openWizard(page, t);
-      await page.getByRole('radio', { name: t.options.first }).focus();
+      await tabIntoProjectTypes(page, t);
       await page.keyboard.press('Space');
       await tabTo(page, page.getByRole('button', { name: t.next }));
       await page.keyboard.press('Enter');
