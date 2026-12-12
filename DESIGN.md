@@ -181,8 +181,9 @@ and `text-stroke-<colour>` to change the stroke, e.g.
   `AccordionTrigger` (64px minimum, `text-lg`) and `AccordionContent` (`text-base`,
   `muted-foreground`, 60ch, no height animation under reduced motion), plus
   `indicator="plus"` for the plus/minus icon. Wrap the list in a `border-y` box for the outer
-  rules. It renders as a `client:visible` React island with `hiddenUntilFound`, so answers are in
-  the HTML and find-in-page opens them.
+  rules. It renders as a `client:idle` React island with `hiddenUntilFound`: answers are in the
+  server HTML, and once the island hydrates closed answers become `hidden="until-found"`, so
+  find-in-page opens them.
 - **CTA band** (`src/components/common/cta-band.astro`): the cobalt closing band with `id`,
   `heading`, `body`, `href` and `action` props; every page ends with one.
 - **Buttons** (`src/components/ui/button.tsx`; add variants and sizes, never change existing ones):
