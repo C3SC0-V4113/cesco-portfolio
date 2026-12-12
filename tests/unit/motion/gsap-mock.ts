@@ -48,11 +48,14 @@ function createGsapMock() {
     from: vi.fn(),
     fromTo: vi.fn(),
     to: vi.fn(),
+    set: vi.fn(),
+    killTweensOf: vi.fn(),
     ticker: { add: vi.fn(), remove: vi.fn(), lagSmoothing: vi.fn() },
   };
 
   const ScrollTrigger = {
     maxScroll: vi.fn(() => 2000),
+    create: vi.fn(),
     update: vi.fn(),
     refresh: vi.fn(),
     getAll: vi.fn(() => []),
