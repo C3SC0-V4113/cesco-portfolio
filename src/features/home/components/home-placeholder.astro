@@ -18,10 +18,16 @@ const t = messages[locale].home;
     ></span>
     {t.availability}
   </p>
-  <h1 class="text-display-hero">
+  <h1 class="text-display-hero" data-motion="enter">
     {t.titleLines.map((line) => (
-      <span class="block">{line}</span>
+      <span data-mask class="mask-line">
+        <span data-mask-inner class="block">
+          {line}
+        </span>
+      </span>
     ))}
   </h1>
-  <p class="max-w-[52ch] text-lede text-muted-foreground">{t.lede}</p>
+  <p data-motion-lede class="max-w-[52ch] text-lede text-muted-foreground">
+    {t.lede}
+  </p>
 </section>

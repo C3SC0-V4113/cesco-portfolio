@@ -1,0 +1,62 @@
+import { gsap } from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import Lenis from 'lenis';
+import 'lenis/dist/lenis.css';
+
+let instance: Lenis | null = null;
+
+function tick(time: number): void {
+  // GSAP's ticker reports seconds; Lenis expects milliseconds.
+  instance?.raf(time * 1000);
+}
+
+/**
+ * Starts Lenis and drives it from GSAP's ticker so smooth scroll and
+ * ScrollTrigger share one requestAnimationFrame loop. Callers gate it on
+ * `prefersReducedMotion()`: reduced motion gets the browser's own scrolling.
+ *
+ * Do NOT add `ScrollTrigger.scrollerProxy()`. Lenis wraps the native scroll,
+ * so ScrollTrigger already reads the right position; a proxy would make the two
+ * fight over the same value.
+ */
+export function initSmoothScroll(): void {
+  if (instance) return;
+
+  gsap.registerPlugin(ScrollTrigger);
+
+  instance = new Lenis({ lerp: 0.14, smoothWheel: true });
+  instance.on('scroll', ScrollTrigger.update);
+
+  gsap.ticker.add(tick);
+  // Without this, GSAP's lag compensation makes scrubbed animations drift
+  // behind the scrollbar.
+  gsap.ticker.lagSmoothing(0);
+}
+
+/**
+ * Hands ScrollTrigger the offset Astro just gave the new page.
+ *
+ * ScrollTrigger caches the window offset and only reads it again on a `scroll`
+ * event, which it stops listening for once the teardown has killed every
+ * trigger. Without this, the first refresh on `astro:page-load` records the
+ * old page's offset and restores the new page there. Call it from
+ * `astro:after-swap`, before any view builds.
+ */
+export function syncScrollPosition(): void {
+  gsap.registerPlugin(ScrollTrigger);
+  ScrollTrigger.clearScrollMemory();
+  ScrollTrigger.getScrollFunc(window)(window.scrollY);
+}
+
+/** Tears Lenis down and kills any trigger a view forgot to clean up. */
+export function destroySmoothScroll(): void {
+  if (!instance) return;
+
+  gsap.ticker.remove(tick);
+  instance.destroy();
+  instance = null;
+
+  for (const trigger of ScrollTrigger.getAll()) {
+    trigger.kill();
+  }
+}
