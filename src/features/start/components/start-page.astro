@@ -1,0 +1,58 @@
+---
+import { PUBLIC_TURNSTILE_SITE_KEY } from 'astro:env/client';
+
+import { StartWizard } from '@/features/start/components/start-wizard';
+import { START_TOTAL_STEPS } from '@/features/start/shared/start-form';
+import { messages, type Locale } from '@/i18n/messages';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = messages[locale].start;
+const firstStep = t.progress.step
+  .replace('{step}', '1')
+  .replace('{total}', String(START_TOTAL_STEPS));
+---
+
+<section
+  aria-labelledby="start-title"
+  class="mx-auto grid w-full max-w-190 gap-7 px-4 py-14 md:px-8 md:py-22"
+>
+  <div class="grid gap-3">
+    <p class="font-mono text-eyebrow text-muted-foreground uppercase">{t.eyebrow}</p>
+    <h1 id="start-title" data-motion="enter" class="text-heading-band">
+      <span data-mask class="mask-line">
+        <span data-mask-inner class="block">
+          {t.title}
+        </span>
+      </span>
+    </h1>
+    <p data-motion-lede class="max-w-[58ch] text-body-lg text-muted-foreground">
+      {t.lede}
+    </p>
+  </div>
+  {/*
+    Client only: the draft in localStorage decides the first step, so there is
+    nothing useful to render on the server. The fallback keeps the space.
+  */}
+  <StartWizard
+    client:only="react"
+    copy={t}
+    locale={locale}
+    turnstileSiteKey={PUBLIC_TURNSTILE_SITE_KEY}
+  >
+    <div slot="fallback" class="grid gap-7" aria-busy="true">
+      <div class="grid gap-2">
+        <p class="text-sm font-medium">{firstStep}</p>
+        <div class="h-1 w-full rounded-full bg-muted"></div>
+      </div>
+      <div class="min-h-96 rounded-lg border bg-background p-7 shadow-surface">
+        <noscript>
+          <p class="text-muted-foreground">{t.noscript}</p>
+        </noscript>
+      </div>
+    </div>
+  </StartWizard>
+</section>
