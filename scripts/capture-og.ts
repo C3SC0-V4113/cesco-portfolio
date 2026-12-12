@@ -13,6 +13,7 @@
  */
 import { spawn, type ChildProcess } from 'node:child_process';
 import { mkdir } from 'node:fs/promises';
+import { createServer } from 'node:net';
 import path from 'node:path';
 
 import { chromium } from '@playwright/test';
@@ -32,9 +33,23 @@ function parseArgs(argv: readonly string[]) {
   return options;
 }
 
-async function waitForServer(url: string, timeoutMs = 60_000): Promise<void> {
+/** Fails at once when another process already listens on the port the dev server needs. */
+async function assertPortFree(port: number): Promise<void> {
+  await new Promise<void>((resolve, reject) => {
+    const probe = createServer();
+    probe.once('error', () =>
+      reject(new Error(`Port ${port} is already in use. Stop that server or pass --port=<n>.`))
+    );
+    probe.listen(port, '127.0.0.1', () => probe.close(() => resolve()));
+  });
+}
+
+async function waitForServer(url: string, server?: ChildProcess, timeoutMs = 60_000) {
   const deadline = Date.now() + timeoutMs;
   while (Date.now() < deadline) {
+    if (server && (server.exitCode !== null || server.signalCode !== null)) {
+      throw new Error(`The dev server exited before it was ready (code ${server.exitCode}).`);
+    }
     try {
       const response = await fetch(url);
       if (response.ok) return;
@@ -93,11 +108,21 @@ async function capture(base: string): Promise<void> {
 }
 
 const options = parseArgs(process.argv.slice(2));
+if (!options.base) await assertPortFree(options.port);
 const server = options.base ? undefined : startDevServer(options.port);
 const base = options.base ?? `http://127.0.0.1:${options.port}`;
 
+// The dev server is detached in its own process group, so an interrupted run
+// must stop it itself or it keeps the port.
+for (const signal of ['SIGINT', 'SIGTERM'] as const) {
+  process.once(signal, () => {
+    if (server) stopDevServer(server);
+    process.exit(130);
+  });
+}
+
 try {
-  await waitForServer(`${base}/og/card-es/`);
+  await waitForServer(`${base}/og/card-es/`, server);
   await capture(base);
 } finally {
   if (server) stopDevServer(server);
