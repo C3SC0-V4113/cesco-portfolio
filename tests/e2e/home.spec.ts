@@ -48,7 +48,7 @@ test('the language switch opens the translated page', async ({ page }) => {
 
   await languages.getByRole('link', { name: 'English' }).click();
 
-  await expect(page).toHaveURL(/\/en\/$/);
+  await expect(page).toHaveURL((url) => url.pathname === '/en/');
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
 
   await page
@@ -56,7 +56,7 @@ test('the language switch opens the translated page', async ({ page }) => {
     .getByRole('link', { name: 'Español' })
     .click();
 
-  await expect(page).toHaveURL(/\/$/);
+  await expect(page).toHaveURL((url) => url.pathname === '/');
   await expect(page.locator('html')).toHaveAttribute('lang', 'es');
 });
 
@@ -84,6 +84,19 @@ test.describe('header navigation', () => {
     await expect(nav.getByRole('link', { name: 'Sobre mí' })).toBeVisible();
     await expect(nav.getByRole('link', { name: 'Español' })).toBeVisible();
     await expect(nav.getByRole('link', { name: 'Empezar un proyecto' })).toBeVisible();
+  });
+
+  test('sizes the CTA and theme toggle at 40px', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto('/');
+
+    const nav = page.getByRole('navigation', { name: 'Principal' });
+    const cta = await nav.getByRole('link', { name: 'Empezar un proyecto' }).boundingBox();
+    const toggle = await nav.getByRole('button', { name: /Cambiar a tema/ }).boundingBox();
+
+    expect(cta?.height).toBe(40);
+    expect(toggle?.height).toBe(40);
+    expect(toggle?.width).toBe(40);
   });
 
   test('keeps only the essentials on a phone', async ({ page }) => {
