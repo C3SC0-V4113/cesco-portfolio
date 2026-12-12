@@ -133,6 +133,38 @@ describe('useStartFormController', () => {
     expect(result.current.form.getValues('name')).toBe('Ana');
   });
 
+  it('recovers when the request cannot reach the server', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    submit.mockRejectedValue(new TypeError('Failed to fetch'));
+    const { result } = setup();
+    fill(result);
+    const key = result.current.verificationKey;
+
+    act(() => result.current.wizard.onComplete());
+
+    await waitFor(() => expect(result.current.submitFailure).toBe('server'));
+    expect(result.current.wizard.status).toBe('editing');
+    expect(result.current.verificationKey).toBe(key + 1);
+    expect(result.current.form.getValues('name')).toBe('Ana');
+  });
+
+  it('sends once when the visitor submits twice in a row', async () => {
+    let resolve: (value: unknown) => void = () => {};
+    submit.mockReturnValue(new Promise((done) => (resolve = done)));
+    const { result } = setup();
+    fill(result);
+
+    act(() => result.current.wizard.onComplete());
+    await waitFor(() => expect(result.current.wizard.status).toBe('submitting'));
+    act(() => result.current.retry());
+    await act(async () => {
+      resolve({ data: { id: '1' }, error: undefined });
+    });
+
+    await waitFor(() => expect(result.current.wizard.status).toBe('done'));
+    expect(submit).toHaveBeenCalledOnce();
+  });
+
   it('tells the visitor to wait after too many attempts', async () => {
     submit.mockResolvedValue({
       data: undefined,

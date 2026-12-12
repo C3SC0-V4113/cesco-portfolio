@@ -66,6 +66,7 @@ export function useStartFormController({ locale }: UseStartFormControllerOptions
   const stepRef = useRef<StartStep>(step);
   const saveTimer = useRef<number | undefined>(undefined);
   const wizardRef = useRef<WizardHandle>(null);
+  const inFlight = useRef(false);
 
   const form = useForm<StartFormValues, unknown, StartFormOutput>({
     resolver: zodResolver(startFormSchema),
@@ -139,7 +140,15 @@ export function useStartFormController({ locale }: UseStartFormControllerOptions
     async (values: StartFormOutput) => {
       setSubmitFailure(null);
       setStatus('submitting');
-      const { error } = await actions.start.submit(values);
+
+      let result: Awaited<ReturnType<typeof actions.start.submit>> | undefined;
+      try {
+        result = await actions.start.submit(values);
+      } catch (networkError) {
+        // The fetch itself failed (offline, DNS, aborted): treat it like a server failure.
+        console.error(networkError);
+      }
+      const error = result ? result.error : { code: 'INTERNAL_SERVER_ERROR' as const };
 
       if (!error) {
         cancelPendingSave();
@@ -153,7 +162,7 @@ export function useStartFormController({ locale }: UseStartFormControllerOptions
       setVerificationToken('');
       setVerificationKey((key) => key + 1);
 
-      if (isInputError(error)) {
+      if (result && isInputError(error)) {
         let firstStep: StartStep | undefined;
         let mapped = false;
         for (const [field, messages] of Object.entries(error.fields)) {
@@ -174,14 +183,20 @@ export function useStartFormController({ locale }: UseStartFormControllerOptions
   );
 
   const complete = useCallback(() => {
-    void form.handleSubmit(send, (errors) => {
+    // A second Enter or click while validating or sending must not send twice.
+    if (inFlight.current) return;
+    inFlight.current = true;
+    const submitOnce = form.handleSubmit(send, (errors) => {
       // A restored draft can reach the last step with an earlier step invalid.
       const owners = Object.keys(errors)
         .map(stepOfField)
         .filter((owner) => owner !== undefined);
       const first = Math.min(...owners);
       if (owners.length > 0 && first !== stepRef.current) wizardRef.current?.goTo(first);
-    })();
+    });
+    void submitOnce().finally(() => {
+      inFlight.current = false;
+    });
   }, [form, send]);
 
   const restart = useCallback(() => {
