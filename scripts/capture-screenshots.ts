@@ -53,6 +53,14 @@ function parseTarget(value: string): Target {
   return { project, name, url: new URL(url).href, follow };
 }
 
+/** A viewport size must be a positive whole number of CSS pixels. */
+function parsePixels(flag: string, value: string): number {
+  if (!/^[1-9]\d*$/.test(value)) {
+    throw new Error(`${flag} must be a positive integer, got "${value}".`);
+  }
+  return Number(value);
+}
+
 function parseArgs(argv: readonly string[]) {
   const options = {
     themes: ['light', 'dark'] as Theme[],
@@ -72,9 +80,9 @@ function parseArgs(argv: readonly string[]) {
     } else if (flag === '--out') {
       options.out = value;
     } else if (flag === '--width') {
-      options.width = Number(value);
+      options.width = parsePixels('--width', value);
     } else if (flag === '--height') {
-      options.height = Number(value);
+      options.height = parsePixels('--height', value);
     } else if (flag === '--theme-storage') {
       options.themeStorage = value;
     } else if (arg.startsWith('--')) {

@@ -152,6 +152,22 @@ test('the language switch maps the case page to its translation', async ({ page 
   await expect(page.locator('html')).toHaveAttribute('lang', 'es');
 });
 
+test('the header marks Work as the current page only on the work index', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  const work = page
+    .getByRole('navigation', { name: 'Principal' })
+    .getByRole('link', { name: 'Trabajo', exact: true });
+
+  await page.goto('/trabajo/');
+  await expect(work).toHaveAttribute('aria-current', 'page');
+
+  await page.goto('/trabajo/checkpoint/');
+  await expect(work).toHaveAttribute('aria-current', 'true');
+  await expect(
+    page.getByRole('navigation', { name: 'Ruta' }).locator('[aria-current="page"]')
+  ).toHaveText('Checkpoint');
+});
+
 test('a work card opens its case page', async ({ page }) => {
   await page.goto('/trabajo/');
 

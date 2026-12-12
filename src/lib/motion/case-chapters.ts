@@ -55,7 +55,15 @@ export function initCaseChapters(root: ParentNode): () => void {
     const link = (event.target as Element | null)?.closest<HTMLAnchorElement>(
       '[data-chapter-link]'
     );
-    if (!link || event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey) {
+    if (
+      !link ||
+      event.defaultPrevented ||
+      event.button !== 0 ||
+      event.metaKey ||
+      event.ctrlKey ||
+      event.shiftKey ||
+      event.altKey
+    ) {
       return;
     }
     const target = document.getElementById(decodeURIComponent(link.hash.slice(1)));
