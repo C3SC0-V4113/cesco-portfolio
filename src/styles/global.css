@@ -200,7 +200,22 @@
 @theme {
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
 
+  /* Narrow phones: the header language switch collapses below this width. */
+  --breakpoint-xs: 30rem;
+
+  --tracking-display: 0.06em;
+
   --text-base--line-height: 1.6;
+
+  /* Nav links and buttons. */
+  --text-control: 0.9375rem;
+  --text-control--line-height: 1.6;
+
+  /* "Francisco Valle" wordmark in the header. */
+  --text-wordmark: 1.0625rem;
+  --text-wordmark--line-height: 1.4;
+  --text-wordmark--letter-spacing: -0.01em;
+  --text-wordmark--font-weight: 600;
 
   /* Mono meta line above headings. */
   --text-eyebrow: 0.75rem;
@@ -252,7 +267,10 @@
     @apply border-border outline-ring/50;
   }
   html {
-    @apply font-sans antialiased;
+    @apply font-sans antialiased scheme-light;
+  }
+  html.dark {
+    @apply scheme-dark;
   }
   body {
     @apply bg-background text-base text-foreground;

@@ -1,21 +1,103 @@
 ---
-import '../styles/global.css';
+import SiteFooter from '@/components/common/site-footer.astro';
+import SiteHeader from '@/components/common/site-header.astro';
+import { siteConfig } from '@/config/site';
+import { messages } from '@/i18n/messages';
+import { alternatePath, getLocale, type RouteKey } from '@/i18n/routes';
+import { THEME_STORAGE_KEY } from '@/lib/theme';
+import '@/styles/global.css';
+
+interface Props {
+  /** Full document title. Defaults to the site title for the locale. */
+  title?: string;
+  description?: string;
+  /** Marks the matching header link with aria-current="page". */
+  routeKey?: RouteKey;
+  /** The Start page omits the header CTA that points to itself. */
+  hideStartCta?: boolean;
+}
+
+const locale = getLocale(Astro.currentLocale);
+const t = messages[locale];
+const {
+  title = t.meta.title,
+  description = t.meta.description,
+  routeKey,
+  hideStartCta,
+} = Astro.props;
+
+const site = Astro.site ?? new URL(siteConfig.url);
+const pathname = Astro.url.pathname;
+const canonical = new URL(alternatePath(pathname, locale), site).href;
+const alternates = {
+  es: new URL(alternatePath(pathname, 'es'), site).href,
+  en: new URL(alternatePath(pathname, 'en'), site).href,
+};
+const ogLocale = locale === 'en' ? 'en_US' : 'es_ES';
+const ogImage = new URL(`/og/og-${locale}.png`, site).href;
 ---
 
-<html lang="en">
+<html lang={locale}>
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <script is:inline define:vars={{ storageKey: THEME_STORAGE_KEY }}>
+      // Runs before first paint so the stored or system theme never flashes.
+      let theme = null;
+      try {
+        const stored = localStorage.getItem(storageKey);
+        if (stored === 'light' || stored === 'dark') theme = stored;
+      } catch {
+        // Storage may be disabled or unavailable.
+      }
+      if (theme === null) {
+        theme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      }
+      document.documentElement.classList.toggle('dark', theme === 'dark');
+    </script>
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="canonical" href={canonical} />
+    <link rel="alternate" hreflang="es" href={alternates.es} />
+    <link rel="alternate" hreflang="en" href={alternates.en} />
+    <link rel="alternate" hreflang="x-default" href={alternates.es} />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={siteConfig.name} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:locale" content={ogLocale} />
+    <meta property="og:locale:alternate" content={locale === 'en' ? 'es_ES' : 'en_US'} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={t.meta.ogImageAlt} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
     {import.meta.env.DEV && (
       <script
         is:inline
         crossorigin="anonymous"
         src="//unpkg.com/react-scan@0.5.7/dist/auto.global.js"
-      ></script>
+      />
     )}
     <slot name="head" />
   </head>
-  <body>
-    <slot />
+  <body class="flex min-h-svh flex-col">
+    <a
+      href="#main"
+      class="sr-only rounded-md bg-background px-4 py-3 font-medium text-foreground shadow-surface focus:not-sr-only focus:fixed focus:start-4 focus:top-4 focus:z-50"
+    >
+      {t.chrome.skipLink}
+    </a>
+    <SiteHeader locale={locale} routeKey={routeKey} hideStartCta={hideStartCta} />
+    <main id="main" tabindex="-1" class="flex-1 focus:outline-none">
+      <slot />
+    </main>
+    <SiteFooter locale={locale} />
   </body>
 </html>
