@@ -1,4 +1,4 @@
-import { REDUCED_MOTION_QUERY } from '@/lib/motion/core';
+import { REDUCED_MOTION_QUERY } from '@/lib/motion/constants';
 
 /**
  * Runs a view's motion `init` on every `astro:page-load`, reverts it on
@@ -6,18 +6,30 @@ import { REDUCED_MOTION_QUERY } from '@/lib/motion/core';
  * changes, the same lifecycle `PageMotion` gives the attribute helpers. Call
  * it once from a component's processed `<script>`: ClientRouter never re-runs
  * module scripts, and `init` must return a no-op when its hooks are absent.
+ *
+ * Like `buildPageMotion`, a view that throws is reported and skipped, so it
+ * never breaks navigation; `PageMotion` releases the pending guard either way.
  */
 export function mountMotion(init: (root: ParentNode) => () => void): void {
   let teardown: (() => void) | null = null;
 
   function stop(): void {
-    teardown?.();
+    const current = teardown;
     teardown = null;
+    try {
+      current?.();
+    } catch (error) {
+      console.error('View motion failed to tear down', error);
+    }
   }
 
   function build(): void {
     stop();
-    teardown = init(document);
+    try {
+      teardown = init(document);
+    } catch (error) {
+      console.error('View motion failed to build', error);
+    }
   }
 
   document.addEventListener('astro:page-load', build);

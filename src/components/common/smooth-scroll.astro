@@ -9,7 +9,8 @@
 <script>
   import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
-  import { REDUCED_MOTION_QUERY, prefersReducedMotion } from '@/lib/motion/core';
+  import { REDUCED_MOTION_QUERY } from '@/lib/motion/constants';
+  import { prefersReducedMotion } from '@/lib/motion/core';
   import {
     destroySmoothScroll,
     initSmoothScroll,

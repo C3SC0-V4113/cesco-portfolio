@@ -41,11 +41,14 @@ test.describe('with motion allowed', () => {
     await expect(page.locator('html')).not.toHaveAttribute(PENDING);
     await expect(headline(page)).toBeVisible();
     await expect(page.locator('html')).toHaveClass(/\blenis\b/);
-    // Every headline line ends back at rest inside its mask. Section headings
-    // further down wait for their scroll reveal, so they are not checked here.
+    // GSAP drove every headline line (it leaves its inline transform behind)
+    // and each one ends back at rest inside its mask. Section headings further
+    // down wait for their scroll reveal, so they are not checked here.
     for (const line of await headline(page).locator('[data-mask-inner]').all()) {
+      await expect(line).toHaveAttribute('style', /transform/);
       await expect(line).toHaveCSS('transform', /^(none|matrix\(1, 0, 0, 1, 0, 0\))$/);
     }
+    await expect(page.locator('[data-motion-lede]')).toHaveAttribute('style', /opacity/);
   });
 
   test('drops smoothing and motion when the preference switches to reduce', async ({ page }) => {
