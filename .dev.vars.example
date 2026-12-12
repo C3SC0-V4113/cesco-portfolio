@@ -1,0 +1,17 @@
+# Copy to .dev.vars (gitignored) for `astro dev` and `astro preview`.
+# Production values are Worker secrets: see docs/runbooks/start-form.md.
+
+# Resend API key (https://resend.com/api-keys). Leave empty to skip sending:
+# inquiries are still stored, with email_status = failed.
+RESEND_API_KEY=
+# Sender on a domain verified in Resend.
+EMAIL_FROM="Francisco Valle <hola@cescovalle.com>"
+# Where the owner notification goes.
+INQUIRY_TO=you@example.com
+# Cloudflare's always-passes test secret: answered locally, no network call.
+# Use 2x0000000000000000000000000000000AA to test a failed check.
+TURNSTILE_SECRET=1x0000000000000000000000000000000AA
+
+# PUBLIC_TURNSTILE_SITE_KEY is inlined at build time, so it is read from the
+# build environment (shell or .env), not from this file. It defaults to the
+# always-passes test site key 1x00000000000000000000AA.
