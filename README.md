@@ -46,7 +46,10 @@ src/
   components/common/    site chrome and shared compositions: header, footer, theme toggle,
                         page motion, smooth scroll, case card, CTA band
   features/<feature>/   page-specific components, hooks, server and shared code
-                        (home: hero, 3D mark, selected work, how band, featured data)
+                        (home: hero, 3D mark, selected work, how band;
+                        work: work index, case page, MDX case components, project queries)
+  content/projects/     case studies, one MDX per locale with the same slug ({es,en}/<slug>.mdx)
+  content.config.ts     the projects collection (schema in features/work/shared/project-schema.ts)
   config/site.ts        name, URL and external links (LinkedIn/CV appear when set)
   i18n/                 messages and the route map
   layouts/              base layout (meta, hreflang, theme and motion bootstrap, ClientRouter)
@@ -57,6 +60,15 @@ src/
 tests/unit/             Vitest
 tests/e2e/              Playwright
 ```
+
+## Case studies
+
+Each project is `src/content/projects/es/<slug>.mdx` plus its English twin `en/<slug>.mdx` (a unit
+test fails when one is missing). The frontmatter follows `createProjectSchema`; `featured`
+projects appear on the home, `order` sets the grid and next-case order. The body is a sequence of
+`<Chapter n={…} title="…">` blocks using the MDX components described in `DESIGN.md`. List
+sections still waiting for real content in `draft`: the dev server shows a "borrador" badge on
+chapters marked `draft`, and `pnpm build` prints every draft list as a warning.
 
 ## Project screenshots
 
