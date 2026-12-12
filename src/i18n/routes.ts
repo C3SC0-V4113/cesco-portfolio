@@ -14,7 +14,7 @@ interface RouteDefinition {
  */
 export const routes = {
   home: { paths: { es: '/', en: '/en/' }, published: true },
-  work: { paths: { es: '/trabajo/', en: '/en/work/' }, published: false, hasChildren: true },
+  work: { paths: { es: '/trabajo/', en: '/en/work/' }, published: true, hasChildren: true },
   how: { paths: { es: '/como-trabajo/', en: '/en/how-i-work/' }, published: false },
   about: { paths: { es: '/sobre-mi/', en: '/en/about/' }, published: false },
   start: { paths: { es: '/empezar/', en: '/en/start/' }, published: false },
