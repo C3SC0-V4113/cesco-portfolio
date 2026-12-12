@@ -85,8 +85,14 @@ home stage paints with `--stage-mark`, `--stage-mark-back`, `--stage-mark-front-
 
 Other tokens: `shadow-surface` (the sketch shadow, heavier in dark), `rounded-md` 8px,
 `rounded-lg` 12px, `rounded-sm` 6px, `ease-out` = `cubic-bezier(0.23, 1, 0.32, 1)`, breakpoint
-`xs` = 30rem (alongside Tailwind's `sm` 40rem, `md` 48rem, `lg` 64rem). Chart and sidebar tokens
-stay defined for shadcn components.
+`xs` = 30rem, `cards` = 56rem (case cards go two-up), `split` = 60rem (two-column hero and how
+band, same threshold as `data-speed` parallax), alongside Tailwind's `sm` 40rem, `md` 48rem and
+`lg` 64rem. `perspective-mark` (900px) is the depth of the hero's 3D mark. Chart and sidebar
+tokens stay defined for shadcn components.
+
+**Surfaces.** Put `data-surface="stage"` on dark bands and `data-surface="accent"` on the cobalt
+band: links inside them get a `stage-accent` or white focus outline, since the cobalt ring
+disappears there.
 
 ## Typography
 
@@ -108,6 +114,13 @@ stay defined for shadcn components.
 | `text-wordmark`        | 1.0625rem                                 | 1.4         | -0.01em  | Header wordmark (600)              |
 | `text-control`         | 0.9375rem                                 | 1.6         |          | Nav links and buttons              |
 | `text-eyebrow`         | 0.75rem                                   | 1.4         | 0.05em   | Mono uppercase eyebrow             |
+| `text-heading-band`    | `clamp(2rem, 3vw + 1rem, 3.25rem)`        | 1.05        | -0.035em | How band h2 (600), max 14ch        |
+| `text-heading-step`    | `clamp(1.5rem, 1.5vw + 1rem, 2.125rem)`   | 1.15        | -0.025em | How band step h3 (600)             |
+| `text-heading-card`    | 1.25rem                                   | 1.3         | -0.015em | Case card title (600)              |
+| `text-body-lg`         | 1.0625rem                                 | 1.6         |          | How band step body                 |
+| `text-display-number`  | `clamp(5rem, 9vw, 8.5rem)`                | 1           | -0.05em  | How band step number (600)         |
+| `text-deco-band`       | `clamp(14rem, 34vw, 32rem)`               | 1           | -0.08em  | Decorative `//` behind a band      |
+| `text-deco-cta`        | `clamp(10rem, 22vw, 20rem)`               | 1           | -0.08em  | Decorative `//` on the CTA band    |
 
 ## Components
 
@@ -121,6 +134,14 @@ stay defined for shadcn components.
   current one `aria-current="true"`, only the other locale shown below `xs`), the theme toggle
   (Light/Dark, label names the action) and the "Start a project" CTA (omitted on the Start page).
   The footer has the year, GitHub, LinkedIn/CV when configured in `src/config/site.ts`, and "Cesco".
+- **Case card** (`src/components/common/case-card.astro`): media box, title (a stretched link, so
+  the whole card is clickable while the name stays the title), mono stack line, labels with an
+  accent dot ("Proyecto propio", "En desarrollo") and a summary. Media goes in the `media` slot;
+  without it a neutral `bg-muted` box shows the project name. `featured` widens the media to 16/6
+  (16/10 below `cards`). Hover lifts the media 3px, zooms it to 1.03 and shows a "Ver caso →" pill
+  (also on keyboard focus); no transforms under reduced motion.
+- **CTA band** (`src/components/common/cta-band.astro`): the cobalt closing band with `id`,
+  `heading`, `body`, `href` and `action` props; every page ends with one.
 - **Buttons** (`src/components/ui/button.tsx`; add variants and sizes, never change existing ones):
   - `variant="primary"`: cobalt fill, hover on `primary-hover`, `active` scale .97 (none under
     reduced motion). Use it for site CTAs instead of shadcn's `default`.
@@ -153,8 +174,9 @@ Astro's `<ClientRouter />` handles page transitions.
 - Entrances use `power4.out` (lines) and `power3.out` (lists); scroll-scrubbed motion uses
   `ease: 'none'`, because the scrollbar is the clock. Small UI transitions stay on the CSS
   `ease-out` token at 150–200ms.
-- Hover motion runs only on a fine pointer (add `canHover()` to `src/lib/motion/core.ts` with the
-  first hover effect).
+- Hover motion runs only where hovering exists: Tailwind's `hover:` variant already applies only
+  under `(hover: hover)`, so CSS hover effects need nothing more. Add `canHover()` to
+  `src/lib/motion/core.ts` the first time a GSAP hover effect needs it.
 
 ### Tokens
 
@@ -191,6 +213,23 @@ Markup opts in with attributes; `PageMotion` (in the base layout) finds them on 
 | `data-mark-turn`                | 3D mark wrapper inside the stage       | Turns `rotationY: 48` with the tuck           |
 | `data-scroll="open"`            | Cobalt CTA bands, case screenshot band | Opens from a rounded card to full bleed       |
 
+Home-only hooks, driven by view modules rather than `PageMotion`:
+
+| Attribute                 | On                                   | Effect                                                        |
+| ------------------------- | ------------------------------------ | ------------------------------------------------------------- |
+| `data-stage-glow`         | Inner glow inside `data-stage-light` | Swells in once (`opacity 0, scale .7`, 1.4s) — `initHeroMark` |
+| `data-hero-mark`          | The 3D mark's `<figure>`             | Fades in once (1.1s); hidden by the pending guard             |
+| `data-mark-intro`         | Wrapper inside `data-mark-turn`      | Turns in from `(12deg, -52deg)` to rest (1.1s)                |
+| `data-layer="0"`…`"6"`    | The seven layers of each mark bar    | Depth (`-3px` each) and paint, from `global.css`              |
+| `data-how`                | The home how band                    | `initHomeHow` root; gets `data-live` while motion runs        |
+| `data-how-step`           | Each step `<li>`                     | Gets `data-active` when it crosses 62% of the viewport        |
+| `data-how-number(-track)` | The big 01–04 number and its track   | Shown only at `split` with `data-live`; slides to the step    |
+| `data-how-rail-fill`      | The rail's fill                      | `scaleY 0 → 1` scrubbed across the list                       |
+
+The intro animates the inner wrappers (`data-stage-glow`, `data-mark-intro`) while the tuck
+animates the outer ones (`data-stage-light`, `data-mark-turn`), so the two never write the same
+properties. Opacity is never set on a `preserve-3d` element, which would flatten the mark.
+
 A headline line is
 `<span data-mask class="mask-line"><span data-mask-inner class="block">…</span></span>`.
 `mask-line` is the one motion utility in `global.css`: it clips the line and keeps descenders
@@ -207,7 +246,10 @@ inside the clip without changing the line box.
   ScrollTrigger), destroys it on `astro:before-swap`, and syncs the scroll offset on
   `astro:after-swap`. It renders after `PageMotion` so its refresh measures built triggers.
 - Page-specific motion (the work deck, the How I work steps, timelines) follows the same pattern:
-  an Astro `<script>` calling a typed `init…()` from `src/lib/motion/`.
+  an Astro `<script>` calls `mountMotion(init…)` (`src/lib/motion/lifecycle.ts`) with a typed
+  `init…()` from `src/lib/motion/`. `mountMotion` builds on `astro:page-load`, reverts on
+  `astro:before-swap` and rebuilds on a reduced-motion change; `init` returns a no-op when its
+  hooks are not on the page. The home uses it for `initHeroMark` and `initHomeHow`.
 
 ### Hidden-before-animate guard
 
