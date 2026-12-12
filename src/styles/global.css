@@ -60,6 +60,11 @@
   --success-subtle: #e7f4e9;
   --destructive-subtle: #ffebe8;
   --surface-shadow: 0 1px 2px oklch(0 0 0 / 0.06), 0 8px 24px oklch(0 0 0 / 0.07);
+  /* Floating screenshots: the work deck cards and the case shot. */
+  --deck-shadow: 0 2px 4px oklch(0 0 0 / 0.06), 0 24px 48px oklch(0 0 0 / 0.14);
+  /* Draft badge on case sections still waiting for the owner (dev only). */
+  --draft: #fbf0dc;
+  --draft-foreground: #6b4300;
 
   /* stage: full-bleed dark bands (hero, how-I-work band, timeline, next case) */
   --stage: #0f1014;
@@ -133,6 +138,9 @@
   --success-subtle: #13261a;
   --destructive-subtle: #3a1714;
   --surface-shadow: 0 1px 2px oklch(0 0 0 / 0.4), 0 8px 24px oklch(0 0 0 / 0.35);
+  --deck-shadow: 0 2px 4px oklch(0 0 0 / 0.3), 0 24px 48px oklch(0 0 0 / 0.45);
+  --draft: #3a2a0a;
+  --draft-foreground: #f5cf8a;
 
   /* stage (foreground, muted and accent are the same as light) */
   --stage: #070e28;
@@ -190,6 +198,8 @@
   --color-success: var(--success);
   --color-success-subtle: var(--success-subtle);
   --color-destructive-subtle: var(--destructive-subtle);
+  --color-draft: var(--draft);
+  --color-draft-foreground: var(--draft-foreground);
   --color-stage: var(--stage);
   --color-stage-foreground: var(--stage-foreground);
   --color-stage-muted: var(--stage-muted);
@@ -205,6 +215,7 @@
   --color-on-primary-hover: var(--on-primary-hover);
 
   --shadow-surface: var(--surface-shadow);
+  --shadow-deck: var(--deck-shadow);
 
   /* md 8px and lg 12px come from the sketch; the rest scale from --radius. */
   --radius-sm: 0.375rem;
@@ -318,6 +329,36 @@
   --text-deco-cta--line-height: 1;
   --text-deco-cta--letter-spacing: -0.08em;
 
+  /* Case study chapter h2. */
+  --text-heading-chapter: 1.75rem;
+  --text-heading-chapter--line-height: 1.15;
+  --text-heading-chapter--letter-spacing: -0.025em;
+  --text-heading-chapter--font-weight: 600;
+
+  /* Project name in the case "Next project" band. */
+  --text-display-next: clamp(2rem, 4vw + 0.5rem, 3.5rem);
+  --text-display-next--line-height: 1.05;
+  --text-display-next--letter-spacing: -0.035em;
+  --text-display-next--font-weight: 600;
+
+  /* Figures in a case metrics strip. */
+  --text-metric: 1.75rem;
+  --text-metric--line-height: 1.2;
+  --text-metric--font-weight: 600;
+
+  /* Small meta text: project count, metric labels, captions. */
+  --text-meta: 0.8125rem;
+  --text-meta--line-height: 1.5;
+
+  /* Mono uppercase labels: case facts, compare boxes, draft badge. */
+  --text-label: 0.6875rem;
+  --text-label--line-height: 1.4;
+  --text-label--letter-spacing: 0.05em;
+
+  /* Code excerpts in case studies. */
+  --text-code: 0.8125rem;
+  --text-code--line-height: 1.65;
+
   /* Closing CTA h2 (pair with max-w-[14ch]). */
   --text-display-cta: clamp(2.25rem, 4vw + 1rem, 4rem);
   --text-display-cta--line-height: 1.02;
@@ -372,7 +413,8 @@
   [data-motion-pending] [data-motion='hero'],
   [data-motion-pending] [data-motion-lede],
   [data-motion-pending] [data-hero-mark],
-  [data-motion-pending] [data-stage-glow] {
+  [data-motion-pending] [data-stage-glow],
+  [data-motion-pending] [data-deck-enter] {
     visibility: hidden;
   }
 
@@ -440,5 +482,17 @@
   [data-hero-mark] [data-mark-floor] {
     background: radial-gradient(closest-side, var(--stage-mark-floor), transparent);
     transform: rotateX(80deg);
+  }
+}
+
+/*
+ * The clicked case card's media morphs into the case screenshot through a
+ * shared `transition:name`. ClientRouter skips view transitions under reduced
+ * motion, and this rule only applies when motion is allowed anyway.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  ::view-transition-group(*) {
+    animation-duration: 520ms;
+    animation-timing-function: var(--ease-out);
   }
 }

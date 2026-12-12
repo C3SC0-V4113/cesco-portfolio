@@ -1,0 +1,23 @@
+---
+/** A strip of figures (e.g. test files by type) with a caption that dates them. */
+interface Props {
+  /** Accessible name of the list, e.g. "Test files by type". */
+  label: string;
+  items: readonly { value: string; label: string }[];
+  caption?: string;
+}
+
+const { label, items, caption } = Astro.props;
+---
+
+<figure class="grid gap-2">
+  <ul aria-label={label} class="grid grid-cols-3 overflow-hidden rounded-lg border border-border">
+    {items.map((item) => (
+      <li class="grid content-start gap-1 border-s border-border p-4 first:border-s-0">
+        <b class="text-metric tabular-nums">{item.value}</b>
+        <span class="text-meta text-muted-foreground">{item.label}</span>
+      </li>
+    ))}
+  </ul>
+  {caption && <figcaption class="text-meta text-muted-foreground">{caption}</figcaption>}
+</figure>
