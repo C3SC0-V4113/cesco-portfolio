@@ -291,12 +291,12 @@ Home-only hooks, driven by view modules rather than `PageMotion`:
 
 How I work hooks, driven by `initPhases` (`src/lib/motion/phases.ts`) through `mountMotion`:
 
-| Attribute               | On                   | Effect                                                                     |
-| ----------------------- | -------------------- | -------------------------------------------------------------------------- |
-| `data-phases`           | The phases container | `initPhases` root                                                          |
-| `data-phase`            | Each phase `<li>`    | Rendered with `data-active`; with motion, active only while it crosses 60% |
-| `data-phases-list`      | The `<ol>`           | Trigger of the rail fill                                                   |
-| `data-phases-rail-fill` | The rail's fill      | `scaleY 0 → 1` scrubbed `top 60%` → `bottom 60%`                           |
+| Attribute               | On                   | Effect                                                                                        |
+| ----------------------- | -------------------- | --------------------------------------------------------------------------------------------- |
+| `data-phases`           | The phases container | `initPhases` root; gets `data-live` once built, which turns on the dot and number transitions |
+| `data-phase`            | Each phase `<li>`    | Rendered with `data-active`; with motion, active only while it crosses 60%                    |
+| `data-phases-list`      | The `<ol>`           | Trigger of the rail fill                                                                      |
+| `data-phases-rail-fill` | The rail's fill      | `scaleY 0 → 1` scrubbed `top 60%` → `bottom 60%`                                              |
 
 An active phase fills its dot with `primary` and strokes its number in `accent-text`. Without
 motion (no JavaScript or reduced motion) every phase stays active and the rail is full.

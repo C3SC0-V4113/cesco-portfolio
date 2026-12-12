@@ -66,6 +66,7 @@ describe('initPhases', () => {
     const teardown = initPhases(document);
 
     expect(activeIndexes()).toEqual([0, 1, 2, 3]);
+    expect(document.querySelector('[data-phases]')?.hasAttribute('data-live')).toBe(false);
     expect(motionMock.ScrollTrigger.create).not.toHaveBeenCalled();
     expect(motionMock.gsap.fromTo).not.toHaveBeenCalled();
     expect(() => teardown()).not.toThrow();
@@ -89,6 +90,7 @@ describe('initPhases', () => {
       initPhases(document);
 
       expect(activeIndexes()).toEqual([]);
+      expect(document.querySelector('[data-phases]')?.hasAttribute('data-live')).toBe(true);
       const configs = toggleConfigs();
       expect(configs.map((config) => config.trigger)).toEqual(phases());
       for (const config of configs) {
@@ -134,6 +136,7 @@ describe('initPhases', () => {
 
       expect(motionMock.contextReverts[0]).toHaveBeenCalledOnce();
       expect(activeIndexes()).toEqual([0, 1, 2, 3]);
+      expect(document.querySelector('[data-phases]')?.hasAttribute('data-live')).toBe(false);
     });
   });
 });
