@@ -1,0 +1,62 @@
+---
+/**
+ * The Open Graph card, 1200×630, captured into `public/og/og-<locale>.png` by
+ * `scripts/capture-og.ts`, at `/og/card-<locale>/` (a bare `/es/` segment would
+ * hit Astro's i18n routing). Development only: production builds no paths for it.
+ */
+import { siteConfig } from '@/config/site';
+import HeroMark from '@/features/home/components/hero-mark.astro';
+import { locales, messages, type Locale } from '@/i18n/messages';
+import '@/styles/global.css';
+
+export function getStaticPaths() {
+  return import.meta.env.DEV
+    ? locales.map((locale) => ({ params: { card: `card-${locale}` }, props: { locale } }))
+    : [];
+}
+
+const { locale } = Astro.props as { locale: Locale };
+const t = messages[locale];
+const lastLine = t.home.titleLines.length - 1;
+const host = new URL(siteConfig.url).host;
+---
+
+<html lang={locale}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=1200" />
+    <meta name="robots" content="noindex" />
+    <title>{t.meta.title}</title>
+  </head>
+  <body>
+    <div
+      data-og-card
+      data-surface="stage"
+      class="relative isolate flex h-157.5 w-300 flex-col justify-between overflow-hidden bg-stage px-18 py-16 text-stage-foreground"
+    >
+      <div data-stage-light aria-hidden="true" class="pointer-events-none absolute inset-0 -z-10">
+        <div data-stage-glow class="absolute inset-0"></div>
+      </div>
+      <p class="text-heading-card">
+        {siteConfig.name}
+        <span aria-hidden="true" class="font-mono font-medium text-stage-accent">
+          //
+        </span>
+      </p>
+      <div class="grid grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)] items-center gap-8">
+        <h1 class="text-display-hero">
+          {t.home.titleLines.map((line, index) => (
+            <span class:list={['block', index === lastLine && 'text-stage-accent']}>{line}</span>
+          ))}
+        </h1>
+        <HeroMark />
+      </div>
+      <p class="flex items-center justify-between font-mono text-eyebrow text-stage-muted uppercase">
+        <span>
+          {t.chrome.nav.work} · {t.chrome.nav.how} · {t.chrome.nav.about}
+        </span>
+        <span>{host}</span>
+      </p>
+    </div>
+  </body>
+</html>
