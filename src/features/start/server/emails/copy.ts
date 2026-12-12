@@ -6,9 +6,6 @@ import type { Locale } from '@/i18n/messages';
  * because it is never rendered on the site; the option labels match the
  * wizard's.
  */
-export type SummaryField =
-  'projectType' | 'business' | 'audience' | 'currentSite' | 'assets' | 'notes' | 'goal';
-
 interface EmailCopy {
   projectTypes: Record<ProjectType, string>;
   assets: Record<AssetOption, string>;
@@ -34,11 +31,14 @@ interface EmailCopy {
     intro: string;
     replyHint: string;
   };
+  /**
+   * The visitor confirmation goes to any address typed into the form, so it
+   * never echoes free text or URLs: only fixed-list labels and the reference.
+   */
   visitor: {
-    /** The same rows addressed to the visitor, as the wizard summary words them. */
-    fields: Record<SummaryField, string>;
+    fields: { projectType: string; assets: string; id: string };
     subject: string;
-    greeting: (name: string) => string;
+    greeting: string;
     body: string;
     summaryHeading: string;
     noReplyHint: string;
@@ -86,17 +86,13 @@ export const emailCopy: Record<Locale, EmailCopy> = {
     visitor: {
       fields: {
         projectType: 'Tienes en mente',
-        business: 'Tu proyecto',
-        audience: 'Lo usará',
-        currentSite: 'Sitio actual',
         assets: 'Tienes',
-        notes: 'Algo más',
-        goal: 'Debe lograr',
+        id: 'Referencia',
       },
       subject: 'Recibí tu proyecto',
-      greeting: (name) => `Hola, ${name}:`,
+      greeting: 'Hola:',
       body: 'Gracias por contarme de tu proyecto. Te escribo para conocerlo y, con eso, te envío una propuesta pensada para él.',
-      summaryHeading: 'Esto es lo que me enviaste:',
+      summaryHeading: 'Lo que marcaste:',
       noReplyHint: 'Si quieres agregar algo, responde a este correo.',
       signature: 'Francisco Valle',
     },
@@ -140,17 +136,13 @@ export const emailCopy: Record<Locale, EmailCopy> = {
     visitor: {
       fields: {
         projectType: 'You have in mind',
-        business: 'Your project',
-        audience: 'Who will use it',
-        currentSite: 'Current site',
         assets: 'You have',
-        notes: 'Anything else',
-        goal: 'It should achieve',
+        id: 'Reference',
       },
       subject: 'I got your project',
-      greeting: (name) => `Hi ${name},`,
+      greeting: 'Hi,',
       body: "Thanks for telling me about your project. I'll reach out to learn about it and, with that, send you a proposal made for it.",
-      summaryHeading: 'This is what you sent me:',
+      summaryHeading: 'What you selected:',
       noReplyHint: 'If you want to add anything, just reply to this email.',
       signature: 'Francisco Valle',
     },

@@ -76,7 +76,7 @@ export async function submitInquiry(
     deps.sendEmail({
       to: submission.email,
       replyTo: deps.inquiryTo,
-      ...visitorConfirmationEmail(submission),
+      ...visitorConfirmationEmail({ id, submission }),
     });
 
   const [ownerSent, visitorSent] = await Promise.all([notifyOwner(), confirmToVisitor()]);

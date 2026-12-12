@@ -28,7 +28,7 @@ export function ownerNotificationEmail({
     details: [
       { label: copy.fields.name, value: submission.name },
       { label: copy.fields.email, value: submission.email },
-      ...inquiryDetails(submission, locale, 'owner'),
+      ...inquiryDetails(submission, locale),
       { label: copy.fields.locale, value: copy.localeNames[submission.locale] },
       { label: copy.fields.id, value: id },
     ],

@@ -84,7 +84,7 @@ describe('ownerNotificationEmail', () => {
 
 describe('visitorConfirmationEmail', () => {
   it('writes to the visitor in Spanish', () => {
-    const email = visitorConfirmationEmail(validSubmission);
+    const email = visitorConfirmationEmail({ id, submission: validSubmission });
 
     expect(email.subject).toBe('Recibí tu proyecto');
     expect(email.html).toContain('<html lang="es">');
@@ -92,25 +92,49 @@ describe('visitorConfirmationEmail', () => {
   });
 
   it('writes to the visitor in English', () => {
-    const email = visitorConfirmationEmail({ ...validSubmission, locale: 'en' });
+    const email = visitorConfirmationEmail({
+      id,
+      submission: { ...validSubmission, locale: 'en' },
+    });
 
     expect(email.subject).toBe('I got your project');
     expect(email.html).toContain('<html lang="en">');
     expect(email.text).toMatchSnapshot();
   });
 
-  it('escapes the visitor input in the HTML', () => {
-    const email = visitorConfirmationEmail(hostile);
+  it('lists only fixed-list labels and the reference id', () => {
+    const email = visitorConfirmationEmail({ id, submission: validSubmission });
 
-    expect(email.html).not.toContain('<script>');
-    expect(email.html).not.toContain('<img');
-    expect(email.html).toContain('Hola, &lt;script&gt;');
+    expect(email.text).toContain('Algo nuevo');
+    expect(email.text).toContain('Logo y colores, Dominio');
+    expect(email.text).toContain(id);
   });
 
-  it('does not include the email address or the reference id', () => {
-    const email = visitorConfirmationEmail(validSubmission);
+  it('never echoes free text, the name, the email or the URL the visitor typed', () => {
+    for (const submission of [validSubmission, hostile]) {
+      const email = visitorConfirmationEmail({ id, submission });
 
-    expect(email.text).not.toContain(validSubmission.email);
-    expect(email.text).not.toContain(id);
+      for (const value of [
+        submission.name,
+        submission.email,
+        submission.business,
+        submission.audience,
+        submission.currentSite,
+        submission.notes,
+        submission.goal,
+      ]) {
+        if (!value) continue;
+        expect(email.text).not.toContain(value);
+        expect(email.html).not.toContain(value);
+        expect(email.html).not.toContain(escapeHtml(value));
+      }
+      expect(email.html).not.toMatch(/https?:\/\//);
+    }
+  });
+
+  it('says "not specified" when no asset was checked', () => {
+    const email = visitorConfirmationEmail({ id, submission: { ...validSubmission, assets: [] } });
+
+    expect(email.text).toContain('Sin indicar');
   });
 });
