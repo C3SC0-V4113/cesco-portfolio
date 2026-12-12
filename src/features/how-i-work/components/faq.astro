@@ -1,0 +1,25 @@
+---
+import { FaqList } from '@/features/how-i-work/components/faq-list';
+import { messages, type Locale } from '@/i18n/messages';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = messages[locale].how.faq;
+---
+
+<section
+  aria-labelledby="how-faq-title"
+  class="mx-auto grid w-full max-w-300 gap-6 px-4 py-22 md:px-8"
+>
+  <h2 id="how-faq-title" data-motion="reveal" class="text-heading-section">
+    <span data-mask class="mask-line">
+      <span data-mask-inner class="block">
+        {t.title}
+      </span>
+    </span>
+  </h2>
+  <FaqList client:visible items={t.items} />
+</section>

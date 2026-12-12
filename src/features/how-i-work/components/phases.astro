@@ -1,0 +1,64 @@
+---
+import { messages, type Locale } from '@/i18n/messages';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = messages[locale].how;
+const number = (index: number) => String(index + 1).padStart(2, '0');
+/** Each number drifts a little faster than the one before it. */
+const speeds = ['0.12', '0.16', '0.20', '0.24'];
+---
+
+<section aria-labelledby="how-phases-title" class="mx-auto w-full max-w-300 px-4 md:px-8">
+  <h2 id="how-phases-title" class="sr-only">
+    {t.phasesTitle}
+  </h2>
+  <div data-phases class="relative mt-6 mb-22 ps-8 md:ps-14">
+    <div aria-hidden="true" class="absolute inset-y-0 start-1.5 w-0.5 rounded-full bg-border">
+      <span data-phases-rail-fill class="block h-full origin-top rounded-full bg-primary"></span>
+    </div>
+    <ol data-phases-list>
+      {t.phases.map((phase, index) => (
+        <li
+          data-phase
+          data-active
+          class="group/phase relative grid gap-4 border-b py-12 last:border-b-0 split:grid-cols-[220px_minmax(0,1fr)] split:items-start split:gap-12 split:py-20"
+        >
+          <span
+            aria-hidden="true"
+            class="absolute -start-7.75 top-15 size-3 rounded-full border-2 border-border bg-background transition-colors duration-300 ease-out group-data-active/phase:border-primary group-data-active/phase:bg-primary md:-start-13.75 split:top-23"
+          />
+          <span
+            aria-hidden="true"
+            data-speed={speeds[index]}
+            class="text-display-phase text-stroke tabular-nums transition-[-webkit-text-stroke-color] duration-300 ease-out select-none group-data-active/phase:text-stroke-accent-text"
+          >
+            {number(index)}
+          </span>
+          <div class="grid gap-3.5">
+            <h3 class="text-heading-section">
+              <span class="mb-2 block font-mono text-eyebrow text-accent-text">
+                // {number(index)}
+              </span>
+              {phase.title}
+            </h3>
+            <p class="max-w-[56ch] text-lg text-muted-foreground">{phase.body}</p>
+            <p class="max-w-[56ch] rounded-md bg-muted px-4 py-3.5 text-callout text-foreground">
+              <b class="font-semibold">{t.deliverableLabel}</b> {phase.deliverable}
+            </p>
+          </div>
+        </li>
+      ))}
+    </ol>
+  </div>
+</section>
+
+<script>
+  import { mountMotion } from '@/lib/motion/lifecycle';
+  import { initPhases } from '@/lib/motion/phases';
+
+  mountMotion(initPhases);
+</script>
