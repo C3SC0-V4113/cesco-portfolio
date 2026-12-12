@@ -58,6 +58,21 @@ tests/unit/             Vitest
 tests/e2e/              Playwright
 ```
 
+## Project screenshots
+
+`scripts/capture-screenshots.ts` refreshes the case-study screenshots with Playwright at a
+1440×900 viewport, in light and dark (emulated `prefers-color-scheme`), with reduced motion:
+
+```bash
+node scripts/capture-screenshots.ts                       # the default Checkpoint targets
+node scripts/capture-screenshots.ts 'lumen/home=https://example.com/' --themes=light
+```
+
+Each target is `<project>/<name>=<url>`; append `|<css selector>` to capture the first link that
+matches on that page (for example the newest article of a listing). Files land in
+`src/assets/projects/<project>/<name>-<theme>.jpg` (`--out=<dir>` to change it) and are imported
+by the project's MDX frontmatter (`cover`, `coverDark`, `shots`), so Astro optimizes them at build.
+
 ## Conventions
 
 See `DESIGN.md` for tokens and UI rules and `AGENTS.md` for the agent workflow. In short:
