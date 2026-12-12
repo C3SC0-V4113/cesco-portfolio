@@ -54,11 +54,11 @@ const navItems = [
             href={alternates?.[target] ?? alternatePath(Astro.url.pathname, target)}
             hreflang={target}
             lang={target}
-            aria-label={t.languageNames[target]}
             aria-current={target === locale ? 'true' : undefined}
             class="inline-flex min-h-7 min-w-8 items-center justify-center rounded-full px-2 text-muted-foreground uppercase transition-colors duration-150 ease-out hover:text-foreground aria-[current=true]:bg-muted aria-[current=true]:text-foreground max-xs:aria-[current=true]:hidden"
           >
-            {target}
+            <span aria-hidden="true">{target}</span>
+            <span class="sr-only">{t.languageNames[target]}</span>
           </a>
         ))}
       </span>
