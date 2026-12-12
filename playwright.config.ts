@@ -21,10 +21,11 @@ export default defineConfig({
       name: 'firefox',
       use: { ...devices['Desktop Firefox'] },
       // Tests that crash Playwright's Firefox build itself (not the site); each
-      // tagged test explains why.
-      grepInvert: /@no-firefox/,
+      // tagged test explains why. `@chromium-only` suites check things that do
+      // not depend on the engine (axe matrix, head tags) and run once.
+      grepInvert: /@no-firefox|@chromium-only/,
     },
-    { name: 'webkit', use: { ...devices['Desktop Safari'] } },
+    { name: 'webkit', use: { ...devices['Desktop Safari'] }, grepInvert: /@chromium-only/ },
   ],
   webServer: {
     // Test the production build, served by the Cloudflare adapter preview.
