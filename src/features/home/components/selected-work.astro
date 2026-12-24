@@ -34,7 +34,10 @@ const featured = (await getProjects(locale)).filter((project) => project.data.fe
         </span>
       </span>
     </h2>
-    <a href={localizedPath('work', locale)} class={cn(buttonVariants({ variant: 'link' }), 'px-0')}>
+    <a
+      href={localizedPath('work', locale)}
+      class={cn(buttonVariants({ variant: 'link', size: 'touch' }), 'px-0')}
+    >
       {t.home.work.allLink}
       <span
         aria-hidden="true"

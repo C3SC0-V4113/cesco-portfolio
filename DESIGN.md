@@ -100,8 +100,9 @@ Put `class="dark"` on the section and style it with the normal tokens
 (`<section class="dark bg-background text-foreground">`): `.dark` redeclares every variable and the
 `dark:` variant matches descendants, so the band is dark in both themes and buttons, borders and
 muted text re-resolve inside it. In the dark theme a band therefore matches the page; separate it
-with `border-border` or spacing. The sketch's navy dark-theme band (`#070e28`) is not reproduced;
-if the owner wants it back, it is the one token worth adding (`--stage`).
+with `border-border` or spacing (the home how band uses `border-y border-border`). The sketch's navy
+dark-theme band (`#070e28`) is not reproduced; if the owner wants it back, it is the one token worth
+adding (`--stage`).
 
 **Normalization** (sketch value → token used):
 
@@ -287,8 +288,10 @@ line box.
 - `<html>` carries `data-smooth-scroll` while Lenis runs (a state hook for tests and styles).
 - Page-specific motion that finds its own data-attribute hooks and is a no-op without them is added
   to `initializers` in `page-motion.ts` (the home mark and how band, the work deck and the case
-  chapters nav are), so it shares this
-  lifecycle and is built before the pending guard is released; the components need no `<script>`.
+  chapters nav are), so it shares this lifecycle and is built before the pending guard is
+  released; the components need no `<script>`.
+  By design these helpers ship on every page (a few kB in the site-motion bundle) in exchange for
+  one lifecycle; they find no hooks elsewhere and return at once.
   Each such hook gets an entry in `scripts/check-built-scripts.mjs`, which fails the build when a
   page has the hook but not its code. A component `<script>` (importing a typed function from
   `src/lib/motion/` and calling it) is only for motion that needs a separate bundle.
@@ -304,9 +307,9 @@ ClientRouter navigation. While it is set, `global.css` hides entrance targets
 (`[data-motion="enter"]`, `[data-motion="hero"]`, `[data-motion-lede]`) so they never flash in
 place before animating. Page motion removes it once built and cancels the bootstrap's safety
 timeout, which otherwise removes it if the motion bundle never runs. This rule stays in
-`global.css` because it keys off `<html>` and applies to every page; `home-hero.css` adds the
-home's `[data-hero-mark]` and `[data-stage-glow]` to it, and the work deck's
-`[data-deck-enter]` wrappers carry `in-data-motion-pending:invisible` in their markup. Without
+`global.css` because it keys off `<html>` and applies to every page. A view-specific target joins
+the hold in its own markup with `in-data-motion-pending:invisible` (the home's `[data-hero-mark]`
+and `[data-stage-glow]`, the work deck's `[data-deck-enter]`), not with a new CSS rule. Without
 JavaScript the attribute is never set.
 
 ### Case chapters

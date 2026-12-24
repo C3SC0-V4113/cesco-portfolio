@@ -16,6 +16,7 @@ test.describe('with reduced motion', () => {
     await expect(page.locator('html')).not.toHaveAttribute(PENDING);
     await expect(headline(page)).toBeVisible();
     await expect(page.locator('[data-motion-lede]')).toBeVisible();
+    await expect(page.locator('[data-hero-mark]')).toBeVisible();
     // No smoothing: initSmoothScroll marks <html> only while Lenis runs.
     await expect(page.locator('html')).not.toHaveAttribute(SMOOTH);
   });
@@ -30,17 +31,35 @@ test.describe('without JavaScript', () => {
     await expect(page.locator('html')).not.toHaveAttribute(PENDING);
     await expect(headline(page)).toBeVisible();
     await expect(page.locator('[data-motion-lede]')).toBeVisible();
+    await expect(page.locator('[data-hero-mark]')).toBeVisible();
   });
 });
 
 test.describe('with motion allowed', () => {
   test.use({ reducedMotion: 'no-preference' });
 
+  test('holds the home mark and glow hidden while motion is pending', async ({ page }) => {
+    await page.goto('/');
+    const mark = page.locator('[data-hero-mark]');
+    const glow = page.locator('[data-stage-glow]');
+    await expect(mark).toBeVisible();
+
+    await page.locator('html').evaluate((html) => html.setAttribute('data-motion-pending', ''));
+    await expect(mark).toHaveCSS('visibility', 'hidden');
+    await expect(glow).toHaveCSS('visibility', 'hidden');
+
+    await page.locator('html').evaluate((html) => html.removeAttribute('data-motion-pending'));
+    await expect(mark).toBeVisible();
+    await expect(glow).toHaveCSS('visibility', 'visible');
+  });
+
   test('plays the entrance and releases the pending guard', async ({ page }) => {
     await page.goto('/');
 
     await expect(page.locator('html')).not.toHaveAttribute(PENDING);
     await expect(headline(page)).toBeVisible();
+    // The mark holds with the headline and is released with it.
+    await expect(page.locator('[data-hero-mark]')).toBeVisible();
     await expect(page.locator('html')).toHaveAttribute(SMOOTH);
     // GSAP drove every headline line (it leaves its inline transform behind)
     // and each one ends back at rest inside its mask. Section headings further
