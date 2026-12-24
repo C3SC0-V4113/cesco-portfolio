@@ -39,6 +39,7 @@ describe('smooth scroll', () => {
     expect(lenis.on).toHaveBeenCalledWith('scroll', motionMock.ScrollTrigger.update);
     expect(motionMock.gsap.ticker.add).toHaveBeenCalledOnce();
     expect(motionMock.gsap.ticker.lagSmoothing).toHaveBeenCalledWith(0);
+    expect(document.documentElement.hasAttribute('data-smooth-scroll')).toBe(true);
   });
 
   it('tears Lenis down and can start again', () => {
@@ -46,6 +47,7 @@ describe('smooth scroll', () => {
     destroySmoothScroll();
 
     expect(lenis.destroy).toHaveBeenCalledOnce();
+    expect(document.documentElement.hasAttribute('data-smooth-scroll')).toBe(false);
     expect(motionMock.gsap.ticker.remove).toHaveBeenCalledWith(
       motionMock.gsap.ticker.add.mock.calls[0]?.[0]
     );

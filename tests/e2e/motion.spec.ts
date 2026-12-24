@@ -1,6 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 
 const PENDING = 'data-motion-pending';
+const SMOOTH = 'data-smooth-scroll';
 
 function headline(page: Page) {
   return page.getByRole('heading', { level: 1 });
@@ -15,8 +16,8 @@ test.describe('with reduced motion', () => {
     await expect(page.locator('html')).not.toHaveAttribute(PENDING);
     await expect(headline(page)).toBeVisible();
     await expect(page.locator('[data-motion-lede]')).toBeVisible();
-    // No smoothing: Lenis marks <html> with its class only when it runs.
-    await expect(page.locator('html')).not.toHaveClass(/\blenis\b/);
+    // No smoothing: initSmoothScroll marks <html> only while Lenis runs.
+    await expect(page.locator('html')).not.toHaveAttribute(SMOOTH);
   });
 });
 
@@ -40,7 +41,7 @@ test.describe('with motion allowed', () => {
 
     await expect(page.locator('html')).not.toHaveAttribute(PENDING);
     await expect(headline(page)).toBeVisible();
-    await expect(page.locator('html')).toHaveClass(/\blenis\b/);
+    await expect(page.locator('html')).toHaveAttribute(SMOOTH);
     // GSAP drove every line (it leaves its inline transform behind) and each
     // one ends back at rest inside its mask.
     for (const line of await page.locator('[data-mask-inner]').all()) {
@@ -52,11 +53,11 @@ test.describe('with motion allowed', () => {
 
   test('drops smoothing and motion when the preference switches to reduce', async ({ page }) => {
     await page.goto('/');
-    await expect(page.locator('html')).toHaveClass(/\blenis\b/);
+    await expect(page.locator('html')).toHaveAttribute(SMOOTH);
 
     await page.emulateMedia({ reducedMotion: 'reduce' });
 
-    await expect(page.locator('html')).not.toHaveClass(/\blenis\b/);
+    await expect(page.locator('html')).not.toHaveAttribute(SMOOTH);
     for (const line of await page.locator('[data-mask-inner]').all()) {
       await expect(line).toHaveCSS('transform', 'none');
     }
@@ -85,7 +86,7 @@ test.describe('with motion allowed', () => {
     await expect(headline(page)).toHaveText(/Sites and systems/);
     await expect(headline(page)).toBeVisible();
     await expect(page.locator('html')).not.toHaveAttribute(PENDING);
-    await expect(page.locator('html')).toHaveClass(/\blenis\b/);
+    await expect(page.locator('html')).toHaveAttribute(SMOOTH);
 
     await page
       .getByRole('group', { name: 'Language' })
