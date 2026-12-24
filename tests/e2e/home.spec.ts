@@ -94,9 +94,10 @@ test.describe('header navigation', () => {
     const cta = await nav.getByRole('link', { name: 'Empezar un proyecto' }).boundingBox();
     const toggle = await nav.getByRole('button', { name: /Cambiar a tema/ }).boundingBox();
 
-    expect(cta?.height).toBe(44);
-    expect(toggle?.height).toBe(44);
-    expect(toggle?.width).toBe(44);
+    // Firefox reports sub-pixel sizes (44.00006), so compare to the nearest pixel.
+    expect(cta?.height).toBeCloseTo(44, 0);
+    expect(toggle?.height).toBeCloseTo(44, 0);
+    expect(toggle?.width).toBeCloseTo(44, 0);
   });
 
   test('keeps only the essentials on a phone', async ({ page }) => {
