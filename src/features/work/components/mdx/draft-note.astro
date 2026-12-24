@@ -12,7 +12,7 @@ const t = messages[getLocale(Astro.currentLocale)].project;
 {import.meta.env.DEV && (
   <span
     data-draft-note
-    class="inline-flex rounded-sm bg-draft px-1.5 py-px align-middle font-mono text-label font-normal tracking-normal text-draft-foreground uppercase"
+    class="inline-flex rounded-sm bg-foreground px-1.5 py-px align-middle font-mono text-xs font-normal tracking-wider text-background uppercase"
   >
     {t.draft}
   </span>

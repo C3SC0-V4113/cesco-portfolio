@@ -18,15 +18,24 @@ The UI/UX source of truth for cescovalle.com, Francisco Valle's portfolio. Token
 - **Tailwind first, CSS second.** Style with Tailwind utilities on the semantic tokens below and
   with shadcn `cva` variants. No custom or BEM classes, no per-component `<style>` blocks, no inline
   `style=""`, no raw palette colours, no arbitrary values outside the theme scale.
-- **What Tailwind cannot express** (preserve-3d, `@keyframes`, view-transition pseudo-elements,
-  `animation-timeline`, complex masks) goes into `src/styles/global.css` as a Tailwind 4 `@utility`
-  or inside `@layer components`, selected by a **data attribute**, never by a new class name.
+- **What Tailwind cannot express** (positioned gradients, `@keyframes`, view-transition
+  pseudo-elements, `animation-timeline`, complex masks) goes into CSS inside `@layer components`,
+  selected by a **data attribute**, never by a new class name. CSS for one component or view lives
+  next to it and is imported only by it (e.g. `src/features/home/components/home-hero.css`), so it
+  ships with that page; `src/styles/global.css` holds only the theme and rules that apply to every
+  page. Tailwind 4 covers 3D (`transform-3d`, `perspective-*`, `rotate-x-*`, `translate-z-*`),
+  gradients (`bg-linear-*`, `bg-radial`) and filters, so check for a utility first.
 - **Data attributes are the hooks** for TypeScript, GSAP and tests (`data-motion`, `data-theme-toggle`,
   `data-nav-link`, …). Never use classes as JS or test hooks. State is an attribute (`data-state`,
   `data-active`, `aria-current`, `aria-pressed`) styled with `data-[…]:` and `aria-[…]:` variants.
   Tests prefer roles and accessible names; `data-testid` is the last resort.
 - **Astro first.** `.astro` components for static UI. React islands only for real behaviour
-  (theme toggle, the start wizard). Motion is never React.
+  (the start wizard). Motion is never React. The theme toggle is an Astro `<button>` wired by
+  `initThemeToggle()` from `src/lib/theme.ts`.
+- **TypeScript in `.ts` files.** A component `<script>` only imports from a `.ts` module and calls
+  it. The only exceptions are the blocking `is:inline` head bootstraps that must run before first
+  paint: the theme in `src/components/common/theme-script.astro` and the motion hold in
+  `src/components/common/motion-script.astro`. Keep them minimal.
 - **English code.** Identifiers, file names, comments, tests and commits are in English. UI copy
   lives in `src/i18n/messages.ts` (`en` must satisfy the shape of `es`) or in MDX content.
 - **Placement.** `src/components/ui` is vendored shadcn (install with the CLI, do not hand-edit),
@@ -35,280 +44,293 @@ The UI/UX source of truth for cescovalle.com, Francisco Valle's portfolio. Token
 
 ## Colour tokens
 
-Use the Tailwind utility (`bg-…`, `text-…`, `border-…`). Sketch names are in brackets.
+The palette is shadcn's own token set, written in oklch, with the sketch's values normalized onto
+it: cool neutrals on one hue (270) and one cobalt accent (268). Use the Tailwind utility
+(`bg-…`, `text-…`, `border-…`); never a raw colour. Add a token only when no shadcn token can
+carry the meaning, and justify it here.
 
-| Utility suffix       | Role                                      | Light     | Dark      |
-| -------------------- | ----------------------------------------- | --------- | --------- |
-| `background`         | Page background [bg]                      | `#fafbff` | `#0f1014` |
-| `foreground`         | Body text [text]                          | `#16181d` | `#eaedf2` |
-| `card`, `popover`    | Raised surfaces                           | `#fafbff` | `#0f1014` |
-| `surface-subtle`     | Subtle band background [bg-subtle]        | `#f5f7fa` | `#16171b` |
-| `muted`, `secondary` | Component background [bg-comp]            | `#eeeff3` | `#1f2024` |
-| `accent`             | Hover background [bg-hover]               | `#e6e7eb` | `#26282c` |
-| `muted-foreground`   | Secondary text, meta [text-2]             | `#5c5d60` | `#bbbec3` |
-| `border`             | Separators [sep]                          | `#d4d6d9` | `#37393e` |
-| `input`              | Control borders [border]                  | `#c4c6c9` | `#46484c` |
-| `border-strong`      | Hovered control borders [border-strong]   | `#97989b` | `#67696e` |
-| `primary`, `ring`    | Cobalt accent fill, focus ring [acc]      | `#2f4bdb` | `#3d5bc6` |
-| `primary-hover`      | Accent fill hover [acc-hover]             | `#273fc7` | `#334db0` |
-| `primary-foreground` | Text on accent [on-acc]                   | `#ffffff` | `#ffffff` |
-| `accent-text`        | Accent-coloured text and links [acc-text] | `#2c46ce` | `#99b5ff` |
-| `accent-subtle`      | Accent tint background [acc-subtle]       | `#e8efff` | `#0f1b49` |
-| `accent-muted`       | Stronger accent tint [acc-comp]           | `#dde7ff` | `#132257` |
-| `accent-border`      | Accent outline [acc-border]               | `#adc4ff` | `#293f8f` |
-| `success`            | Positive state, availability dot [pass]   | `#157337` | `#97cda1` |
-| `success-subtle`     | Positive tint [pass-subtle]               | `#e7f4e9` | `#13261a` |
-| `destructive`        | Errors [fail]                             | `#ac2624` | `#ffa196` |
-| `destructive-subtle` | Error tint [fail-subtle]                  | `#ffebe8` | `#3a1714` |
-| `draft`              | Draft badge background (dev only)         | `#fbf0dc` | `#3a2a0a` |
-| `draft-foreground`   | Draft badge text                          | `#6b4300` | `#f5cf8a` |
+| Token                             | Role                                         | Light                    | Dark                     |
+| --------------------------------- | -------------------------------------------- | ------------------------ | ------------------------ |
+| `background`, `card`              | Page and card background                     | `oklch(0.988 0.005 270)` | `oklch(0.174 0.008 270)` |
+| `popover`                         | Floating surfaces                            | `oklch(0.988 0.005 270)` | `oklch(0.205 0.008 270)` |
+| `foreground` (and `*-foreground`) | Body text                                    | `oklch(0.21 0.01 270)`   | `oklch(0.945 0.007 270)` |
+| `muted`, `secondary`              | Component and subtle band background         | `oklch(0.953 0.005 270)` | `oklch(0.244 0.008 270)` |
+| `accent`                          | Hover background                             | `oklch(0.928 0.005 270)` | `oklch(0.276 0.008 270)` |
+| `muted-foreground`                | Secondary text, meta                         | `oklch(0.478 0.005 270)` | `oklch(0.8 0.008 270)`   |
+| `border`                          | Separators                                   | `oklch(0.875 0.005 270)` | `oklch(0.345 0.009 270)` |
+| `input`                           | Control borders (3:1 against the background) | `oklch(0.65 0.005 270)`  | `oklch(0.52 0.008 270)`  |
+| `primary`, `ring`                 | Cobalt fill, accent text and links, focus    | `oklch(0.48 0.22 268)`   | `oklch(0.7 0.15 268)`    |
+| `primary-foreground`              | Text on a primary fill                       | `oklch(1 0 0)`           | `oklch(0.2 0.06 268)`    |
+| `destructive`                     | Errors                                       | `oklch(0.49 0.17 27)`    | `oklch(0.8 0.114 27)`    |
+| `success`                         | Availability dot, positive state             | `oklch(0.49 0.125 150)`  | `oklch(0.8 0.084 150)`   |
+| `chart-*`, `sidebar-*`            | shadcn defaults, kept for shadcn components  | see `global.css`         | see `global.css`         |
 
-**Stage** tokens paint the full-bleed dark bands (hero, how-I-work band, timeline, next case). They
-stay dark in both themes:
+`success` is the only token shadcn does not ship: the availability eyebrow needs a positive colour
+that is neither the accent nor destructive. Tints use opacity on these tokens (`bg-primary/10`,
+`ring-success/20`, `bg-destructive/10`), hovers use shadcn's `hover:bg-primary/80`, elevation uses
+Tailwind's `shadow-*`.
 
-| Utility suffix       | Role                     | Light                       | Dark                      |
-| -------------------- | ------------------------ | --------------------------- | ------------------------- |
-| `stage`              | Band background          | `#0f1014`                   | `#070e28`                 |
-| `stage-foreground`   | Band text                | `#f3f5fa`                   | `#f3f5fa`                 |
-| `stage-muted`        | Band secondary text      | `#bbbec3`                   | `#bbbec3`                 |
-| `stage-accent`       | Band accent text         | `#99b5ff`                   | `#99b5ff`                 |
-| `stage-border`       | Band separators          | `#2d2f33`                   | `#182865`                 |
-| `stage-button`       | Button on a band         | `#26282c`                   | `#132257`                 |
-| `stage-button-hover` | Button hover on a band   | `#37393e`                   | `#1f3277`                 |
-| `stage-glow`         | Glow behind band content | `oklch(0.55 0.2 268 / .55)` | `oklch(0.6 0.2 268 / .5)` |
-| `stage-success`      | Availability dot on band | `#97cda1`                   | `#97cda1`                 |
-| `stage-success-ring` | Ring around that dot     | `oklch(0.6 0.12 150 / .3)`  | same                      |
+**Contrast** (measured from the token pairs, WCAG 2 ratio):
 
-The cobalt CTA band's light button uses `on-primary` (`#ffffff`), `on-primary-foreground`
-(`#111f63`) and `on-primary-hover` (`#e8efff`), the same in both themes. The 3D `//` mark on the
-home stage paints with `--stage-mark`, `--stage-mark-back`, `--stage-mark-front-from/-to`,
-`--stage-mark-highlight` and `--stage-mark-floor`; they are only read by the `[data-layer]` and
-`[data-mark-floor]` rules in `global.css`, so they have no utility.
+| Pair                                       | Light     | Dark       |
+| ------------------------------------------ | --------- | ---------- |
+| `foreground` on `background`               | 17.1      | 16.2       |
+| `muted-foreground` on `background`/`muted` | 6.4 / 5.8 | 10.2 / 8.7 |
+| `primary` as text on `background`/`muted`  | 6.8 / 6.1 | 7.0 / 6.0  |
+| `primary-foreground` on `primary`          | 7.0       | 6.7        |
+| `primary-foreground` on `primary/80` hover | 4.6       | 4.6        |
+| `ring` against `background`                | 6.8       | 7.0        |
+| `input` against `background`               | 3.1       | 3.5        |
+| Button focus outline (`touch` sizes)       | 6.8       | 7.0        |
+| shadcn `ring-ring/50` focus halo alone     | 2.3       | 2.6        |
+| `success` / `destructive` on `background`  | 5.7 / 6.6 | 10.5 / 9.7 |
 
-Other tokens: `shadow-surface` (the sketch shadow, heavier in dark), `shadow-deck` (floating
-screenshots: work deck cards, case shots), `rounded-md` 8px,
-`rounded-lg` 12px, `rounded-sm` 6px, `ease-out` = `cubic-bezier(0.23, 1, 0.32, 1)`, breakpoint
-`xs` = 30rem, `cards` = 56rem (case cards go two-up), `split` = 60rem (two-column hero and how
-band, same threshold as `data-speed` parallax), alongside Tailwind's `sm` 40rem, `md` 48rem and
-`lg` 64rem. `perspective-mark` (900px) is the depth of the hero's 3D mark. Chart and sidebar
-tokens stay defined for shadcn components.
+Buttons set `outline-none` in their base class, so the global `:focus-visible` outline never
+reaches them and shadcn's `ring-ring/50` halo is below the 3:1 a focus indicator needs. The
+`touch` and `icon-touch` sizes therefore add a solid 2px `ring` outline offset by 2px, measured
+against the page background; use them for every primary control. Smaller shadcn sizes keep the
+halo plus their solid 1px `border-ring`.
 
-**Surfaces.** Put `data-surface="stage"` on dark bands and `data-surface="accent"` on the cobalt
-band: links inside them get a `stage-accent` or white focus outline, since the cobalt ring
-disappears there.
+Because cobalt passes 4.5:1 as text in both themes, there is no separate accent-text token. In dark
+the fill is a lighter cobalt with dark text: white on any cobalt light enough to read as text on
+the dark background fails 4.5:1.
+
+**Dark bands** (the sketch's "stage": hero, how-I-work band, timeline, next case) are not tokens.
+Put `class="dark"` on the section and style it with the normal tokens
+(`<section class="dark bg-background text-foreground">`): `.dark` redeclares every variable and the
+`dark:` variant matches descendants, so the band is dark in both themes and buttons, borders and
+muted text re-resolve inside it. In the dark theme a band therefore matches the page; separate it
+with `border-border` or spacing (the home how band uses `border-y border-border`). The sketch's navy
+dark-theme band (`#070e28`) is not reproduced; if the owner wants it back, it is the one token worth
+adding (`--stage`).
+
+**Normalization** (sketch value → token used):
+
+| Sketch                                                         | Token                                                                                          |
+| -------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| `bg` / `text` / `text-2`                                       | `background` / `foreground` / `muted-foreground`                                               |
+| `bg-subtle` `#f5f7fa`, `bg-comp` `#eeeff3`                     | `muted` (and `secondary`)                                                                      |
+| `bg-hover` `#e6e7eb`                                           | `accent`                                                                                       |
+| `sep` `#d4d6d9`                                                | `border`                                                                                       |
+| `border` `#c4c6c9`, `border-strong` `#97989b`                  | `input` (darkened to reach 3:1)                                                                |
+| `acc` `#2f4bdb`, `acc-text` `#2c46ce`                          | `primary` (light)                                                                              |
+| dark `acc` `#3d5bc6`, dark `acc-text` `#99b5ff`                | `primary` (dark, `oklch(0.7 0.15 268)`)                                                        |
+| `acc-hover`                                                    | `hover:bg-primary/80` (button default)                                                         |
+| `acc-subtle`, `acc-comp`, `acc-border`                         | `primary/10`, `primary/20`, `primary/40`                                                       |
+| `pass`, `pass-subtle`                                          | `success`, `success/20`                                                                        |
+| `fail`, `fail-subtle`                                          | `destructive`, `destructive/10`                                                                |
+| `shadow`                                                       | `shadow-md`                                                                                    |
+| `stage-*`                                                      | a `class="dark"` subtree                                                                       |
+| radius md 8px / lg 12px                                        | `--radius: 0.625rem`: `rounded-md` 8px, `rounded-lg` 10px                                      |
+| breakpoint `30rem`                                             | `sm` (40rem)                                                                                   |
+| `0.9375rem` controls / `1.0625rem` wordmark / `1.1875rem` lede | `text-sm` / `text-lg` / `text-lg`                                                              |
+| `0.75rem` eyebrow, tracking `0.05em`                           | `text-xs tracking-wider`                                                                       |
+| body line-height 1.6                                           | Tailwind's `text-base` (1.5); `leading-relaxed` for long prose                                 |
+| display line-height 0.95–1.02                                  | `leading-none`                                                                                 |
+| display tracking −0.04/−0.05em, section −0.03em                | `tracking-tighter`, `tracking-tight`                                                           |
+| fluid `clamp()` display sizes                                  | responsive steps, e.g. `text-4xl sm:text-5xl md:text-6xl lg:text-7xl` (hero: 3 lines at 375px) |
+| Barlow tracking `0.06em`                                       | `tracking-wider`                                                                               |
+| breakpoints `56rem` (cards two-up), `60rem` (two-column split) | `md` (48rem), `lg` (64rem)                                                                     |
+| how band h2 `clamp(2rem…3.25rem)`, −0.035em                    | `text-3xl md:text-4xl lg:text-5xl leading-none tracking-tight`                                 |
+| how step h3 `clamp(1.5rem…2.125rem)`, case card title 1.25rem  | `text-2xl lg:text-3xl leading-tight`, `text-xl leading-snug` (both `tracking-tight`)           |
+| step body `1.0625rem`/1.6, card summary `0.9375rem`            | `text-lg leading-relaxed`, `text-sm`                                                           |
+| how band number `clamp(5rem, 9vw, 8.5rem)`                     | `text-8xl leading-none tracking-tighter`                                                       |
+| decorative `//` `clamp(14rem…32rem)` / `clamp(10rem…20rem)`    | `text-9xl` scaled up (`scale-175 md:scale-250 lg:scale-300`, CTA `scale-125…250`)              |
+| 3D mark faces `#c5d5ff→#4461be`, sides `#293f8f`, back         | `from-foreground to-primary`, `bg-primary brightness-50`, `bg-primary-foreground` (dark scope) |
+| 3D mark perspective `900px`                                    | `perspective-midrange` (800px)                                                                 |
+| `stage-glow`, `stage-success`                                  | `primary` at 50% in `home-hero.css`, `success` with `ring-success/20`                          |
+
+Other tokens: radii are shadcn's `--radius` with `calc(var(--radius) * factor)` derivatives
+(`sm` 0.6, `md` 0.8, `lg` 1, `xl` 1.4, `2xl` 1.8, `3xl` 2.2, `4xl` 2.6). `ease-out` is overridden to
+`cubic-bezier(0.23, 1, 0.32, 1)`, a stronger ease-out than Tailwind's default, for UI transitions
+and motion. Breakpoints are Tailwind's defaults.
 
 ## Typography
 
-- **Sans:** Geist for everything by default. Body is `text-base` (1rem / 1.6), antialiased.
-  Headings use `text-wrap: balance`, paragraphs `text-wrap: pretty` (set in the base layer).
+- **Sans:** Geist for everything by default (`font-sans`, antialiased). Headings use
+  `text-wrap: balance`, paragraphs `text-wrap: pretty` (set in the base layer).
 - **Mono:** Geist Mono (`font-mono`) only for eyebrows, tags and meta.
-- **Display:** Barlow Condensed 600 (`font-display`, `tracking-display`, uppercase) only for the
-  "Cesco" link to Checkpoint.
+- **Display:** Barlow Condensed 600 (`font-display font-semibold tracking-wider uppercase`) only for
+  the "Cesco" link to Checkpoint.
+- **Scale:** Tailwind's defaults; no custom text, leading or tracking tokens. Roles:
 
-| Utility                | Size                                      | Line height | Tracking | Use                                |
-| ---------------------- | ----------------------------------------- | ----------- | -------- | ---------------------------------- |
-| `text-display-hero`    | `clamp(2.75rem, 5.2vw + 0.5rem, 5.25rem)` | 0.98        | -0.04em  | Home hero h1 (600)                 |
-| `text-display-about`   | `clamp(2.75rem, 6vw + 0.5rem, 6rem)`      | 0.95        | -0.05em  | About hero h1 (600)                |
-| `text-display-page`    | `clamp(2.5rem, 5vw + 0.5rem, 5rem)`       | 1           | -0.045em | Work, How I work h1                |
-| `text-display-cta`     | `clamp(2.25rem, 4vw + 1rem, 4rem)`        | 1.02        | -0.04em  | Closing CTA h2, max 14ch           |
-| `text-display-case`    | `clamp(2.25rem, 4.5vw + 0.5rem, 4rem)`    | 1.02        | -0.04em  | Case study h1, max 16ch            |
-| `text-heading-section` | `clamp(1.75rem, 2vw + 1rem, 2.5rem)`      | 1.1         | -0.03em  | Section h2 (600)                   |
-| `text-lede`            | 1.1875rem                                 | 1.55        |          | Lede, `muted-foreground`, ~46–56ch |
-| `text-wordmark`        | 1.0625rem                                 | 1.4         | -0.01em  | Header wordmark (600)              |
-| `text-control`         | 0.9375rem                                 | 1.6         |          | Nav links and buttons              |
-| `text-eyebrow`         | 0.75rem                                   | 1.4         | 0.05em   | Mono uppercase eyebrow             |
-| `text-heading-band`    | `clamp(2rem, 3vw + 1rem, 3.25rem)`        | 1.05        | -0.035em | How band h2 (600), max 14ch        |
-| `text-heading-step`    | `clamp(1.5rem, 1.5vw + 1rem, 2.125rem)`   | 1.15        | -0.025em | How band step h3 (600)             |
-| `text-heading-card`    | 1.25rem                                   | 1.3         | -0.015em | Case card title (600)              |
-| `text-body-lg`         | 1.0625rem                                 | 1.6         |          | How band step body                 |
-| `text-display-number`  | `clamp(5rem, 9vw, 8.5rem)`                | 1           | -0.05em  | How band step number (600)         |
-| `text-heading-chapter` | 1.75rem                                   | 1.15        | -0.025em | Case chapter h2 (600)              |
-| `text-display-next`    | `clamp(2rem, 4vw + 0.5rem, 3.5rem)`       | 1.05        | -0.035em | Next-case band project name (600)  |
-| `text-metric`          | 1.75rem                                   | 1.2         |          | Case metrics figures (600)         |
-| `text-meta`            | 0.8125rem                                 | 1.5         |          | Project count, captions            |
-| `text-label`           | 0.6875rem                                 | 1.4         | 0.05em   | Mono uppercase fact/compare labels |
-| `text-code`            | 0.8125rem                                 | 1.65        |          | Case code excerpts (mono)          |
-| `text-deco-band`       | `clamp(14rem, 34vw, 32rem)`               | 1           | -0.08em  | Decorative `//` behind a band      |
-| `text-deco-cta`        | `clamp(10rem, 22vw, 20rem)`               | 1           | -0.08em  | Decorative `//` on the CTA band    |
+| Role                       | Classes                                                                                        |
+| -------------------------- | ---------------------------------------------------------------------------------------------- |
+| Hero / page display h1     | `text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-semibold leading-none tracking-tighter`     |
+| Case / closing CTA heading | `text-4xl md:text-5xl lg:text-6xl font-semibold leading-none tracking-tighter`, `max-w-[16ch]` |
+| Section h2                 | `text-3xl md:text-4xl font-semibold leading-tight tracking-tight`                              |
+| Lede                       | `text-lg text-muted-foreground`, `max-w-[52ch]`                                                |
+| Body                       | `text-base`                                                                                    |
+| Wordmark                   | `text-lg font-semibold`                                                                        |
+| Nav links, buttons         | `text-sm`                                                                                      |
+| Eyebrow                    | `font-mono text-xs tracking-wider uppercase text-muted-foreground`                             |
 
 ## Components
 
 - **shadcn first.** Reach for a shadcn primitive before custom markup; install with
   `pnpm dlx shadcn@latest add <name>`.
 - **Variants over `className`.** Pass `variant` and `size`; only layout classes (`ms-auto`, `w-full`)
-  go in `className`. When the design needs a new look, add a `cva` variant rather than restyling.
+  go in `className`. Add a `cva` variant or size only when an existing one plus layout classes
+  cannot express the design.
 - **Icons:** lucide, `aria-hidden="true"`, with an accessible name on the control that holds them.
 - **Chrome:** the header has the wordmark (`Francisco Valle` + mono accent `//`), section links with
   `aria-current="page"` (hidden below `md`), the language switch (links to the translated route,
-  current one `aria-current="true"`, only the other locale shown below `xs`), the theme toggle
+  current one `aria-current="true"`, only the other locale shown below `sm`), the theme toggle
   (Light/Dark, label names the action) and the "Start a project" CTA (omitted on the Start page).
   The footer has the year, GitHub, LinkedIn/CV when configured in `src/config/site.ts`, and "Cesco".
+- **Buttons** (`src/components/ui/button.tsx`, vendored shadcn): use the shadcn variants as they
+  are (`default` is the cobalt CTA). The only additions are two sizes, justified by the 44px target
+  for primary controls:
+  - `size="touch"`: 44px tall, 16px inline padding, 2px focus outline (header CTA, primary
+    controls in content).
+  - `size="icon-touch"`: 44px square icon button (theme toggle).
+  - Anything else is an existing variant and size plus layout classes. Add a `cva` variant only
+    when that cannot express the design.
+  - On a dark band (`class="dark"`) the variants re-resolve: `default` is the light cobalt CTA,
+    `secondary` the quiet dark button, and their focus ring is the band's `ring`. No stage
+    variants are needed.
+  - On the cobalt CTA band the action is `secondary` (near-white in light, dark in dark: both read
+    against the band). The band sets `[--ring:var(--primary-foreground)]`, so the `touch` focus
+    outline is white (light) or navy (dark) instead of a cobalt that would vanish on the cobalt.
+  - Text links with an arrow (`Ver todo el trabajo →`) are `variant="link"` with `px-0` merged by
+    `cn()` (so the text lines up with the column). The arrow is
+    `<span aria-hidden="true" class="transition-transform duration-150 ease-out group-hover/button:translate-x-0.75 motion-reduce:group-hover/button:translate-x-0">→</span>`:
+    it nudges 3px on hover (Tailwind's `hover:` only matches hover-capable pointers) and never
+    under reduced motion.
+  - Not added, and why: the sketch's `stage` button is `secondary` inside the dark band, `line` is
+    `outline`, `on-accent` is `secondary` on the cobalt band with the rescoped ring, `link-arrow`
+    and `link-arrow-stage` are `link` plus the arrow above, the `inline` size is the default size
+    with `px-0`, and the press scale is shadcn's own `active` translate.
+- **Home hero** (`src/features/home/components/home-hero.astro`): a `class="dark"` stage with the
+  availability eyebrow, the three-line display h1 (last line `text-primary`), the lede, the CTAs
+  and the 3D mark (`hero-mark.astro`: two bars of seven slanted layers 3px apart, built from
+  Tailwind 3D utilities). Its glow and 64px grid are positioned gradients with a mask, so they live
+  in `home-hero.css`, imported only by the hero.
+- **How band** (`how-band.astro`): a `class="dark"` section with a sticky aside (eyebrow, h2, the
+  big step number at `lg`, the link) and four steps on a rail. Without motion every step reads at
+  full strength and the number stays hidden.
 - **Case card** (`src/components/common/case-card.astro`): media box, title (a stretched link, so
   the whole card is clickable while the name stays the title), mono stack line, labels with an
   accent dot ("Proyecto propio", "En desarrollo") and a summary. Media goes in the `media` slot;
   without it a neutral `bg-muted` box shows the project name. `featured` widens the media to 16/6
-  (16/10 below `cards`). Hover lifts the media 3px, zooms it to 1.03 and shows a "Ver caso →" pill
-  (also on keyboard focus); no transforms under reduced motion.
-- **Case card media** gets `transitionName` (`case-media-<slug>`), shared with the case page
-  screenshot so the media morphs into it on navigation (520ms `ease-out`, grouped by the
-  `case-media` view-transition class on `[data-case-media]`/`[data-case-shot]`), while the page
-  itself crossfades in 260ms; motion allowed only.
+  (16/10 below `md`). Hover lifts the media 3px, zooms it to 1.03 and shows a "Ver caso →" pill
+  (also on keyboard focus); no transforms under reduced motion. Its `transitionName`
+  (`case-media-<slug>`) is shared with the case screenshot, so the media morphs into it on
+  navigation (see View transitions).
 - **Work and case pages** (`src/features/work/components`): the work hero with the deck fan
   (`work-deck.astro`), the grid of every project, and the case page (breadcrumb, hero with the
-  facts `dl`, the stage screenshot band, chapters with a sticky nav at `lg`, and the next-case band,
-  or the CTA band when there is no other case). Screenshots follow the theme through
-  `project-media.astro` (`coverDark`, `srcDark`).
+  facts `dl`, the `class="dark"` screenshot band, chapters with a sticky nav at `lg`, and the
+  `class="dark"` next-case band, or the CTA band when there is no other case).
+- **Project screenshots** (`project-media.astro`) follow the site theme through `coverDark` and
+  `srcDark`. They key off `<html>` (`[html.dark_&]:`), not `dark:`, so inside a dark band they still
+  show the capture of the theme the visitor chose.
 - **Case MDX components** (`src/features/work/components/mdx`), passed to `<Content components>`,
-  so case MDX uses them without imports: `<Chapter n={1} title="…" draft>` (anchor `#ch-<n>`;
-  the nav is read from these tags), `<Decisions items>`, `<CodeExcerpt label code>` (focusable,
-  scrolls; comments `muted-foreground`, keywords `accent-text`), `<Compare items>`,
-  `<Metrics label items caption>`, `<Gallery shots label>` (styled for the stage band) and
-  `<DraftNote />`, an inline `draft` badge rendered only by the dev server; `astro build` warns
-  with every case section listed in a project's `draft` frontmatter instead.
+  so case MDX uses them without imports: `<Chapter n={1} title="…" draft>` (anchor `#ch-<n>`; the
+  nav is read from these tags), `<Decisions items>`, `<CodeExcerpt label code>` (focusable, scrolls;
+  comments `muted-foreground`, keywords `primary`), `<Compare items>`, `<Metrics label items caption>`,
+  `<Gallery shots label>` and `<DraftNote />`, an inverted (`bg-foreground text-background`) badge
+  rendered only by the dev server; `astro build` warns with every case section listed in a
+  project's `draft` frontmatter instead.
 - **CTA band** (`src/components/common/cta-band.astro`): the cobalt closing band with `id`,
   `heading`, `body`, `href` and `action` props; every page ends with one.
-- **Buttons** (`src/components/ui/button.tsx`; add variants and sizes, never change existing ones):
-  - `variant="primary"`: cobalt fill, hover on `primary-hover`, `active` scale .97 (none under
-    reduced motion). Use it for site CTAs instead of shadcn's `default`. Inside
-    `data-surface="stage"` its focus ring and border switch to `stage-accent`, since the cobalt
-    ring is invisible on a dark band.
-  - `size="cta"`: 40px tall, 18px inline padding, `text-control`, `rounded-md` (header CTA).
-  - `size="touch"`: the same at 44px, for primary controls in page content.
-  - `size="icon-cta"`: 40px square icon button that lines up with the CTA (theme toggle).
-  - `variant="stage"`: `stage-button` fill and `stage-foreground` text for dark stage bands,
-    focus ring on `stage-accent`.
-  - `variant="on-accent"`: white fill with deep cobalt text (`on-primary`,
-    `on-primary-foreground`, hover `on-primary-hover`) for the cobalt CTA band; white focus ring.
-  - `variant="line"`: transparent with an `input` border, `border-strong` on hover.
-  - `variant="link-arrow"` / `variant="link-arrow-stage"` with `size="inline"`: a text link in
-    `accent-text` (or `stage-accent` on a band), weight 500, no padding. Put the trailing arrow in
-    `<span data-arrow aria-hidden="true">→</span>`; it slides 3px on hover (fine pointers only,
-    never under reduced motion).
-  - `size="inline"`: no height or padding, 24px minimum target, `text-control`.
-  - Every press-able variant above scales to .97 on `active`, except under reduced motion.
 
 ## Motion
 
-### Language
+Motion is calm and structural: headlines rise out of masks, sections arrive once, dark stages tuck
+away and cobalt bands open as you scroll. It never blocks reading or input. GSAP (with
+ScrollTrigger) animates, Lenis smooths wheel scrolling on GSAP's ticker, and Astro's
+`<ClientRouter />` handles page transitions.
 
-Motion is calm and structural: headlines rise out of masks, sections arrive once, dark stages
-tuck away and cobalt bands open as you scroll. It explains hierarchy and never blocks reading or
-input. GSAP (with ScrollTrigger) animates, Lenis smooths wheel scrolling on GSAP's ticker, and
-Astro's `<ClientRouter />` handles page transitions.
-
-- Animate only `transform`, `opacity`, `clip-path` and `border-radius`, on wrapper elements.
-  Containers scale whole; they are never cropped.
-- Entrances use `power4.out` (lines) and `power3.out` (lists); scroll-scrubbed motion uses
-  `ease: 'none'`, because the scrollbar is the clock. Small UI transitions stay on the CSS
-  `ease-out` token at 150–200ms.
-- Hover motion runs only where hovering exists: Tailwind's `hover:` variant already applies only
-  under `(hover: hover)`, so CSS hover effects need nothing more. Add `canHover()` to
-  `src/lib/motion/core.ts` the first time a GSAP hover effect needs it.
-
-### Tokens
-
-| Motion                       | Values                                                                |
-| ---------------------------- | --------------------------------------------------------------------- |
-| Entrance lines               | `yPercent: 110 → 0`, 0.9s, stagger 0.08, `power4.out`                 |
-| Entrance lede                | `y: 14, opacity: 0 → rest`, 0.6s, overlaps the lines by 0.6s          |
-| Section heading reveal       | `yPercent: 105 → 0`, 0.8s, stagger 0.08, `power4.out`, at `top 90%`¹  |
-| List rise                    | `y: 28 → 0`, 0.7s, stagger 0.08, `power3.out`, at `top 85%`¹          |
-| Stage tuck (scrubbed)        | `scale 1 → 0.94`, corners `0 → 28px`, origin bottom                   |
-| Band open (scrubbed)         | `scale 0.9 → 1`, corners `28px → 0`, origin top, ends at 35% from top |
-| `data-speed` parallax        | `y: ±speed × 220px`, only at ≥60rem                                   |
-| `data-parallax` / `-media`   | `yPercent: ±8` / `±2.5`                                               |
-| Lenis                        | `{ lerp: 0.14, smoothWheel: true }`                                   |
-| Pending guard safety timeout | 1.5s                                                                  |
-
-¹ Clamped to just before the end of the page, so a reveal in the last screen still plays.
+- Animate only `transform`, `opacity`, `clip-path` and `border-radius`. Containers scale whole;
+  they are never cropped.
+- Entrances ease out and stay under a second; scrubbed motion uses `ease: 'none'`, because the
+  scrollbar is the clock. CSS UI transitions use the `ease-out` token at 150–200ms. Exact values
+  live in the helpers and their unit tests.
+- Hover motion runs only on a fine pointer (add `canHover()` to `src/lib/motion/core.ts` with the
+  first hover effect).
 
 ### Data-attribute API
 
-Markup opts in with attributes; `PageMotion` (in the base layout) finds them on every page.
+Markup opts in with attributes; the helpers in `src/lib/motion/` find them on every page.
 
-| Attribute                       | On                                     | Effect                                        |
-| ------------------------------- | -------------------------------------- | --------------------------------------------- |
-| `data-motion="enter"`           | A page headline                        | Its mask lines rise on page load              |
-| `data-motion="hero"`            | The home hero headline                 | Same entrance as `enter`                      |
-| `data-motion-lede`              | The lede under an entrance headline    | Fades up after the lines                      |
-| `data-mask` + `data-mask-inner` | Each headline line and its inner span  | The clip and the moving line (see below)      |
-| `data-motion="reveal"`          | A section heading with mask lines      | Lines rise once when it scrolls into view     |
-| `data-motion="rise"`            | A list                                 | Its children rise once, in turn               |
-| `data-speed="0.12"`             | An element (trigger: its parent)       | Scrubbed vertical parallax, wide screens only |
-| `data-parallax`                 | An image layer (trigger: its parent)   | Scrubbed `yPercent` parallax                  |
-| `data-parallax-media`           | Media inside a card box, scaled 1.06   | Subtle scrubbed parallax inside the box       |
-| `data-scroll="tuck"`            | The home stage wrapper                 | Shrinks and rounds while it scrolls away      |
-| `data-stage-light`              | Glow layer inside the tucked stage     | Drifts up-left and dims with the tuck         |
-| `data-mark-turn`                | 3D mark wrapper inside the stage       | Turns `rotationY: 48` with the tuck           |
-| `data-scroll="open"`            | Cobalt CTA bands, case screenshot band | Opens from a rounded card to full bleed       |
+| Attribute                                                     | Effect                                                                     |
+| ------------------------------------------------------------- | -------------------------------------------------------------------------- |
+| `data-motion="enter"` / `"hero"`                              | Headline lines (`data-mask-inner`) rise on page load                       |
+| `data-motion-lede`                                            | The lede under an entrance headline fades up after it                      |
+| `data-motion="reveal"`                                        | A section heading's lines rise once when it scrolls into view              |
+| `data-motion="rise"`                                          | A list's children rise once, in turn                                       |
+| `data-speed="0.12"`                                           | Scrubbed parallax scaled by the speed (trigger: parent), wide screens only |
+| `data-parallax` / `data-parallax-media`                       | Scrubbed parallax of an image layer / subtler, of media in a box           |
+| `data-scroll="tuck"` (+ `data-stage-light`, `data-mark-turn`) | The home stage shrinks and rounds as it scrolls away                       |
+| `data-scroll="open"`                                          | A band opens from a rounded card to full bleed                             |
+| `data-stage-glow`                                             | The home glow swells in once                                               |
+| `data-hero-mark` (+ `data-mark-intro`)                        | The 3D mark fades in and turns into its resting pose                       |
+| `data-how` (+ `data-how-step`, `data-how-number-track`)       | How band: gets `data-live`; the step at the active line gets `data-active` |
+| `data-how-rail-fill`                                          | The how band rail fills with the scroll                                    |
+| `data-deck` (+ `data-deck-card`, `data-deck-enter`)           | Work deck: inner wrappers deal in on load, outer ones fan out scrubbed     |
+| `data-chapters` (+ `data-chapter-link`)                       | Case nav: `aria-current="true"` on the chapter being read; click scrolls   |
 
-Work and case hooks, driven by view modules through `mountMotion`:
-
-| Attribute                | On                                 | Effect                                                         |
-| ------------------------ | ---------------------------------- | -------------------------------------------------------------- |
-| `data-deck`              | The work hero deck (`aria-hidden`) | `initWorkDeck` root                                            |
-| `data-deck-card="1"…"3"` | Each card's outer wrapper          | Rests in the CSS fan; fans out scrubbed as the hero leaves     |
-| `data-deck-enter`        | Each card's inner wrapper          | Deals in on load; hidden by the pending guard                  |
-| `data-chapters`          | The case chapters nav              | `initCaseChapters` root (runs under reduced motion too)        |
-| `data-chapter-link`      | Each chapter link                  | `aria-current="true"` on the chapter being read; click scrolls |
-| `data-chapter`           | Each chapter `<section id="ch-n">` | Observed with `rootMargin: 0px 0px -60% 0px`                   |
-
-The chapter being read is the last one, in document order, that intersects the top 40% of the
-viewport: the chapter whose heading most recently crossed that line. A click scrolls through Lenis
-when it runs (instantly otherwise), focuses the section and updates the hash.
-
-Home-only hooks, driven by view modules rather than `PageMotion`:
-
-| Attribute                 | On                                   | Effect                                                        |
-| ------------------------- | ------------------------------------ | ------------------------------------------------------------- |
-| `data-stage-glow`         | Inner glow inside `data-stage-light` | Swells in once (`opacity 0, scale .7`, 1.4s) — `initHeroMark` |
-| `data-hero-mark`          | The 3D mark's `<figure>`             | Fades in once (1.1s); hidden by the pending guard             |
-| `data-mark-intro`         | Wrapper inside `data-mark-turn`      | Turns in from `(12deg, -52deg)` to rest (1.1s)                |
-| `data-layer="0"`…`"6"`    | The seven layers of each mark bar    | Depth (`-3px` each) and paint, from `global.css`              |
-| `data-how`                | The home how band                    | `initHomeHow` root; gets `data-live` while motion runs        |
-| `data-how-step`           | Each step `<li>`                     | Gets `data-active` when it crosses 62% of the viewport        |
-| `data-how-number(-track)` | The big 01–04 number and its track   | Shown only at `split` with `data-live`; slides to the step    |
-| `data-how-rail-fill`      | The rail's fill                      | `scaleY 0 → 1` scrubbed across the list                       |
-
-The intro animates the inner wrappers (`data-stage-glow`, `data-mark-intro`) while the tuck
-animates the outer ones (`data-stage-light`, `data-mark-turn`), so the two never write the same
-properties. Opacity is never set on a `preserve-3d` element, which would flatten the mark.
-
-A headline line is
-`<span data-mask class="mask-line"><span data-mask-inner class="block">…</span></span>`.
-`mask-line` is the one motion utility in `global.css`: it clips the line and keeps descenders
-inside the clip without changing the line box.
+A headline line is a Tailwind mask around the moving span:
+`<span class="block overflow-hidden pb-2 -mb-2"><span data-mask-inner class="block">…</span></span>`.
+The padding and matching negative margin keep descenders inside the clip without changing the
+line box.
 
 ### Lifecycle
 
-- Helpers live in `src/lib/motion/` (`initEnter`, `initReveal`, `initParallax`,
-  `initScrollShape`), each taking a root and returning a teardown that reverts its tweens and kills
-  its ScrollTriggers (`withScrollTrigger` wraps them in a GSAP context).
-- `src/components/common/page-motion.astro` builds them on `astro:page-load`, reverts them on
-  `astro:before-swap`, and rebuilds when `prefers-reduced-motion` changes.
-- `src/components/common/smooth-scroll.astro` starts Lenis on `astro:page-load` (then refreshes
-  ScrollTrigger), destroys it on `astro:before-swap`, and syncs the scroll offset on
-  `astro:after-swap`. It renders after `PageMotion` so its refresh measures built triggers.
-- Page-specific motion (the work deck, the How I work steps, timelines) follows the same pattern:
-  an Astro `<script>` calls `mountMotion(init…)` (`src/lib/motion/lifecycle.ts`) with a typed
-  `init…()` from `src/lib/motion/`. `mountMotion` builds on `astro:page-load`, reverts on
-  `astro:before-swap` and rebuilds on a reduced-motion change; `init` returns a no-op when its
-  hooks are not on the page. The home uses it for `initHeroMark` and `initHomeHow`.
+- Each helper (`initEnter`, `initReveal`, `initParallax`, `initScrollShape`, and the home's
+  `initHeroMark` and `initHomeHow`, the work deck's `initWorkDeck` and the case's
+  `initCaseChapters`) takes a root and returns a teardown that reverts its tweens and
+  kills its ScrollTriggers. `buildPageMotion()` in `src/lib/motion/page-motion.ts` runs them all.
+- `mountSiteMotion()` in `src/lib/motion/site-motion.ts`, called from
+  `src/components/common/site-motion.astro`, builds them and then starts Lenis on
+  `astro:page-load`, reverts both on `astro:before-swap`, syncs the scroll offset on
+  `astro:after-swap`, and rebuilds when `prefers-reduced-motion` changes.
+- `<html>` carries `data-smooth-scroll` while Lenis runs (a state hook for tests and styles).
+- Page-specific motion that finds its own data-attribute hooks and is a no-op without them is added
+  to `initializers` in `page-motion.ts` (the home mark and how band, the work deck and the case
+  chapters nav are), so it shares this lifecycle and is built before the pending guard is
+  released; the components need no `<script>`.
+  By design these helpers ship on every page (a few kB in the site-motion bundle) in exchange for
+  one lifecycle; they find no hooks elsewhere and return at once.
+  Each such hook gets an entry in `scripts/check-built-scripts.mjs`, which fails the build when a
+  page has the hook but not its code. A component `<script>` (importing a typed function from
+  `src/lib/motion/` and calling it) is only for motion that needs a separate bundle.
+- The intro animates the inner wrappers (`data-stage-glow`, `data-mark-intro`) while the tuck
+  animates the outer ones (`data-stage-light`, `data-mark-turn`), so the two never write the same
+  properties. Opacity is never set on a `transform-3d` element, which would flatten the mark.
 
 ### Hidden-before-animate guard
 
-An inline head script sets `data-motion-pending` on `<html>` only when scripting runs and motion
-is allowed (also on the incoming document of each ClientRouter navigation). While it is set,
-`global.css` hides `[data-motion="enter"]`, `[data-motion="hero"]` and `[data-motion-lede]`.
-`PageMotion` removes it right after building the entrance, and a 1.5s timeout removes it if the
-motion bundle never runs. Without JavaScript the attribute is never set.
+`motion-script.astro` sets `data-motion-pending` on `<html>` before the first paint, only when
+scripting runs and motion is allowed; `site-motion.ts` sets it on the incoming page of each
+ClientRouter navigation. While it is set, `global.css` hides entrance targets
+(`[data-motion="enter"]`, `[data-motion="hero"]`, `[data-motion-lede]`) so they never flash in
+place before animating. Page motion removes it once built and cancels the bootstrap's safety
+timeout, which otherwise removes it if the motion bundle never runs. This rule stays in
+`global.css` because it keys off `<html>` and applies to every page. A view-specific target joins
+the hold in its own markup with `in-data-motion-pending:invisible` (the home's `[data-hero-mark]`
+and `[data-stage-glow]`, the work deck's `[data-deck-enter]`), not with a new CSS rule. Without
+JavaScript the attribute is never set.
 
-### Reduced-motion contract
+### Case chapters
 
-`prefers-reduced-motion: reduce` means no Lenis, no GSAP timelines, no scrubs and no pending guard.
-The default DOM and CSS are the final state, so everything is visible and in place. Switching the
-preference while a page is open reverts every tween (or builds them) without a reload. Astro's
-ClientRouter skips its transition animations under reduced motion.
+The chapter being read is the last chapter, in document order, that intersects the top 40% of the
+viewport. A chapter link click scrolls through Lenis when it runs (instantly otherwise), focuses
+the section and updates the hash. The chapters nav is state, not decoration, so it also runs under
+reduced motion.
+
+### View transitions
+
+Every navigation crossfades the page in 260ms. A case card's media and the case screenshot share a
+`transition:name`; the `case-media` view-transition class (on `[data-case-media]` and
+`[data-case-shot]`) slows that morph to 520ms with `ease-out`. These rules sit in `global.css`
+because view-transition pseudo-elements belong to the document, not to a component.
+
+### Reduced motion
+
+`prefers-reduced-motion: reduce` means no Lenis, no GSAP timelines, no scrubs and no pending guard:
+the default DOM and CSS are the final state. Switching the preference on an open page reverts (or
+builds) every tween without a reload. ClientRouter skips its transition animations too.
 
 ## Lint Enforcement
 

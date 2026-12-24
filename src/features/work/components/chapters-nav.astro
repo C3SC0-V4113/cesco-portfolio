@@ -24,7 +24,7 @@ const { label, chapters } = Astro.props;
         <a
           href={`#${chapter.id}`}
           data-chapter-link
-          class="grid grid-cols-[28px_1fr] items-baseline rounded-sm px-2 py-1.5 text-control text-muted-foreground transition-colors duration-150 ease-out hover:text-foreground aria-[current=true]:bg-muted aria-[current=true]:text-foreground"
+          class="grid grid-cols-[28px_1fr] items-baseline rounded-sm px-2 py-1.5 text-sm text-muted-foreground transition-colors duration-150 ease-out hover:text-foreground aria-[current=true]:bg-muted aria-[current=true]:text-foreground"
         >
           <span class="font-mono text-xs">{chapter.number}</span>
           {chapter.title}
@@ -33,10 +33,3 @@ const { label, chapters } = Astro.props;
     ))}
   </ol>
 </nav>
-
-<script>
-  import { initCaseChapters } from '@/lib/motion/case-chapters';
-  import { mountMotion } from '@/lib/motion/lifecycle';
-
-  mountMotion(initCaseChapters);
-</script>

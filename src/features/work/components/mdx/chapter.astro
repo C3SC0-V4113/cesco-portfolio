@@ -26,10 +26,13 @@ const headingId = `${id}-title`;
   tabindex="-1"
   class="grid max-w-[68ch] scroll-mt-20 content-start gap-4 pb-12 focus:outline-none"
 >
-  <span aria-hidden="true" class="font-mono text-xs text-accent-text">
+  <span aria-hidden="true" class="font-mono text-xs text-primary">
     {chapterNumber(n)}
   </span>
-  <h2 id={headingId} class="flex flex-wrap items-center gap-x-3 gap-y-1 text-heading-chapter">
+  <h2
+    id={headingId}
+    class="flex flex-wrap items-center gap-x-3 gap-y-1 text-3xl leading-tight font-semibold tracking-tight"
+  >
     {title}
     {draft && <DraftNote />}
   </h2>
