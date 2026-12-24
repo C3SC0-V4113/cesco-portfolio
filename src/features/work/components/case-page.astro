@@ -36,8 +36,8 @@ const mdxComponents = { Chapter, Decisions, CodeExcerpt, Compare, Metrics, Galle
 ---
 
 <div class="mx-auto w-full max-w-300 px-4 md:px-8">
-  <nav aria-label={t.project.breadcrumbLabel} class="pt-7 text-sm text-muted-foreground">
-    <ol class="flex flex-wrap gap-2">
+  <nav aria-label={t.project.breadcrumbLabel} class="pt-4 text-sm text-muted-foreground">
+    <ol class="flex flex-wrap items-center gap-x-2">
       <li class="flex items-center gap-2">
         <a
           href={localizedPath('work', locale)}
@@ -47,7 +47,7 @@ const mdxComponents = { Chapter, Decisions, CodeExcerpt, Compare, Metrics, Galle
         </a>
         <span aria-hidden="true">/</span>
       </li>
-      <li>
+      <li class="flex min-h-11 items-center">
         <span aria-current="page" class="text-foreground">
           {data.title}
         </span>
