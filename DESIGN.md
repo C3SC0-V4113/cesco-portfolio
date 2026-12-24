@@ -29,8 +29,9 @@ The UI/UX source of truth for cescovalle.com, Francisco Valle's portfolio. Token
   (the start wizard). Motion is never React. The theme toggle is an Astro `<button>` wired by
   `initThemeToggle()` from `src/lib/theme.ts`.
 - **TypeScript in `.ts` files.** A component `<script>` only imports from a `.ts` module and calls
-  it. The one exception is the blocking `is:inline` theme bootstrap in
-  `src/components/common/theme-script.astro`, which must run before first paint.
+  it. The only exceptions are the blocking `is:inline` head bootstraps that must run before first
+  paint: the theme in `src/components/common/theme-script.astro` and the motion hold in
+  `src/components/common/motion-script.astro`. Keep them minimal.
 - **English code.** Identifiers, file names, comments, tests and commits are in English. UI copy
   lives in `src/i18n/messages.ts` (`en` must satisfy the shape of `es`) or in MDX content.
 - **Placement.** `src/components/ui` is vendored shadcn (install with the CLI, do not hand-edit),
@@ -164,90 +165,65 @@ and motion. Breakpoints are Tailwind's defaults.
 
 ## Motion
 
-### Language
+Motion is calm and structural: headlines rise out of masks, sections arrive once, dark stages tuck
+away and cobalt bands open as you scroll. It never blocks reading or input. GSAP (with
+ScrollTrigger) animates, Lenis smooths wheel scrolling on GSAP's ticker, and Astro's
+`<ClientRouter />` handles page transitions.
 
-Motion is calm and structural: headlines rise out of masks, sections arrive once, dark stages
-tuck away and cobalt bands open as you scroll. It explains hierarchy and never blocks reading or
-input. GSAP (with ScrollTrigger) animates, Lenis smooths wheel scrolling on GSAP's ticker, and
-Astro's `<ClientRouter />` handles page transitions.
-
-- Animate only `transform`, `opacity`, `clip-path` and `border-radius`, on wrapper elements.
-  Containers scale whole; they are never cropped.
-- Entrances use `power4.out` (lines) and `power3.out` (lists); scroll-scrubbed motion uses
-  `ease: 'none'`, because the scrollbar is the clock. Small UI transitions stay on the CSS
-  `ease-out` token at 150–200ms.
+- Animate only `transform`, `opacity`, `clip-path` and `border-radius`. Containers scale whole;
+  they are never cropped.
+- Entrances ease out (`power4.out` lines, `power3.out` lists, under 1s, stagger 0.08); scrubbed
+  motion uses `ease: 'none'`, because the scrollbar is the clock. CSS UI transitions use the
+  `ease-out` token at 150–200ms. Exact values live in the helpers and their unit tests.
 - Hover motion runs only on a fine pointer (add `canHover()` to `src/lib/motion/core.ts` with the
   first hover effect).
 
-### Tokens
-
-| Motion                       | Values                                                                |
-| ---------------------------- | --------------------------------------------------------------------- |
-| Entrance lines               | `yPercent: 110 → 0`, 0.9s, stagger 0.08, `power4.out`                 |
-| Entrance lede                | `y: 14, opacity: 0 → rest`, 0.6s, overlaps the lines by 0.6s          |
-| Section heading reveal       | `yPercent: 105 → 0`, 0.8s, stagger 0.08, `power4.out`, at `top 90%`¹  |
-| List rise                    | `y: 28 → 0`, 0.7s, stagger 0.08, `power3.out`, at `top 85%`¹          |
-| Stage tuck (scrubbed)        | `scale 1 → 0.94`, corners `0 → 28px`, origin bottom                   |
-| Band open (scrubbed)         | `scale 0.9 → 1`, corners `28px → 0`, origin top, ends at 35% from top |
-| `data-speed` parallax        | `y: ±speed × 220px`, only at ≥60rem                                   |
-| `data-parallax` / `-media`   | `yPercent: ±8` / `±2.5`                                               |
-| Lenis                        | `{ lerp: 0.14, smoothWheel: true }`                                   |
-| Pending guard safety timeout | 1.5s                                                                  |
-
-¹ Clamped to just before the end of the page, so a reveal in the last screen still plays.
-
 ### Data-attribute API
 
-Markup opts in with attributes; `PageMotion` (in the base layout) finds them on every page.
+Markup opts in with attributes; the helpers in `src/lib/motion/` find them on every page.
 
-| Attribute                       | On                                     | Effect                                        |
-| ------------------------------- | -------------------------------------- | --------------------------------------------- |
-| `data-motion="enter"`           | A page headline                        | Its mask lines rise on page load              |
-| `data-motion="hero"`            | The home hero headline                 | Same entrance as `enter`                      |
-| `data-motion-lede`              | The lede under an entrance headline    | Fades up after the lines                      |
-| `data-mask` + `data-mask-inner` | Each headline line and its inner span  | The clip and the moving line (see below)      |
-| `data-motion="reveal"`          | A section heading with mask lines      | Lines rise once when it scrolls into view     |
-| `data-motion="rise"`            | A list                                 | Its children rise once, in turn               |
-| `data-speed="0.12"`             | An element (trigger: its parent)       | Scrubbed vertical parallax, wide screens only |
-| `data-parallax`                 | An image layer (trigger: its parent)   | Scrubbed `yPercent` parallax                  |
-| `data-parallax-media`           | Media inside a card box, scaled 1.06   | Subtle scrubbed parallax inside the box       |
-| `data-scroll="tuck"`            | The home stage wrapper                 | Shrinks and rounds while it scrolls away      |
-| `data-stage-light`              | Glow layer inside the tucked stage     | Drifts up-left and dims with the tuck         |
-| `data-mark-turn`                | 3D mark wrapper inside the stage       | Turns `rotationY: 48` with the tuck           |
-| `data-scroll="open"`            | Cobalt CTA bands, case screenshot band | Opens from a rounded card to full bleed       |
+| Attribute                                                     | Effect                                                         |
+| ------------------------------------------------------------- | -------------------------------------------------------------- |
+| `data-motion="enter"` / `"hero"`                              | Headline lines (`data-mask-inner`) rise on page load           |
+| `data-motion-lede`                                            | The lede under an entrance headline fades up after it          |
+| `data-motion="reveal"`                                        | A section heading's lines rise once when it scrolls into view  |
+| `data-motion="rise"`                                          | A list's children rise once, in turn                           |
+| `data-speed="0.12"`                                           | Scrubbed parallax of `speed × 220px` (trigger: parent), ≥60rem |
+| `data-parallax` / `data-parallax-media`                       | Scrubbed `yPercent` parallax (±8 / ±2.5) of an image layer     |
+| `data-scroll="tuck"` (+ `data-stage-light`, `data-mark-turn`) | The home stage shrinks and rounds as it scrolls away           |
+| `data-scroll="open"`                                          | A band opens from a rounded card to full bleed                 |
 
-A headline line is
-`<span data-mask class="mask-line"><span data-mask-inner class="block">…</span></span>`.
-`mask-line` is the one motion utility in `global.css`: it clips the line and keeps descenders
-inside the clip without changing the line box.
+A headline line is a Tailwind mask around the moving span:
+`<span class="block overflow-hidden pb-2 -mb-2"><span data-mask-inner class="block">…</span></span>`.
+The padding and matching negative margin keep descenders inside the clip without changing the
+line box.
 
 ### Lifecycle
 
-- Helpers live in `src/lib/motion/` (`initEnter`, `initReveal`, `initParallax`,
-  `initScrollShape`), each taking a root and returning a teardown that reverts its tweens and kills
-  its ScrollTriggers (`withScrollTrigger` wraps them in a GSAP context).
-- `src/components/common/page-motion.astro` builds them on `astro:page-load`, reverts them on
-  `astro:before-swap`, and rebuilds when `prefers-reduced-motion` changes.
-- `src/components/common/smooth-scroll.astro` starts Lenis on `astro:page-load` (then refreshes
-  ScrollTrigger), destroys it on `astro:before-swap`, and syncs the scroll offset on
-  `astro:after-swap`. It renders after `PageMotion` so its refresh measures built triggers.
-- Page-specific motion (the work deck, the How I work steps, timelines) follows the same pattern:
-  an Astro `<script>` calling a typed `init…()` from `src/lib/motion/`.
+- Each helper (`initEnter`, `initReveal`, `initParallax`, `initScrollShape`) takes a root and
+  returns a teardown that reverts its tweens and kills its ScrollTriggers.
+- `mountSiteMotion()` in `src/lib/motion/site-motion.ts`, called from
+  `src/components/common/site-motion.astro`, builds them and then starts Lenis on
+  `astro:page-load`, reverts both on `astro:before-swap`, syncs the scroll offset on
+  `astro:after-swap`, and rebuilds when `prefers-reduced-motion` changes.
+- Page-specific motion follows the same pattern: a component `<script>` that imports a typed
+  function from `src/lib/motion/` and calls it.
 
 ### Hidden-before-animate guard
 
-An inline head script sets `data-motion-pending` on `<html>` only when scripting runs and motion
-is allowed (also on the incoming document of each ClientRouter navigation). While it is set,
-`global.css` hides `[data-motion="enter"]`, `[data-motion="hero"]` and `[data-motion-lede]`.
-`PageMotion` removes it right after building the entrance, and a 1.5s timeout removes it if the
-motion bundle never runs. Without JavaScript the attribute is never set.
+`motion-script.astro` sets `data-motion-pending` on `<html>` before the first paint, only when
+scripting runs and motion is allowed; `site-motion.ts` sets it on the incoming page of each
+ClientRouter navigation. While it is set, `global.css` hides entrance targets
+(`[data-motion="enter"]`, `[data-motion="hero"]`, `[data-motion-lede]`) so they never flash in
+place before animating. Page motion removes it once built, and a 1.5s timeout removes it if the
+motion bundle never runs. This rule stays in `global.css` because it keys off `<html>` and applies
+to every page. Without JavaScript the attribute is never set.
 
-### Reduced-motion contract
+### Reduced motion
 
-`prefers-reduced-motion: reduce` means no Lenis, no GSAP timelines, no scrubs and no pending guard.
-The default DOM and CSS are the final state, so everything is visible and in place. Switching the
-preference while a page is open reverts every tween (or builds them) without a reload. Astro's
-ClientRouter skips its transition animations under reduced motion.
+`prefers-reduced-motion: reduce` means no Lenis, no GSAP timelines, no scrubs and no pending guard:
+the default DOM and CSS are the final state. Switching the preference on an open page reverts (or
+builds) every tween without a reload. ClientRouter skips its transition animations too.
 
 ## Lint Enforcement
 
