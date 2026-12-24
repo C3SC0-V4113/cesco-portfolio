@@ -37,6 +37,17 @@ const requiredModules = [
     needle: 'lenis-smooth',
     source: 'Lenis, started by initSmoothScroll() in src/lib/motion/smooth-scroll.ts',
   },
+  // Home view motion, built by mountSiteMotion() through buildPageMotion().
+  {
+    hook: 'data-hero-mark',
+    needle: '[data-mark-intro]',
+    source: 'initHeroMark() in src/lib/motion/hero-mark.ts',
+  },
+  {
+    hook: 'data-how',
+    needle: '[data-how-step]',
+    source: 'initHomeHow() in src/lib/motion/home-how.ts',
+  },
 ];
 
 const clientDir = process.argv[2] ?? 'dist/client';
