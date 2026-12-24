@@ -4,6 +4,8 @@ import HeroMark from '@/features/home/components/hero-mark.astro';
 import { messages, type Locale } from '@/i18n/messages';
 import { localizedPath } from '@/i18n/routes';
 
+import './home-hero.css';
+
 interface Props {
   locale: Locale;
 }
@@ -13,53 +15,47 @@ const t = messages[locale];
 const lastLine = t.home.titleLines.length - 1;
 ---
 
-<div
-  data-scroll="tuck"
-  data-surface="stage"
-  class="relative isolate overflow-hidden bg-stage text-stage-foreground"
->
+<div data-scroll="tuck" class="dark relative isolate overflow-hidden bg-background text-foreground">
   <div data-stage-light aria-hidden="true" class="pointer-events-none absolute -inset-[15%] -z-10">
     <div data-stage-glow class="absolute inset-0"></div>
   </div>
   <div class="mx-auto w-full max-w-300 px-4 md:px-8">
     <section
       aria-labelledby="home-hero-title"
-      class="grid items-center gap-8 pt-18 pb-22 split:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)] split:pt-28 split:pb-32"
+      class="grid items-center gap-8 pt-18 pb-22 lg:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)] lg:pt-28 lg:pb-32"
     >
       <div>
-        <p class="flex items-center gap-2.5 font-mono text-eyebrow text-stage-muted uppercase">
+        <p class="flex items-center gap-2.5 font-mono text-xs tracking-wider text-muted-foreground uppercase">
           <span
             aria-hidden="true"
-            class="size-2 shrink-0 rounded-full bg-stage-success ring-3 ring-stage-success-ring"
+            class="size-2 shrink-0 rounded-full bg-success ring-3 ring-success/20"
           ></span>
           {t.home.availability}
         </p>
-        <h1 id="home-hero-title" data-motion="hero" class="mt-5 mb-6 text-display-hero">
+        <h1
+          id="home-hero-title"
+          data-motion="hero"
+          class="mt-5 mb-6 text-4xl leading-none font-semibold tracking-tighter sm:text-5xl md:text-6xl lg:text-7xl"
+        >
           {t.home.titleLines.map((line, index) => (
-            <span data-mask class="mask-line">
-              <span
-                data-mask-inner
-                class:list={['block', index === lastLine && 'text-stage-accent']}
-              >
+            <span class="-mb-2 block overflow-hidden pb-2">
+              <span data-mask-inner class:list={['block', index === lastLine && 'text-primary']}>
                 {line}
                 {index < lastLine && ' '}
               </span>
             </span>
           ))}
         </h1>
-        <p data-motion-lede class="max-w-[46ch] text-lede text-stage-muted">
+        <p data-motion-lede class="max-w-[46ch] text-lg text-muted-foreground">
           {t.home.lede}
         </p>
         <div class="mt-8 flex flex-wrap gap-3">
-          <a
-            href={localizedPath('start', locale)}
-            class={buttonVariants({ variant: 'primary', size: 'touch' })}
-          >
+          <a href={localizedPath('start', locale)} class={buttonVariants({ size: 'touch' })}>
             {t.chrome.startCta}
           </a>
           <a
             href={localizedPath('work', locale)}
-            class={buttonVariants({ variant: 'stage', size: 'touch' })}
+            class={buttonVariants({ variant: 'secondary', size: 'touch' })}
           >
             {t.home.workCta}
           </a>

@@ -47,7 +47,7 @@ const Heading = headingLevel;
     transition:name={transitionName}
     class:list={[
       'relative overflow-hidden rounded-lg border border-border transition-[translate,border-color] duration-200 ease-out group-hover:-translate-y-0.75 group-hover:border-input motion-reduce:group-hover:translate-y-0',
-      featured ? 'aspect-16/10 cards:aspect-16/6' : 'aspect-video',
+      featured ? 'aspect-16/10 md:aspect-16/6' : 'aspect-video',
     ]}
   >
     <div class="absolute inset-0 transition-[scale] duration-500 ease-out group-hover:scale-103 motion-reduce:group-hover:scale-100">
@@ -61,7 +61,7 @@ const Heading = headingLevel;
           >
             <span>
               {title}
-              <span class="text-accent-text"> //</span>
+              <span class="text-primary"> //</span>
             </span>
           </div>
         )}
@@ -75,7 +75,7 @@ const Heading = headingLevel;
     </span>
   </div>
   <div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-    <Heading class="text-heading-card">
+    <Heading class="text-xl leading-snug font-semibold tracking-tight">
       <a
         href={href}
         class="rounded-sm outline-none after:absolute after:inset-0 after:rounded-lg focus-visible:after:outline-2 focus-visible:after:outline-offset-4 focus-visible:after:outline-ring"
@@ -93,5 +93,5 @@ const Heading = headingLevel;
       </li>
     ))}
   </ul>
-  <p class="text-control text-muted-foreground">{summary}</p>
+  <p class="text-sm text-muted-foreground">{summary}</p>
 </article>

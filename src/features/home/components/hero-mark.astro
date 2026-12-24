@@ -1,40 +1,45 @@
 ---
 /**
- * The 3D `//` mark on the home stage, built from CSS layers (no model). The
- * per-layer depth and paint live in `global.css` (`[data-layer]`); the intro
+ * The 3D `//` mark on the home stage, built from CSS layers (no model). It
+ * renders inside the hero's `class="dark"` scope, so `primary` is the light
+ * cobalt and `primary-foreground` the deep navy in both themes. The intro
  * comes from `initHeroMark`, the scroll turn from the stage tuck.
  */
 const bars = ['left-13', 'left-34'] as const;
-const layers = [6, 5, 4, 3, 2, 1, 0] as const;
+
+// Each bar is a stack of seven slanted layers, 3px apart in depth, drawn back
+// to front: the darkest back face, five sides, then the lit front face.
+const layers = [
+  '-translate-z-4.5 bg-primary-foreground',
+  '-translate-z-3.75 bg-primary brightness-50',
+  '-translate-z-3 bg-primary brightness-50',
+  '-translate-z-2.25 bg-primary brightness-50',
+  '-translate-z-1.5 bg-primary brightness-50',
+  '-translate-z-0.75 bg-primary brightness-50',
+  'bg-linear-160 from-foreground to-primary inset-shadow-2xs inset-shadow-foreground/25',
+] as const;
 ---
 
 <figure
   data-hero-mark
   aria-hidden="true"
-  class="m-0 grid place-items-center perspective-mark max-split:-my-10 split:min-h-75"
+  class="m-0 grid place-items-center perspective-midrange max-lg:-my-10 lg:min-h-75"
 >
   <div data-mark-turn class="transform-3d">
     <div data-mark-intro class="transform-3d">
       <div
         data-mark-scene
-        class="relative size-60 scale-70 rotate-x-8 -rotate-y-18 transition-transform duration-700 ease-out transform-3d motion-reduce:transition-none split:scale-125"
+        class="relative size-60 scale-70 rotate-x-8 -rotate-y-18 transition-transform duration-700 ease-out transform-3d motion-reduce:transition-none lg:scale-125"
       >
         {bars.map((position) => (
           <div class:list={['absolute top-2.5 h-55 w-11.5 transform-3d', position]}>
             {layers.map((layer) => (
-              <span data-layer={layer} class="absolute inset-0 rounded-sm" />
+              <span class:list={['absolute inset-0 -skew-x-22 rounded-sm', layer]} />
             ))}
           </div>
         ))}
-        <span data-mark-floor class="absolute inset-x-2.5 -bottom-9 h-10 rounded-full"></span>
+        <span class="absolute inset-x-2.5 -bottom-9 h-10 rotate-x-80 rounded-full bg-radial from-primary/45 to-transparent to-70%"></span>
       </div>
     </div>
   </div>
 </figure>
-
-<script>
-  import { initHeroMark } from '@/lib/motion/hero-mark';
-  import { mountMotion } from '@/lib/motion/lifecycle';
-
-  mountMotion(initHeroMark);
-</script>
