@@ -58,14 +58,6 @@ const ogImage = new URL(`/og/og-${locale}.png`, site).href;
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <ThemeScript />
-    <script is:inline>
-      // ClientRouter replaces the <html> attributes with the incoming page's,
-      // so the theme is carried onto the new document before it is swapped in.
-      document.addEventListener('astro:before-swap', (event) => {
-        const isDark = document.documentElement.classList.contains('dark');
-        event.newDocument.documentElement.classList.toggle('dark', isDark);
-      });
-    </script>
     <script
       is:inline
       define:vars={{

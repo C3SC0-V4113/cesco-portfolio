@@ -3,7 +3,8 @@
  * Applies the stored or system theme before the first paint. It has to stay a
  * blocking inline script in <head>: anything that waits for a module paints the
  * default theme first and then corrects it, which is the flash it exists to avoid.
- * Everything else about the theme lives in `src/lib/theme.ts`.
+ * Everything else about the theme lives in `src/lib/theme.ts`, including the
+ * module script below that keeps the theme across ClientRouter navigations.
  */
 import { THEME_STORAGE_KEY } from '@/lib/theme';
 ---
@@ -20,4 +21,10 @@ import { THEME_STORAGE_KEY } from '@/lib/theme';
     theme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
   }
   document.documentElement.classList.toggle('dark', theme === 'dark');
+</script>
+
+<script>
+  import { keepThemeAcrossNavigations } from '@/lib/theme';
+
+  keepThemeAcrossNavigations();
 </script>

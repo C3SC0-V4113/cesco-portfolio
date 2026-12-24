@@ -1,6 +1,12 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
-import { THEME_STORAGE_KEY, getCurrentTheme, initThemeToggle, toggleTheme } from '@/lib/theme';
+import {
+  THEME_STORAGE_KEY,
+  getCurrentTheme,
+  initThemeToggle,
+  keepThemeAcrossNavigations,
+  toggleTheme,
+} from '@/lib/theme';
 
 function createToggle(): HTMLButtonElement {
   const button = document.createElement('button');
@@ -47,5 +53,17 @@ describe('theme', () => {
     document.body.click();
 
     expect(getCurrentTheme()).toBe('light');
+  });
+
+  it('carries the current theme onto the incoming page of a client-side navigation', () => {
+    keepThemeAcrossNavigations();
+    keepThemeAcrossNavigations();
+    toggleTheme();
+
+    const incoming = document.implementation.createHTMLDocument();
+    const event = Object.assign(new Event('astro:before-swap'), { newDocument: incoming });
+    document.dispatchEvent(event);
+
+    expect(incoming.documentElement.classList.contains('dark')).toBe(true);
   });
 });
