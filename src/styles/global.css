@@ -165,9 +165,10 @@
   }
 
   /*
-   * Hidden-before-animate guard. The head bootstrap sets data-motion-pending
-   * only when scripting runs and motion is allowed; PageMotion removes it once
-   * the entrance is built (a 1.5s timeout removes it regardless).
+   * Hidden-before-animate guard. motion-script.astro sets data-motion-pending
+   * on <html> before the first paint, only when scripting runs and motion is
+   * allowed; site-motion.ts removes it once the entrance is built. It is global
+   * because it keys off <html> and covers every page's entrance.
    */
   [data-motion-pending] [data-motion='enter'],
   [data-motion-pending] [data-motion='hero'],

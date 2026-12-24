@@ -1,10 +1,10 @@
 ---
 import { ClientRouter } from 'astro:transitions';
 
-import PageMotion from '@/components/common/page-motion.astro';
+import MotionScript from '@/components/common/motion-script.astro';
 import SiteFooter from '@/components/common/site-footer.astro';
 import SiteHeader from '@/components/common/site-header.astro';
-import SmoothScroll from '@/components/common/smooth-scroll.astro';
+import SiteMotion from '@/components/common/site-motion.astro';
 import ThemeScript from '@/components/common/theme-script.astro';
 import { siteConfig } from '@/config/site';
 import { messages } from '@/i18n/messages';
@@ -15,7 +15,6 @@ import {
   type LocaleAlternates,
   type RouteKey,
 } from '@/i18n/routes';
-import { MOTION_PENDING_ATTRIBUTE, REDUCED_MOTION_QUERY } from '@/lib/motion/constants';
 import '@/styles/global.css';
 
 interface Props {
@@ -58,31 +57,7 @@ const ogImage = new URL(`/og/og-${locale}.png`, site).href;
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <ThemeScript />
-    <script
-      is:inline
-      define:vars={{
-        pendingAttribute: MOTION_PENDING_ATTRIBUTE,
-        reducedQuery: REDUCED_MOTION_QUERY,
-      }}
-    >
-      // Hides entrance targets until PageMotion has built their timelines, so
-      // they never flash in their final place first. Only set when scripting
-      // runs and motion is allowed; the timeout shows the page anyway if the
-      // motion bundle never arrives.
-      let safety = 0;
-      function holdUntilMotion(root) {
-        if (window.matchMedia(reducedQuery).matches) return;
-        root.setAttribute(pendingAttribute, '');
-        window.clearTimeout(safety);
-        safety = window.setTimeout(() => {
-          document.documentElement.removeAttribute(pendingAttribute);
-        }, 1500);
-      }
-      holdUntilMotion(document.documentElement);
-      document.addEventListener('astro:before-swap', (event) => {
-        holdUntilMotion(event.newDocument.documentElement);
-      });
-    </script>
+    <MotionScript />
     <title>{title}</title>
     <meta name="description" content={description} />
     <link rel="icon" href="/favicon.ico" sizes="32x32" />
@@ -138,7 +113,6 @@ const ogImage = new URL(`/og/og-${locale}.png`, site).href;
       <slot />
     </main>
     <SiteFooter locale={locale} />
-    <PageMotion />
-    <SmoothScroll />
+    <SiteMotion />
   </body>
 </html>
