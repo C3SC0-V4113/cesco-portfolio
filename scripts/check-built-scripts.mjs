@@ -1,5 +1,7 @@
 // Fails the build when a page references an Astro component script chunk that was
-// not emitted (withastro/astro#17366 dropped such scripts on some 7.2.x builds).
+// not emitted (withastro/astro#17366 dropped such scripts on some 7.2.x builds), or
+// when no page ships a module script at all. Small bundled scripts are inlined by
+// Astro, so zero chunk references is fine as long as module scripts are present.
 // Runs after `astro build`; the client output lives in dist/client.
 import { readdir, readFile } from 'node:fs/promises';
 import { basename, join } from 'node:path';
@@ -21,8 +23,12 @@ const emitted = new Set(
 );
 
 const references = new Map();
+let moduleScripts = 0;
 for (const file of files.filter((path) => /\.(html|js)$/.test(path))) {
   const content = await readFile(file, 'utf8');
+  if (file.endsWith('.html')) {
+    moduleScripts += content.match(/<script[^>]*type="module"/g)?.length ?? 0;
+  }
   for (const [match] of content.matchAll(referencePattern)) {
     const name = basename(match);
     if (!references.has(name)) references.set(name, file);
@@ -31,8 +37,8 @@ for (const file of files.filter((path) => /\.(html|js)$/.test(path))) {
 
 const missing = [...references].filter(([name]) => !emitted.has(name));
 
-if (references.size === 0) {
-  console.error(`check-built-scripts: no component script references found in ${clientDir}.`);
+if (moduleScripts === 0) {
+  console.error(`check-built-scripts: no page in ${clientDir} ships a module script.`);
   process.exit(1);
 }
 
@@ -44,5 +50,5 @@ if (missing.length > 0) {
 }
 
 process.stdout.write(
-  `check-built-scripts: ${references.size} component script chunk(s) present.\n`
+  `check-built-scripts: ${moduleScripts} module script(s), ${references.size} external chunk(s), none missing.\n`
 );
