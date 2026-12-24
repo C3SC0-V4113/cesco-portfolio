@@ -284,9 +284,9 @@ ClientRouter navigation. While it is set, `global.css` hides entrance targets
 (`[data-motion="enter"]`, `[data-motion="hero"]`, `[data-motion-lede]`) so they never flash in
 place before animating. Page motion removes it once built and cancels the bootstrap's safety
 timeout, which otherwise removes it if the motion bundle never runs. This rule stays in
-`global.css` because it keys off `<html>` and applies to every page; `home-hero.css` adds the
-home's `[data-hero-mark]` and `[data-stage-glow]` to it. Without JavaScript the attribute is never
-set.
+`global.css` because it keys off `<html>` and applies to every page. A view-specific target joins
+the hold in its own markup with `in-data-motion-pending:invisible` (the home's `[data-hero-mark]`
+and `[data-stage-glow]`), not with a new CSS rule. Without JavaScript the attribute is never set.
 
 ### Reduced motion
 
