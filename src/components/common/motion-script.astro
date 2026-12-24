@@ -10,6 +10,7 @@
 import {
   MOTION_PENDING_ATTRIBUTE,
   MOTION_PENDING_TIMEOUT_MS,
+  MOTION_PENDING_TIMER_KEY,
   REDUCED_MOTION_QUERY,
 } from '@/lib/motion/constants';
 ---
@@ -20,11 +21,12 @@ import {
     pendingAttribute: MOTION_PENDING_ATTRIBUTE,
     reducedQuery: REDUCED_MOTION_QUERY,
     timeout: MOTION_PENDING_TIMEOUT_MS,
+    timerKey: MOTION_PENDING_TIMER_KEY,
   }}
 >
   if (!window.matchMedia(reducedQuery).matches) {
     const root = document.documentElement;
     root.setAttribute(pendingAttribute, '');
-    window.setTimeout(() => root.removeAttribute(pendingAttribute), timeout);
+    window[timerKey] = window.setTimeout(() => root.removeAttribute(pendingAttribute), timeout);
   }
 </script>

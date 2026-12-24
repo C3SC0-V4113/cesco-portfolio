@@ -1,4 +1,4 @@
-import { MOTION_PENDING_ATTRIBUTE } from '@/lib/motion/constants';
+import { MOTION_PENDING_ATTRIBUTE, MOTION_PENDING_TIMER_KEY } from '@/lib/motion/constants';
 import { initEnter } from '@/lib/motion/enter';
 import { initParallax } from '@/lib/motion/parallax';
 import { initReveal } from '@/lib/motion/reveal';
@@ -28,6 +28,9 @@ export function buildPageMotion(root: ParentNode): () => void {
       }
     }
   } finally {
+    // Cancel the head bootstrap's safety timer too, so it never fires on a
+    // later page and drops the hold an early navigation has just set.
+    window.clearTimeout(window[MOTION_PENDING_TIMER_KEY]);
     document.documentElement.removeAttribute(MOTION_PENDING_ATTRIBUTE);
   }
 
