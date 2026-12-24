@@ -20,7 +20,10 @@ const speeds = ['0.12', '0.16', '0.20', '0.24'];
   </h2>
   <div data-phases class="relative mt-6 mb-22 ps-8 md:ps-14">
     <div aria-hidden="true" class="absolute inset-y-0 start-1.5 w-0.5 rounded-full bg-border">
-      <span data-phases-rail-fill class="block h-full origin-top rounded-full bg-primary"></span>
+      <span
+        data-phases-rail-fill
+        class="block h-full origin-top rounded-full bg-primary in-data-motion-pending:invisible"
+      ></span>
     </div>
     <ol data-phases-list>
       {t.phases.map((phase, index) => (
@@ -31,13 +34,13 @@ const speeds = ['0.12', '0.16', '0.20', '0.24'];
         >
           <span
             aria-hidden="true"
-            class="absolute -start-7.75 top-15 size-3 rounded-full border-2 border-border bg-background group-data-active/phase:border-primary group-data-active/phase:bg-primary md:-start-13.75 lg:top-23 in-data-live:transition-colors in-data-live:duration-300 in-data-live:ease-out"
+            class="absolute -start-7.75 top-15 size-3 rounded-full border-2 border-border bg-background group-data-active/phase:border-primary group-data-active/phase:bg-primary md:-start-13.75 lg:top-23 in-data-motion-pending:invisible in-data-live:transition-colors in-data-live:duration-300 in-data-live:ease-out"
           />
           <span
             aria-hidden="true"
             data-phase-number
             data-speed={speeds[index]}
-            class="text-6xl leading-none font-semibold tracking-tighter text-transparent tabular-nums select-none lg:text-8xl"
+            class="text-6xl leading-none font-semibold tracking-tighter text-transparent tabular-nums select-none in-data-motion-pending:invisible lg:text-8xl"
           >
             {number(index)}
           </span>
