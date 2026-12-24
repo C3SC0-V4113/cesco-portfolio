@@ -16,11 +16,11 @@ const REDUCE = '(prefers-reduced-motion: reduce)';
 
 const markup = `
   <h1 data-motion="enter">
-    <span data-mask><span data-mask-inner>Line one</span></span>
-    <span data-mask><span data-mask-inner>Line two</span></span>
+    <span><span data-mask-inner>Line one</span></span>
+    <span><span data-mask-inner>Line two</span></span>
   </h1>
   <p data-motion-lede>Lede</p>
-  <h2 data-motion="reveal"><span data-mask><span data-mask-inner>Section</span></span></h2>
+  <h2 data-motion="reveal"><span><span data-mask-inner>Section</span></span></h2>
   <ul data-motion="rise"><li>One</li><li>Two</li></ul>
   <div><span data-speed="0.12">01</span></div>
   <div><img data-parallax alt="" /></div>
