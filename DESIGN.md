@@ -26,7 +26,11 @@ The UI/UX source of truth for cescovalle.com, Francisco Valle's portfolio. Token
   `data-active`, `aria-current`, `aria-pressed`) styled with `data-[…]:` and `aria-[…]:` variants.
   Tests prefer roles and accessible names; `data-testid` is the last resort.
 - **Astro first.** `.astro` components for static UI. React islands only for real behaviour
-  (theme toggle, the start wizard). Motion is never React.
+  (the start wizard). Motion is never React. The theme toggle is an Astro `<button>` wired by
+  `initThemeToggle()` from `src/lib/theme.ts`.
+- **TypeScript in `.ts` files.** A component `<script>` only imports from a `.ts` module and calls
+  it. The one exception is the blocking `is:inline` theme bootstrap in
+  `src/components/common/theme-script.astro`, which must run before first paint.
 - **English code.** Identifiers, file names, comments, tests and commits are in English. UI copy
   lives in `src/i18n/messages.ts` (`en` must satisfy the shape of `es`) or in MDX content.
 - **Placement.** `src/components/ui` is vendored shadcn (install with the CLI, do not hand-edit),
@@ -35,71 +39,108 @@ The UI/UX source of truth for cescovalle.com, Francisco Valle's portfolio. Token
 
 ## Colour tokens
 
-Use the Tailwind utility (`bg-…`, `text-…`, `border-…`). Sketch names are in brackets.
+The palette is shadcn's own token set, written in oklch, with the sketch's values normalized onto
+it: cool neutrals on one hue (270) and one cobalt accent (268). Use the Tailwind utility
+(`bg-…`, `text-…`, `border-…`); never a raw colour. Add a token only when no shadcn token can
+carry the meaning, and justify it here.
 
-| Utility suffix       | Role                                      | Light     | Dark      |
-| -------------------- | ----------------------------------------- | --------- | --------- |
-| `background`         | Page background [bg]                      | `#fafbff` | `#0f1014` |
-| `foreground`         | Body text [text]                          | `#16181d` | `#eaedf2` |
-| `card`, `popover`    | Raised surfaces                           | `#fafbff` | `#0f1014` |
-| `surface-subtle`     | Subtle band background [bg-subtle]        | `#f5f7fa` | `#16171b` |
-| `muted`, `secondary` | Component background [bg-comp]            | `#eeeff3` | `#1f2024` |
-| `accent`             | Hover background [bg-hover]               | `#e6e7eb` | `#26282c` |
-| `muted-foreground`   | Secondary text, meta [text-2]             | `#5c5d60` | `#bbbec3` |
-| `border`             | Separators [sep]                          | `#d4d6d9` | `#37393e` |
-| `input`              | Control borders [border]                  | `#c4c6c9` | `#46484c` |
-| `border-strong`      | Hovered control borders [border-strong]   | `#97989b` | `#67696e` |
-| `primary`, `ring`    | Cobalt accent fill, focus ring [acc]      | `#2f4bdb` | `#3d5bc6` |
-| `primary-hover`      | Accent fill hover [acc-hover]             | `#273fc7` | `#334db0` |
-| `primary-foreground` | Text on accent [on-acc]                   | `#ffffff` | `#ffffff` |
-| `accent-text`        | Accent-coloured text and links [acc-text] | `#2c46ce` | `#99b5ff` |
-| `accent-subtle`      | Accent tint background [acc-subtle]       | `#e8efff` | `#0f1b49` |
-| `accent-muted`       | Stronger accent tint [acc-comp]           | `#dde7ff` | `#132257` |
-| `accent-border`      | Accent outline [acc-border]               | `#adc4ff` | `#293f8f` |
-| `success`            | Positive state, availability dot [pass]   | `#157337` | `#97cda1` |
-| `success-subtle`     | Positive tint [pass-subtle]               | `#e7f4e9` | `#13261a` |
-| `destructive`        | Errors [fail]                             | `#ac2624` | `#ffa196` |
-| `destructive-subtle` | Error tint [fail-subtle]                  | `#ffebe8` | `#3a1714` |
+| Token                             | Role                                         | Light                    | Dark                     |
+| --------------------------------- | -------------------------------------------- | ------------------------ | ------------------------ |
+| `background`, `card`              | Page and card background                     | `oklch(0.988 0.005 270)` | `oklch(0.174 0.008 270)` |
+| `popover`                         | Floating surfaces                            | `oklch(0.988 0.005 270)` | `oklch(0.205 0.008 270)` |
+| `foreground` (and `*-foreground`) | Body text                                    | `oklch(0.21 0.01 270)`   | `oklch(0.945 0.007 270)` |
+| `muted`, `secondary`              | Component and subtle band background         | `oklch(0.953 0.005 270)` | `oklch(0.244 0.008 270)` |
+| `accent`                          | Hover background                             | `oklch(0.928 0.005 270)` | `oklch(0.276 0.008 270)` |
+| `muted-foreground`                | Secondary text, meta                         | `oklch(0.478 0.005 270)` | `oklch(0.8 0.008 270)`   |
+| `border`                          | Separators                                   | `oklch(0.875 0.005 270)` | `oklch(0.345 0.009 270)` |
+| `input`                           | Control borders (3:1 against the background) | `oklch(0.65 0.005 270)`  | `oklch(0.52 0.008 270)`  |
+| `primary`, `ring`                 | Cobalt fill, accent text and links, focus    | `oklch(0.48 0.22 268)`   | `oklch(0.7 0.15 268)`    |
+| `primary-foreground`              | Text on a primary fill                       | `oklch(1 0 0)`           | `oklch(0.2 0.06 268)`    |
+| `destructive`                     | Errors                                       | `oklch(0.49 0.17 27)`    | `oklch(0.8 0.114 27)`    |
+| `success`                         | Availability dot, positive state             | `oklch(0.49 0.125 150)`  | `oklch(0.8 0.084 150)`   |
+| `chart-*`, `sidebar-*`            | shadcn defaults, kept for shadcn components  | see `global.css`         | see `global.css`         |
 
-**Stage** tokens paint the full-bleed dark bands (hero, how-I-work band, timeline, next case). They
-stay dark in both themes:
+`success` is the only token shadcn does not ship: the availability eyebrow needs a positive colour
+that is neither the accent nor destructive. Tints use opacity on these tokens (`bg-primary/10`,
+`ring-success/20`, `bg-destructive/10`), hovers use shadcn's `hover:bg-primary/80`, elevation uses
+Tailwind's `shadow-*`.
 
-| Utility suffix       | Role                     | Light                       | Dark                      |
-| -------------------- | ------------------------ | --------------------------- | ------------------------- |
-| `stage`              | Band background          | `#0f1014`                   | `#070e28`                 |
-| `stage-foreground`   | Band text                | `#f3f5fa`                   | `#f3f5fa`                 |
-| `stage-muted`        | Band secondary text      | `#bbbec3`                   | `#bbbec3`                 |
-| `stage-accent`       | Band accent text         | `#99b5ff`                   | `#99b5ff`                 |
-| `stage-border`       | Band separators          | `#2d2f33`                   | `#182865`                 |
-| `stage-button`       | Button on a band         | `#26282c`                   | `#132257`                 |
-| `stage-button-hover` | Button hover on a band   | `#37393e`                   | `#1f3277`                 |
-| `stage-glow`         | Glow behind band content | `oklch(0.55 0.2 268 / .55)` | `oklch(0.6 0.2 268 / .5)` |
+**Contrast** (measured from the token pairs, WCAG 2 ratio):
 
-Other tokens: `shadow-surface` (the sketch shadow, heavier in dark), `rounded-md` 8px,
-`rounded-lg` 12px, `rounded-sm` 6px, `ease-out` = `cubic-bezier(0.23, 1, 0.32, 1)`, breakpoint
-`xs` = 30rem (alongside Tailwind's `sm` 40rem, `md` 48rem, `lg` 64rem). Chart and sidebar tokens
-stay defined for shadcn components.
+| Pair                                       | Light     | Dark       |
+| ------------------------------------------ | --------- | ---------- |
+| `foreground` on `background`               | 17.1      | 16.2       |
+| `muted-foreground` on `background`/`muted` | 6.4 / 5.8 | 10.2 / 8.7 |
+| `primary` as text on `background`/`muted`  | 6.8 / 6.1 | 7.0 / 6.0  |
+| `primary-foreground` on `primary`          | 7.0       | 6.7        |
+| `primary-foreground` on `primary/80` hover | 4.6       | 4.6        |
+| `ring` against `background`                | 6.8       | 7.0        |
+| `input` against `background`               | 3.1       | 3.5        |
+| `success` / `destructive` on `background`  | 5.7 / 6.6 | 10.5 / 9.7 |
+
+Because cobalt passes 4.5:1 as text in both themes, there is no separate accent-text token. In dark
+the fill is a lighter cobalt with dark text: white on any cobalt light enough to read as text on
+the dark background fails 4.5:1.
+
+**Dark bands** (the sketch's "stage": hero, how-I-work band, timeline, next case) are not tokens.
+Put `class="dark"` on the section and style it with the normal tokens
+(`<section class="dark bg-background text-foreground">`): `.dark` redeclares every variable and the
+`dark:` variant matches descendants, so the band is dark in both themes and buttons, borders and
+muted text re-resolve inside it. In the dark theme a band therefore matches the page; separate it
+with `border-border` or spacing. The sketch's navy dark-theme band (`#070e28`) is not reproduced;
+if the owner wants it back, it is the one token worth adding (`--stage`).
+
+**Normalization** (sketch value → token used):
+
+| Sketch                                                         | Token                                                          |
+| -------------------------------------------------------------- | -------------------------------------------------------------- |
+| `bg` / `text` / `text-2`                                       | `background` / `foreground` / `muted-foreground`               |
+| `bg-subtle` `#f5f7fa`, `bg-comp` `#eeeff3`                     | `muted` (and `secondary`)                                      |
+| `bg-hover` `#e6e7eb`                                           | `accent`                                                       |
+| `sep` `#d4d6d9`                                                | `border`                                                       |
+| `border` `#c4c6c9`, `border-strong` `#97989b`                  | `input` (darkened to reach 3:1)                                |
+| `acc` `#2f4bdb`, `acc-text` `#2c46ce`                          | `primary` (light)                                              |
+| dark `acc` `#3d5bc6`, dark `acc-text` `#99b5ff`                | `primary` (dark, `oklch(0.7 0.15 268)`)                        |
+| `acc-hover`                                                    | `hover:bg-primary/80` (button default)                         |
+| `acc-subtle`, `acc-comp`, `acc-border`                         | `primary/10`, `primary/20`, `primary/40`                       |
+| `pass`, `pass-subtle`                                          | `success`, `success/20`                                        |
+| `fail`, `fail-subtle`                                          | `destructive`, `destructive/10`                                |
+| `shadow`                                                       | `shadow-md`                                                    |
+| `stage-*`                                                      | a `class="dark"` subtree                                       |
+| radius md 8px / lg 12px                                        | `--radius: 0.625rem`: `rounded-md` 8px, `rounded-lg` 10px      |
+| breakpoint `30rem`                                             | `sm` (40rem)                                                   |
+| `0.9375rem` controls / `1.0625rem` wordmark / `1.1875rem` lede | `text-sm` / `text-lg` / `text-lg`                              |
+| `0.75rem` eyebrow, tracking `0.05em`                           | `text-xs tracking-wider`                                       |
+| body line-height 1.6                                           | Tailwind's `text-base` (1.5); `leading-relaxed` for long prose |
+| display line-height 0.95–1.02                                  | `leading-none`                                                 |
+| display tracking −0.04/−0.05em, section −0.03em                | `tracking-tighter`, `tracking-tight`                           |
+| fluid `clamp()` display sizes                                  | responsive steps, e.g. `text-5xl md:text-6xl lg:text-7xl`      |
+| Barlow tracking `0.06em`                                       | `tracking-wider`                                               |
+
+Other tokens: radii are shadcn's `--radius` with `calc(var(--radius) * factor)` derivatives
+(`sm` 0.6, `md` 0.8, `lg` 1, `xl` 1.4, `2xl` 1.8, `3xl` 2.2, `4xl` 2.6). `ease-out` is overridden to
+`cubic-bezier(0.23, 1, 0.32, 1)`, a stronger ease-out than Tailwind's default, for UI transitions
+and motion. Breakpoints are Tailwind's defaults.
 
 ## Typography
 
-- **Sans:** Geist for everything by default. Body is `text-base` (1rem / 1.6), antialiased.
-  Headings use `text-wrap: balance`, paragraphs `text-wrap: pretty` (set in the base layer).
+- **Sans:** Geist for everything by default (`font-sans`, antialiased). Headings use
+  `text-wrap: balance`, paragraphs `text-wrap: pretty` (set in the base layer).
 - **Mono:** Geist Mono (`font-mono`) only for eyebrows, tags and meta.
-- **Display:** Barlow Condensed 600 (`font-display`, `tracking-display`, uppercase) only for the
-  "Cesco" link to Checkpoint.
+- **Display:** Barlow Condensed 600 (`font-display font-semibold tracking-wider uppercase`) only for
+  the "Cesco" link to Checkpoint.
+- **Scale:** Tailwind's defaults; no custom text, leading or tracking tokens. Roles:
 
-| Utility                | Size                                      | Line height | Tracking | Use                                |
-| ---------------------- | ----------------------------------------- | ----------- | -------- | ---------------------------------- |
-| `text-display-hero`    | `clamp(2.75rem, 5.2vw + 0.5rem, 5.25rem)` | 0.98        | -0.04em  | Home hero h1 (600)                 |
-| `text-display-about`   | `clamp(2.75rem, 6vw + 0.5rem, 6rem)`      | 0.95        | -0.05em  | About hero h1 (600)                |
-| `text-display-page`    | `clamp(2.5rem, 5vw + 0.5rem, 5rem)`       | 1           | -0.045em | Work, How I work h1                |
-| `text-display-cta`     | `clamp(2.25rem, 4vw + 1rem, 4rem)`        | 1.02        | -0.04em  | Closing CTA h2, max 14ch           |
-| `text-display-case`    | `clamp(2.25rem, 4.5vw + 0.5rem, 4rem)`    | 1.02        | -0.04em  | Case study h1, max 16ch            |
-| `text-heading-section` | `clamp(1.75rem, 2vw + 1rem, 2.5rem)`      | 1.1         | -0.03em  | Section h2 (600)                   |
-| `text-lede`            | 1.1875rem                                 | 1.55        |          | Lede, `muted-foreground`, ~46–56ch |
-| `text-wordmark`        | 1.0625rem                                 | 1.4         | -0.01em  | Header wordmark (600)              |
-| `text-control`         | 0.9375rem                                 | 1.6         |          | Nav links and buttons              |
-| `text-eyebrow`         | 0.75rem                                   | 1.4         | 0.05em   | Mono uppercase eyebrow             |
+| Role                       | Classes                                                                                        |
+| -------------------------- | ---------------------------------------------------------------------------------------------- |
+| Hero / page display h1     | `text-5xl md:text-6xl lg:text-7xl font-semibold leading-none tracking-tighter`                 |
+| Case / closing CTA heading | `text-4xl md:text-5xl lg:text-6xl font-semibold leading-none tracking-tighter`, `max-w-[16ch]` |
+| Section h2                 | `text-3xl md:text-4xl font-semibold leading-tight tracking-tight`                              |
+| Lede                       | `text-lg text-muted-foreground`, `max-w-[52ch]`                                                |
+| Body                       | `text-base`                                                                                    |
+| Wordmark                   | `text-lg font-semibold`                                                                        |
+| Nav links, buttons         | `text-sm`                                                                                      |
+| Eyebrow                    | `font-mono text-xs tracking-wider uppercase text-muted-foreground`                             |
 
 ## Components
 
@@ -110,17 +151,16 @@ stay defined for shadcn components.
 - **Icons:** lucide, `aria-hidden="true"`, with an accessible name on the control that holds them.
 - **Chrome:** the header has the wordmark (`Francisco Valle` + mono accent `//`), section links with
   `aria-current="page"` (hidden below `md`), the language switch (links to the translated route,
-  current one `aria-current="true"`, only the other locale shown below `xs`), the theme toggle
+  current one `aria-current="true"`, only the other locale shown below `sm`), the theme toggle
   (Light/Dark, label names the action) and the "Start a project" CTA (omitted on the Start page).
   The footer has the year, GitHub, LinkedIn/CV when configured in `src/config/site.ts`, and "Cesco".
-- **Buttons** (`src/components/ui/button.tsx`; add variants and sizes, never change existing ones):
-  - `variant="primary"`: cobalt fill, hover on `primary-hover`, `active` scale .97 (none under
-    reduced motion). Use it for site CTAs instead of shadcn's `default`.
-  - `size="cta"`: 40px tall, 18px inline padding, `text-control`, `rounded-md` (header CTA).
-  - `size="touch"`: the same at 44px, for primary controls in page content.
-  - `size="icon-cta"`: 40px square icon button that lines up with the CTA (theme toggle).
-  - Still to add when a page first needs them: the sketch's `line`, `stage` and `on-accent`
-    variants and the `link-arrow` style.
+- **Buttons** (`src/components/ui/button.tsx`, vendored shadcn): use the shadcn variants as they
+  are (`default` is the cobalt CTA). The only additions are two sizes, justified by the 44px target
+  for primary controls:
+  - `size="touch"`: 44px tall, 16px inline padding (header CTA, primary controls in content).
+  - `size="icon-touch"`: 44px square icon button (theme toggle).
+  - Anything else is an existing variant and size plus layout classes. Add a `cva` variant only
+    when that cannot express the design (e.g. a button on the cobalt CTA band, when a page needs it).
 
 ## Motion
 

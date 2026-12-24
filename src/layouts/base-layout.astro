@@ -5,6 +5,7 @@ import PageMotion from '@/components/common/page-motion.astro';
 import SiteFooter from '@/components/common/site-footer.astro';
 import SiteHeader from '@/components/common/site-header.astro';
 import SmoothScroll from '@/components/common/smooth-scroll.astro';
+import ThemeScript from '@/components/common/theme-script.astro';
 import { siteConfig } from '@/config/site';
 import { messages } from '@/i18n/messages';
 import {
@@ -15,7 +16,6 @@ import {
   type RouteKey,
 } from '@/i18n/routes';
 import { MOTION_PENDING_ATTRIBUTE, REDUCED_MOTION_QUERY } from '@/lib/motion/constants';
-import { THEME_STORAGE_KEY } from '@/lib/theme';
 import '@/styles/global.css';
 
 interface Props {
@@ -57,20 +57,8 @@ const ogImage = new URL(`/og/og-${locale}.png`, site).href;
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <script is:inline define:vars={{ storageKey: THEME_STORAGE_KEY }}>
-      // Runs before first paint so the stored or system theme never flashes.
-      let theme = null;
-      try {
-        const stored = localStorage.getItem(storageKey);
-        if (stored === 'light' || stored === 'dark') theme = stored;
-      } catch {
-        // Storage may be disabled or unavailable.
-      }
-      if (theme === null) {
-        theme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-      }
-      document.documentElement.classList.toggle('dark', theme === 'dark');
-
+    <ThemeScript />
+    <script is:inline>
       // ClientRouter replaces the <html> attributes with the incoming page's,
       // so the theme is carried onto the new document before it is swapped in.
       document.addEventListener('astro:before-swap', (event) => {
@@ -144,7 +132,7 @@ const ogImage = new URL(`/og/og-${locale}.png`, site).href;
   <body class="flex min-h-svh flex-col">
     <a
       href="#main"
-      class="sr-only rounded-md bg-background px-4 py-3 font-medium text-foreground shadow-surface focus:not-sr-only focus:fixed focus:start-4 focus:top-4 focus:z-50"
+      class="sr-only rounded-md bg-background px-4 py-3 font-medium text-foreground shadow-md focus:not-sr-only focus:fixed focus:start-4 focus:top-4 focus:z-50"
     >
       {t.chrome.skipLink}
     </a>
