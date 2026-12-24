@@ -141,18 +141,6 @@
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
 }
 
-/*
- * Headline line mask: the line clips its inner span while it rises. The
- * padding and matching negative margin keep descenders inside the clip
- * without changing the line box.
- */
-@utility mask-line {
-  display: block;
-  overflow: hidden;
-  padding-bottom: 0.08em;
-  margin-bottom: -0.08em;
-}
-
 @layer base {
   * {
     @apply border-border outline-ring/50;

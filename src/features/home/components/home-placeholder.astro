@@ -20,12 +20,14 @@ const t = messages[locale].home;
     data-motion="enter"
   >
     {t.titleLines.map((line) => (
-      <span data-mask class="mask-line">
+      <span class="block overflow-hidden pb-2 -mb-2">
         <span data-mask-inner class="block">
           {line}
         </span>
       </span>
     ))}
   </h1>
-  <p data-motion-lede class="max-w-[52ch] text-lg text-muted-foreground">{t.lede}</p>
+  <p data-motion-lede class="max-w-[52ch] text-lg text-muted-foreground">
+    {t.lede}
+  </p>
 </section>
