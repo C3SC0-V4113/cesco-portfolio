@@ -27,10 +27,7 @@ const layers = [
 >
   <div data-mark-turn class="transform-3d">
     <div data-mark-intro class="transform-3d">
-      <div
-        data-mark-scene
-        class="relative size-60 scale-70 rotate-x-8 -rotate-y-18 transition-transform duration-700 ease-out transform-3d motion-reduce:transition-none lg:scale-125"
-      >
+      <div class="relative size-60 scale-70 rotate-x-8 -rotate-y-18 transform-3d lg:scale-125">
         {bars.map((position) => (
           <div class:list={['absolute top-2.5 h-55 w-11.5 transform-3d', position]}>
             {layers.map((layer) => (
