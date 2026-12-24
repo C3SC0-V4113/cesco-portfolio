@@ -231,6 +231,18 @@ and motion. Breakpoints are Tailwind's defaults.
   `<Gallery shots label>` and `<DraftNote />`, an inverted (`bg-foreground text-background`) badge
   rendered only by the dev server; `astro build` warns with every case section listed in a
   project's `draft` frontmatter instead.
+- **How I work page** (`src/features/how-i-work/components`): the page hero, the phases (rail,
+  dots and outlined numbers with `data-speed` parallax, a "You get:" note each), the `class="dark"`
+  promises band, the FAQ and the CTA band. The outlined number's text stroke has no Tailwind
+  utility, so it lives in `phases.css`, imported only by `phases.astro`. The promises band shows
+  `<DraftNote />` while `expect` is listed in `howDrafts`
+  (`src/features/how-i-work/server/drafts.ts`); `astro build` warns once instead.
+- **Accordion** (`src/components/ui/accordion.tsx`, vendored shadcn): the FAQ is a `client:idle`
+  island (`faq-list.tsx`) because Base UI owns the disclosure state and keyboard. `hiddenUntilFound`
+  keeps closed answers in the document as `hidden="until-found"`, so find-in-page opens them. The
+  one addition is `size="lg"` on `AccordionTrigger` and `AccordionContent`: the default trigger is
+  under the 44px target and `shadcn/no-restyle` forbids sizing it from `className`. It also turns
+  the height animation off under reduced motion; the default size is unchanged.
 - **CTA band** (`src/components/common/cta-band.astro`): the cobalt closing band with `id`,
   `heading`, `body`, `href` and `action` props; every page ends with one.
 
@@ -269,6 +281,8 @@ Markup opts in with attributes; the helpers in `src/lib/motion/` find them on ev
 | `data-how-rail-fill`                                          | The how band rail fills with the scroll                                    |
 | `data-deck` (+ `data-deck-card`, `data-deck-enter`)           | Work deck: inner wrappers deal in on load, outer ones fan out scrubbed     |
 | `data-chapters` (+ `data-chapter-link`)                       | Case nav: `aria-current="true"` on the chapter being read; click scrolls   |
+| `data-phases` (+ `data-phase`, `data-phases-list`)            | Phases: gets `data-live`; the phase at the active line gets `data-active`  |
+| `data-phases-rail-fill`                                       | The How I work rail fills with the scroll                                  |
 
 A headline line is a Tailwind mask around the moving span:
 `<span class="block overflow-hidden pb-2 -mb-2"><span data-mask-inner class="block">…</span></span>`.
@@ -278,8 +292,8 @@ line box.
 ### Lifecycle
 
 - Each helper (`initEnter`, `initReveal`, `initParallax`, `initScrollShape`, and the home's
-  `initHeroMark` and `initHomeHow`, the work deck's `initWorkDeck` and the case's
-  `initCaseChapters`) takes a root and returns a teardown that reverts its tweens and
+  `initHeroMark` and `initHomeHow`, the work deck's `initWorkDeck`, the case's `initCaseChapters`
+  and How I work's `initPhases`) takes a root and returns a teardown that reverts its tweens and
   kills its ScrollTriggers. `buildPageMotion()` in `src/lib/motion/page-motion.ts` runs them all.
 - `mountSiteMotion()` in `src/lib/motion/site-motion.ts`, called from
   `src/components/common/site-motion.astro`, builds them and then starts Lenis on
@@ -287,8 +301,8 @@ line box.
   `astro:after-swap`, and rebuilds when `prefers-reduced-motion` changes.
 - `<html>` carries `data-smooth-scroll` while Lenis runs (a state hook for tests and styles).
 - Page-specific motion that finds its own data-attribute hooks and is a no-op without them is added
-  to `initializers` in `page-motion.ts` (the home mark and how band, the work deck and the case
-  chapters nav are), so it shares this lifecycle and is built before the pending guard is
+  to `initializers` in `page-motion.ts` (the home mark and how band, the work deck, the case
+  chapters nav and the How I work phases are), so it shares this lifecycle and is built before the pending guard is
   released; the components need no `<script>`.
   By design these helpers ship on every page (a few kB in the site-motion bundle) in exchange for
   one lifecycle; they find no hooks elsewhere and return at once.
@@ -309,7 +323,8 @@ place before animating. Page motion removes it once built and cancels the bootst
 timeout, which otherwise removes it if the motion bundle never runs. This rule stays in
 `global.css` because it keys off `<html>` and applies to every page. A view-specific target joins
 the hold in its own markup with `in-data-motion-pending:invisible` (the home's `[data-hero-mark]`
-and `[data-stage-glow]`, the work deck's `[data-deck-enter]`), not with a new CSS rule. Without
+and `[data-stage-glow]`, the work deck's `[data-deck-enter]`, the How I work phase dots, numbers and rail fill), not
+with a new CSS rule. Without
 JavaScript the attribute is never set.
 
 ### Case chapters
