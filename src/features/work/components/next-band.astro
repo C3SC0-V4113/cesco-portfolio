@@ -15,21 +15,19 @@ const { project, locale } = Astro.props;
 const t = messages[locale].project;
 ---
 
-<section
-  data-surface="stage"
-  aria-labelledby="case-next-title"
-  class="bg-stage py-16 text-stage-foreground"
->
+<section aria-labelledby="case-next-title" class="dark bg-background py-16 text-foreground">
   <div class="mx-auto flex w-full max-w-300 flex-wrap items-center justify-between gap-4 px-4 md:px-8">
     <div>
-      <h2 id="case-next-title" class="block font-mono text-xs text-stage-muted">
+      <h2 id="case-next-title" class="block font-mono text-xs text-muted-foreground">
         {t.nextLabel}
       </h2>
-      <p class="text-display-next">{project.data.title}</p>
+      <p class="text-3xl leading-none font-semibold tracking-tight md:text-4xl lg:text-5xl">
+        {project.data.title}
+      </p>
     </div>
     <a
       href={projectPath(locale, projectSlug(project))}
-      class={buttonVariants({ variant: 'stage', size: 'touch' })}
+      class={buttonVariants({ variant: 'secondary', size: 'touch' })}
     >
       {t.nextAction}
       <span class="sr-only">: {project.data.title}</span>
