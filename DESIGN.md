@@ -226,9 +226,9 @@ ScrollTrigger) animates, Lenis smooths wheel scrolling on GSAP's ticker, and Ast
 
 - Animate only `transform`, `opacity`, `clip-path` and `border-radius`. Containers scale whole;
   they are never cropped.
-- Entrances ease out (`power4.out` lines, `power3.out` lists, under 1s, stagger 0.08); scrubbed
-  motion uses `ease: 'none'`, because the scrollbar is the clock. CSS UI transitions use the
-  `ease-out` token at 150–200ms. Exact values live in the helpers and their unit tests.
+- Entrances ease out and stay under a second; scrubbed motion uses `ease: 'none'`, because the
+  scrollbar is the clock. CSS UI transitions use the `ease-out` token at 150–200ms. Exact values
+  live in the helpers and their unit tests.
 - Hover motion runs only on a fine pointer (add `canHover()` to `src/lib/motion/core.ts` with the
   first hover effect).
 
@@ -236,20 +236,20 @@ ScrollTrigger) animates, Lenis smooths wheel scrolling on GSAP's ticker, and Ast
 
 Markup opts in with attributes; the helpers in `src/lib/motion/` find them on every page.
 
-| Attribute                                                     | Effect                                                         |
-| ------------------------------------------------------------- | -------------------------------------------------------------- |
-| `data-motion="enter"` / `"hero"`                              | Headline lines (`data-mask-inner`) rise on page load           |
-| `data-motion-lede`                                            | The lede under an entrance headline fades up after it          |
-| `data-motion="reveal"`                                        | A section heading's lines rise once when it scrolls into view  |
-| `data-motion="rise"`                                          | A list's children rise once, in turn                           |
-| `data-speed="0.12"`                                           | Scrubbed parallax of `speed × 220px` (trigger: parent), ≥60rem |
-| `data-parallax` / `data-parallax-media`                       | Scrubbed `yPercent` parallax (±8 / ±2.5) of an image layer     |
-| `data-scroll="tuck"` (+ `data-stage-light`, `data-mark-turn`) | The home stage shrinks and rounds as it scrolls away           |
-| `data-scroll="open"`                                          | A band opens from a rounded card to full bleed                 |
-| `data-stage-glow`                                             | Home glow swells in once (`opacity 0, scale .7`, 1.4s)         |
-| `data-hero-mark` (+ `data-mark-intro`)                        | The 3D mark fades in and turns from `(12deg, -52deg)` to rest  |
-| `data-how` (+ `data-how-step`, `data-how-number-track`)       | How band: gets `data-live`; a step at 62% gets `data-active`   |
-| `data-how-rail-fill`                                          | The how band rail fills (`scaleY 0 → 1`) with the scroll       |
+| Attribute                                                     | Effect                                                                     |
+| ------------------------------------------------------------- | -------------------------------------------------------------------------- |
+| `data-motion="enter"` / `"hero"`                              | Headline lines (`data-mask-inner`) rise on page load                       |
+| `data-motion-lede`                                            | The lede under an entrance headline fades up after it                      |
+| `data-motion="reveal"`                                        | A section heading's lines rise once when it scrolls into view              |
+| `data-motion="rise"`                                          | A list's children rise once, in turn                                       |
+| `data-speed="0.12"`                                           | Scrubbed parallax scaled by the speed (trigger: parent), wide screens only |
+| `data-parallax` / `data-parallax-media`                       | Scrubbed parallax of an image layer / subtler, of media in a box           |
+| `data-scroll="tuck"` (+ `data-stage-light`, `data-mark-turn`) | The home stage shrinks and rounds as it scrolls away                       |
+| `data-scroll="open"`                                          | A band opens from a rounded card to full bleed                             |
+| `data-stage-glow`                                             | The home glow swells in once                                               |
+| `data-hero-mark` (+ `data-mark-intro`)                        | The 3D mark fades in and turns into its resting pose                       |
+| `data-how` (+ `data-how-step`, `data-how-number-track`)       | How band: gets `data-live`; the step at the active line gets `data-active` |
+| `data-how-rail-fill`                                          | The how band rail fills with the scroll                                    |
 
 A headline line is a Tailwind mask around the moving span:
 `<span class="block overflow-hidden pb-2 -mb-2"><span data-mask-inner class="block">…</span></span>`.
@@ -265,6 +265,7 @@ line box.
   `src/components/common/site-motion.astro`, builds them and then starts Lenis on
   `astro:page-load`, reverts both on `astro:before-swap`, syncs the scroll offset on
   `astro:after-swap`, and rebuilds when `prefers-reduced-motion` changes.
+- `<html>` carries `data-smooth-scroll` while Lenis runs (a state hook for tests and styles).
 - Page-specific motion that finds its own data-attribute hooks and is a no-op without them is added
   to `initializers` in `page-motion.ts` (the home mark and how band are), so it shares this
   lifecycle and is built before the pending guard is released; the components need no `<script>`.
@@ -281,10 +282,11 @@ line box.
 scripting runs and motion is allowed; `site-motion.ts` sets it on the incoming page of each
 ClientRouter navigation. While it is set, `global.css` hides entrance targets
 (`[data-motion="enter"]`, `[data-motion="hero"]`, `[data-motion-lede]`) so they never flash in
-place before animating. Page motion removes it once built, and a 1.5s timeout removes it if the
-motion bundle never runs. This rule stays in `global.css` because it keys off `<html>` and applies
-to every page; `home-hero.css` adds the home's `[data-hero-mark]` and `[data-stage-glow]` to it.
-Without JavaScript the attribute is never set.
+place before animating. Page motion removes it once built and cancels the bootstrap's safety
+timeout, which otherwise removes it if the motion bundle never runs. This rule stays in
+`global.css` because it keys off `<html>` and applies to every page; `home-hero.css` adds the
+home's `[data-hero-mark]` and `[data-stage-glow]` to it. Without JavaScript the attribute is never
+set.
 
 ### Reduced motion
 

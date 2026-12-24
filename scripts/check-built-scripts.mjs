@@ -5,47 +5,45 @@
 //      emitted, and so was every relative chunk those scripts import;
 //   2. for each hook in `requiredModules` present in the page markup, the page's
 //      module code (inline modules plus referenced chunks and their imports)
-//      contains that hook's needle, i.e. the code that wires the hook shipped.
+//      contains every one of that hook's needles, i.e. the code that wires the
+//      hook shipped.
 // Astro inlines small bundled scripts, so the code may be inline or in a chunk.
 import { readdir, readFile } from 'node:fs/promises';
 import { dirname, join, relative } from 'node:path';
 
 /**
- * Hook attribute in the markup → a string that survives minification in the module
- * that wires it (keep it a string literal in the source). Add one entry per hook.
+ * Hook attribute in the markup → strings that survive minification in the modules
+ * that wire it (keep each a string literal in our own source). One entry per hook.
  */
 const requiredModules = [
   {
     hook: 'data-theme-toggle',
-    needle: '[data-theme-toggle]',
+    needles: ['[data-theme-toggle]'],
     source: 'initThemeToggle() in src/lib/theme.ts',
   },
   // A page with entrance motion holds it hidden (data-motion-pending) until
-  // mountSiteMotion() builds it, so all three parts of that bundle must ship.
+  // mountSiteMotion() builds it, so the whole site-motion bundle must ship.
   {
     hook: 'data-motion',
-    needle: 'data-motion-pending',
-    source: 'mountSiteMotion() in src/lib/motion/site-motion.ts (releases the pending hold)',
-  },
-  {
-    hook: 'data-motion',
-    needle: '[data-motion="enter"]',
-    source: 'initEnter() in src/lib/motion/enter.ts, built by mountSiteMotion()',
-  },
-  {
-    hook: 'data-motion',
-    needle: 'lenis-smooth',
-    source: 'Lenis, started by initSmoothScroll() in src/lib/motion/smooth-scroll.ts',
+    needles: [
+      // buildPageMotion() in src/lib/motion/page-motion.ts releases the hold.
+      'data-motion-pending',
+      // initEnter() in src/lib/motion/enter.ts builds the entrance.
+      '[data-motion="enter"]',
+      // initSmoothScroll() in src/lib/motion/smooth-scroll.ts marks <html>.
+      'data-smooth-scroll',
+    ],
+    source: 'mountSiteMotion() in src/lib/motion/site-motion.ts',
   },
   // Home view motion, built by mountSiteMotion() through buildPageMotion().
   {
     hook: 'data-hero-mark',
-    needle: '[data-mark-intro]',
+    needles: ['[data-mark-intro]'],
     source: 'initHeroMark() in src/lib/motion/hero-mark.ts',
   },
   {
     hook: 'data-how',
-    needle: '[data-how-step]',
+    needles: ['[data-how-step]'],
     source: 'initHomeHow() in src/lib/motion/home-how.ts',
   },
 ];
@@ -98,12 +96,15 @@ for (const page of pages) {
     }
   }
 
-  for (const { hook, needle, source } of requiredModules) {
+  for (const { hook, needles, source } of requiredModules) {
     if (!new RegExp(`\\s${hook}(?=[\\s=>/])`).test(html)) continue;
-    if (moduleCode.includes(needle)) {
+    const missing = needles.filter((needle) => !moduleCode.includes(needle));
+    if (missing.length === 0) {
       wiredHooks += 1;
     } else {
-      errors.push(`${pageName} has [${hook}] but ships no module code for it (${source}).`);
+      errors.push(
+        `${pageName} has [${hook}] but ships no module code with ${missing.join(', ')} (${source}).`
+      );
     }
   }
 }

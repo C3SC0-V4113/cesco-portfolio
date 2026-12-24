@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { MOTION_PENDING_ATTRIBUTE } from '@/lib/motion/constants';
+import { MOTION_PENDING_ATTRIBUTE, MOTION_PENDING_TIMER_KEY } from '@/lib/motion/constants';
 import { initEnter } from '@/lib/motion/enter';
 import { buildPageMotion } from '@/lib/motion/page-motion';
 import { initParallax, SPEED_QUERY } from '@/lib/motion/parallax';
@@ -158,11 +158,15 @@ describe('with motion allowed', () => {
   });
 
   it('buildPageMotion releases the guard and reverts every helper', () => {
+    const clearTimeout = vi.spyOn(window, 'clearTimeout');
+    window[MOTION_PENDING_TIMER_KEY] = 42;
     document.documentElement.setAttribute(MOTION_PENDING_ATTRIBUTE, '');
 
     const teardown = buildPageMotion(document);
 
     expect(document.documentElement.hasAttribute(MOTION_PENDING_ATTRIBUTE)).toBe(false);
+    // The head bootstrap's safety timer is cancelled with the hold.
+    expect(clearTimeout).toHaveBeenCalledWith(42);
     teardown();
     for (const revert of [...motionMock.contextReverts, ...motionMock.matchMediaReverts]) {
       expect(revert).toHaveBeenCalledOnce();

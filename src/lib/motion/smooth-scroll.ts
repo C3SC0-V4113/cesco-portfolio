@@ -3,6 +3,12 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Lenis from 'lenis';
 import 'lenis/dist/lenis.css';
 
+/**
+ * Set on <html> while Lenis runs: a state hook for tests and styles. Keep it a
+ * string literal; scripts/check-built-scripts.mjs looks for it in the build.
+ */
+const SMOOTH_SCROLL_ATTRIBUTE = 'data-smooth-scroll';
+
 let instance: Lenis | null = null;
 
 function tick(time: number): void {
@@ -28,6 +34,7 @@ export function initSmoothScroll(): void {
   instance.on('scroll', ScrollTrigger.update);
 
   gsap.ticker.add(tick);
+  document.documentElement.setAttribute(SMOOTH_SCROLL_ATTRIBUTE, '');
   // Without this, GSAP's lag compensation makes scrubbed animations drift
   // behind the scrollbar.
   gsap.ticker.lagSmoothing(0);
@@ -55,6 +62,7 @@ export function destroySmoothScroll(): void {
   gsap.ticker.remove(tick);
   instance.destroy();
   instance = null;
+  document.documentElement.removeAttribute(SMOOTH_SCROLL_ATTRIBUTE);
 
   for (const trigger of ScrollTrigger.getAll()) {
     trigger.kill();

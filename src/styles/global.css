@@ -173,7 +173,7 @@
   [data-motion-pending] [data-motion='enter'],
   [data-motion-pending] [data-motion='hero'],
   [data-motion-pending] [data-motion-lede] {
-    visibility: hidden;
+    @apply invisible;
   }
 
   /* Set for one frame by src/lib/theme.ts so a theme switch never animates. */
