@@ -314,17 +314,14 @@ JavaScript the attribute is never set.
 
 ### Case chapters
 
-The chapter being read is the last chapter, in document order, that intersects the top 40% of the
-viewport. A chapter link click scrolls through Lenis when it runs (instantly otherwise), focuses
-the section and updates the hash. The chapters nav is state, not decoration, so it also runs under
-reduced motion.
+The nav marks the last chapter crossing the top 40% of the viewport, also under reduced motion.
 
 ### View transitions
 
 Every navigation crossfades the page in 260ms. A case card's media and the case screenshot share a
-`transition:name`; the `case-media` view-transition class (on `[data-case-media]` and
-`[data-case-shot]`) slows that morph to 520ms with `ease-out`. These rules sit in `global.css`
-because view-transition pseudo-elements belong to the document, not to a component.
+`transition:name` and carry `[view-transition-class:case-media]` in their markup; that class slows
+the morph to 520ms with `ease-out`. Only the `::view-transition-*` pseudo rules sit in `global.css`,
+because those pseudo-elements belong to the document, not to a component.
 
 ### Reduced motion
 
