@@ -18,9 +18,13 @@ The UI/UX source of truth for cescovalle.com, Francisco Valle's portfolio. Token
 - **Tailwind first, CSS second.** Style with Tailwind utilities on the semantic tokens below and
   with shadcn `cva` variants. No custom or BEM classes, no per-component `<style>` blocks, no inline
   `style=""`, no raw palette colours, no arbitrary values outside the theme scale.
-- **What Tailwind cannot express** (preserve-3d, `@keyframes`, view-transition pseudo-elements,
-  `animation-timeline`, complex masks) goes into `src/styles/global.css` as a Tailwind 4 `@utility`
-  or inside `@layer components`, selected by a **data attribute**, never by a new class name.
+- **What Tailwind cannot express** (positioned gradients, `@keyframes`, view-transition
+  pseudo-elements, `animation-timeline`, complex masks) goes into CSS inside `@layer components`,
+  selected by a **data attribute**, never by a new class name. CSS for one component or view lives
+  next to it and is imported only by it (e.g. `src/features/home/components/home-hero.css`), so it
+  ships with that page; `src/styles/global.css` holds only the theme and rules that apply to every
+  page. Tailwind 4 covers 3D (`transform-3d`, `perspective-*`, `rotate-x-*`, `translate-z-*`),
+  gradients (`bg-linear-*`, `bg-radial`) and filters, so check for a utility first.
 - **Data attributes are the hooks** for TypeScript, GSAP and tests (`data-motion`, `data-theme-toggle`,
   `data-nav-link`, …). Never use classes as JS or test hooks. State is an attribute (`data-state`,
   `data-active`, `aria-current`, `aria-pressed`) styled with `data-[…]:` and `aria-[…]:` variants.
@@ -125,6 +129,15 @@ if the owner wants it back, it is the one token worth adding (`--stage`).
 | display tracking −0.04/−0.05em, section −0.03em                | `tracking-tighter`, `tracking-tight`                                                           |
 | fluid `clamp()` display sizes                                  | responsive steps, e.g. `text-4xl sm:text-5xl md:text-6xl lg:text-7xl` (hero: 3 lines at 375px) |
 | Barlow tracking `0.06em`                                       | `tracking-wider`                                                                               |
+| breakpoints `56rem` (cards two-up), `60rem` (two-column split) | `md` (48rem), `lg` (64rem)                                                                     |
+| how band h2 `clamp(2rem…3.25rem)`, −0.035em                    | `text-3xl md:text-4xl lg:text-5xl leading-none tracking-tight`                                 |
+| how step h3 `clamp(1.5rem…2.125rem)`, case card title 1.25rem  | `text-2xl lg:text-3xl leading-tight`, `text-xl leading-snug` (both `tracking-tight`)           |
+| step body `1.0625rem`/1.6, card summary `0.9375rem`            | `text-lg leading-relaxed`, `text-sm`                                                           |
+| how band number `clamp(5rem, 9vw, 8.5rem)`                     | `text-8xl leading-none tracking-tighter`                                                       |
+| decorative `//` `clamp(14rem…32rem)` / `clamp(10rem…20rem)`    | `text-9xl` scaled up (`scale-175 md:scale-250 lg:scale-300`, CTA `scale-125…250`)              |
+| 3D mark faces `#c5d5ff→#4461be`, sides `#293f8f`, back         | `from-foreground to-primary`, `bg-primary brightness-50`, `bg-primary-foreground` (dark scope) |
+| 3D mark perspective `900px`                                    | `perspective-midrange` (800px)                                                                 |
+| `stage-glow`, `stage-success`                                  | `primary` at 50% in `home-hero.css`, `success` with `ring-success/20`                          |
 
 Other tokens: radii are shadcn's `--radius` with `calc(var(--radius) * factor)` derivatives
 (`sm` 0.6, `md` 0.8, `lg` 1, `xl` 1.4, `2xl` 1.8, `3xl` 2.2, `4xl` 2.6). `ease-out` is overridden to
@@ -171,7 +184,38 @@ and motion. Breakpoints are Tailwind's defaults.
     controls in content).
   - `size="icon-touch"`: 44px square icon button (theme toggle).
   - Anything else is an existing variant and size plus layout classes. Add a `cva` variant only
-    when that cannot express the design (e.g. a button on the cobalt CTA band, when a page needs it).
+    when that cannot express the design.
+  - On a dark band (`class="dark"`) the variants re-resolve: `default` is the light cobalt CTA,
+    `secondary` the quiet dark button, and their focus ring is the band's `ring`. No stage
+    variants are needed.
+  - On the cobalt CTA band the action is `secondary` (near-white in light, dark in dark: both read
+    against the band). The band sets `[--ring:var(--primary-foreground)]`, so the `touch` focus
+    outline is white (light) or navy (dark) instead of a cobalt that would vanish on the cobalt.
+  - Text links with an arrow (`Ver todo el trabajo →`) are `variant="link"` with `px-0` merged by
+    `cn()` (so the text lines up with the column). The arrow is
+    `<span aria-hidden="true" class="transition-transform duration-150 ease-out group-hover/button:translate-x-0.75 motion-reduce:group-hover/button:translate-x-0">→</span>`:
+    it nudges 3px on hover (Tailwind's `hover:` only matches hover-capable pointers) and never
+    under reduced motion.
+  - Not added, and why: the sketch's `stage` button is `secondary` inside the dark band, `line` is
+    `outline`, `on-accent` is `secondary` on the cobalt band with the rescoped ring, `link-arrow`
+    and `link-arrow-stage` are `link` plus the arrow above, the `inline` size is the default size
+    with `px-0`, and the press scale is shadcn's own `active` translate.
+- **Home hero** (`src/features/home/components/home-hero.astro`): a `class="dark"` stage with the
+  availability eyebrow, the three-line display h1 (last line `text-primary`), the lede, the CTAs
+  and the 3D mark (`hero-mark.astro`: two bars of seven slanted layers 3px apart, built from
+  Tailwind 3D utilities). Its glow and 64px grid are positioned gradients with a mask, so they live
+  in `home-hero.css`, imported only by the hero.
+- **How band** (`how-band.astro`): a `class="dark"` section with a sticky aside (eyebrow, h2, the
+  big step number at `lg`, the link) and four steps on a rail. Without motion every step reads at
+  full strength and the number stays hidden.
+- **Case card** (`src/components/common/case-card.astro`): media box, title (a stretched link, so
+  the whole card is clickable while the name stays the title), mono stack line, labels with an
+  accent dot ("Proyecto propio", "En desarrollo") and a summary. Media goes in the `media` slot;
+  without it a neutral `bg-muted` box shows the project name. `featured` widens the media to 16/6
+  (16/10 below `md`). Hover lifts the media 3px, zooms it to 1.03 and shows a "Ver caso →" pill
+  (also on keyboard focus); no transforms under reduced motion.
+- **CTA band** (`src/components/common/cta-band.astro`): the cobalt closing band with `id`,
+  `heading`, `body`, `href` and `action` props; every page ends with one.
 
 ## Motion
 
@@ -202,6 +246,10 @@ Markup opts in with attributes; the helpers in `src/lib/motion/` find them on ev
 | `data-parallax` / `data-parallax-media`                       | Scrubbed `yPercent` parallax (±8 / ±2.5) of an image layer     |
 | `data-scroll="tuck"` (+ `data-stage-light`, `data-mark-turn`) | The home stage shrinks and rounds as it scrolls away           |
 | `data-scroll="open"`                                          | A band opens from a rounded card to full bleed                 |
+| `data-stage-glow`                                             | Home glow swells in once (`opacity 0, scale .7`, 1.4s)         |
+| `data-hero-mark` (+ `data-mark-intro`)                        | The 3D mark fades in and turns from `(12deg, -52deg)` to rest  |
+| `data-how` (+ `data-how-step`, `data-how-number-track`)       | How band: gets `data-live`; a step at 62% gets `data-active`   |
+| `data-how-rail-fill`                                          | The how band rail fills (`scaleY 0 → 1`) with the scroll       |
 
 A headline line is a Tailwind mask around the moving span:
 `<span class="block overflow-hidden pb-2 -mb-2"><span data-mask-inner class="block">…</span></span>`.
@@ -210,14 +258,22 @@ line box.
 
 ### Lifecycle
 
-- Each helper (`initEnter`, `initReveal`, `initParallax`, `initScrollShape`) takes a root and
-  returns a teardown that reverts its tweens and kills its ScrollTriggers.
+- Each helper (`initEnter`, `initReveal`, `initParallax`, `initScrollShape`, and the home's
+  `initHeroMark` and `initHomeHow`) takes a root and returns a teardown that reverts its tweens and
+  kills its ScrollTriggers. `buildPageMotion()` in `src/lib/motion/page-motion.ts` runs them all.
 - `mountSiteMotion()` in `src/lib/motion/site-motion.ts`, called from
   `src/components/common/site-motion.astro`, builds them and then starts Lenis on
   `astro:page-load`, reverts both on `astro:before-swap`, syncs the scroll offset on
   `astro:after-swap`, and rebuilds when `prefers-reduced-motion` changes.
-- Page-specific motion follows the same pattern: a component `<script>` that imports a typed
-  function from `src/lib/motion/` and calls it.
+- Page-specific motion that finds its own data-attribute hooks and is a no-op without them is added
+  to `initializers` in `page-motion.ts` (the home mark and how band are), so it shares this
+  lifecycle and is built before the pending guard is released; the components need no `<script>`.
+  Each such hook gets an entry in `scripts/check-built-scripts.mjs`, which fails the build when a
+  page has the hook but not its code. A component `<script>` (importing a typed function from
+  `src/lib/motion/` and calling it) is only for motion that needs a separate bundle.
+- The intro animates the inner wrappers (`data-stage-glow`, `data-mark-intro`) while the tuck
+  animates the outer ones (`data-stage-light`, `data-mark-turn`), so the two never write the same
+  properties. Opacity is never set on a `transform-3d` element, which would flatten the mark.
 
 ### Hidden-before-animate guard
 
@@ -227,7 +283,8 @@ ClientRouter navigation. While it is set, `global.css` hides entrance targets
 (`[data-motion="enter"]`, `[data-motion="hero"]`, `[data-motion-lede]`) so they never flash in
 place before animating. Page motion removes it once built, and a 1.5s timeout removes it if the
 motion bundle never runs. This rule stays in `global.css` because it keys off `<html>` and applies
-to every page. Without JavaScript the attribute is never set.
+to every page; `home-hero.css` adds the home's `[data-hero-mark]` and `[data-stage-glow]` to it.
+Without JavaScript the attribute is never set.
 
 ### Reduced motion
 
