@@ -182,6 +182,23 @@ for (const path of ['/trabajo/', '/trabajo/checkpoint/']) {
 }
 
 for (const colorScheme of ['light', 'dark'] as const) {
+  test.describe(`case screenshot (${colorScheme})`, () => {
+    test.use({ colorScheme, reducedMotion: 'reduce' });
+    // The light capture comes first; the one for the other theme is hidden.
+    const shown = colorScheme === 'light' ? 0 : 1;
+
+    test('shows the capture of the site theme inside the dark band', async ({ page }) => {
+      await page.goto('/trabajo/checkpoint/');
+
+      const captures = page.locator('[data-case-shot] img');
+      await expect(captures).toHaveCount(2);
+      await expect(captures.nth(shown)).toBeVisible();
+      await expect(captures.nth(1 - shown)).toBeHidden();
+    });
+  });
+}
+
+for (const colorScheme of ['light', 'dark'] as const) {
   test.describe(`work accessibility (${colorScheme})`, () => {
     test.use({ colorScheme, reducedMotion: 'reduce' });
 
