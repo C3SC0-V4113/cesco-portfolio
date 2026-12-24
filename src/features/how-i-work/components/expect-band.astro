@@ -32,7 +32,7 @@ reportHowDrafts();
       </h2>
       {isDraft && <DraftNote />}
     </div>
-    <ul data-motion="rise" class="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+    <ul data-motion="rise" class="mt-8 grid gap-6 md:grid-cols-3">
       {t.items.map((item) => (
         <li class="grid content-start gap-2 border-t border-border pt-5">
           <h3 class="text-xl leading-snug font-semibold tracking-tight">{item.title}</h3>
