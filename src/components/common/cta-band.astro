@@ -20,24 +20,31 @@ const { id, heading, body, href, action } = Astro.props;
 
 <section
   data-scroll="open"
-  data-surface="accent"
   aria-labelledby={id}
-  class="relative isolate overflow-hidden bg-primary py-22 text-primary-foreground split:py-30"
+  class="relative isolate overflow-hidden bg-primary py-22 text-primary-foreground [--ring:var(--primary-foreground)] lg:py-30"
 >
   <span
     aria-hidden="true"
-    class="pointer-events-none absolute -end-[0.05em] -bottom-[0.32em] -z-10 font-mono text-deco-cta font-medium text-primary-foreground/10 select-none"
+    class="pointer-events-none absolute -end-[0.05em] -bottom-[0.32em] -z-10 origin-bottom-right scale-125 font-mono text-9xl leading-none font-medium tracking-tighter text-primary-foreground/10 select-none md:scale-175 lg:scale-250"
   >
     //
   </span>
   <div class="mx-auto grid w-full max-w-300 justify-items-start gap-4.5 px-4 md:px-8">
-    <h2 id={id} class="max-w-[14ch] text-display-cta">
+    <h2
+      id={id}
+      class="max-w-[16ch] text-4xl leading-none font-semibold tracking-tighter md:text-5xl lg:text-6xl"
+    >
       {heading}
     </h2>
-    <p class="max-w-[52ch] text-primary-foreground/86">{body}</p>
-    <a href={href} class:list={[buttonVariants({ variant: 'on-accent', size: 'touch' }), 'mt-2']}>
+    <p class="max-w-[52ch] text-primary-foreground/85">{body}</p>
+    <a href={href} class:list={[buttonVariants({ variant: 'secondary', size: 'touch' }), 'mt-2']}>
       {action}
-      <span aria-hidden="true">→</span>
+      <span
+        aria-hidden="true"
+        class="transition-transform duration-150 ease-out group-hover/button:translate-x-0.75 motion-reduce:group-hover/button:translate-x-0"
+      >
+        →
+      </span>
     </a>
   </div>
 </section>

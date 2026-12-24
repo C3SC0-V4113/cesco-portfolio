@@ -6,18 +6,18 @@ and shadcn (base-nova on Base UI), deployed to Cloudflare Workers.
 
 ## Scripts
 
-| Command             | What it does                                                   |
-| ------------------- | -------------------------------------------------------------- |
-| `pnpm dev`          | Dev server (agents: `astro dev --background`)                  |
-| `pnpm build`        | Production build into `dist/` (Cloudflare adapter)             |
-| `pnpm preview`      | Serve the build with the Cloudflare runtime                    |
-| `pnpm lint`         | ESLint, including the `@shadcn/lint` design system rules       |
-| `pnpm typecheck`    | `astro check`                                                  |
-| `pnpm format:check` | Prettier                                                       |
-| `pnpm test`         | Vitest unit tests (`tests/unit`)                               |
-| `pnpm test:e2e`     | Playwright against the built site; port from `E2E_PORT` (4321) |
-| `pnpm doctor`       | React Doctor                                                   |
-| `pnpm check`        | lint + typecheck + format + unit tests + doctor                |
+| Command             | What it does                                                                          |
+| ------------------- | ------------------------------------------------------------------------------------- |
+| `pnpm dev`          | Dev server (agents: `astro dev --background`)                                         |
+| `pnpm build`        | Production build into `dist/`, then `scripts/check-built-scripts.mjs` (see Structure) |
+| `pnpm preview`      | Serve the build with the Cloudflare runtime                                           |
+| `pnpm lint`         | ESLint, including the `@shadcn/lint` design system rules                              |
+| `pnpm typecheck`    | `astro check`                                                                         |
+| `pnpm format:check` | Prettier                                                                              |
+| `pnpm test`         | Vitest unit tests (`tests/unit`)                                                      |
+| `pnpm test:e2e`     | Playwright against the built site; port from `E2E_PORT` (4321)                        |
+| `pnpm doctor`       | React Doctor                                                                          |
+| `pnpm check`        | lint + typecheck + format + unit tests + doctor                                       |
 
 ## Routes and i18n
 
@@ -44,7 +44,7 @@ defined once in `src/i18n/routes.ts`:
 src/
   components/ui/        vendored shadcn components (install with the CLI)
   components/common/    site chrome and shared compositions: header, footer, theme toggle,
-                        page motion, smooth scroll, case card, CTA band, draft note
+                        head scripts, site motion, case card, CTA band, draft note
   features/<feature>/   page-specific components, hooks, server and shared code
                         (home: hero, 3D mark, selected work, how band;
                         work: work index, case page, MDX case components, project queries;
@@ -53,11 +53,13 @@ src/
   content.config.ts     the projects collection (schema in features/work/shared/project-schema.ts)
   config/site.ts        name, URL and external links (LinkedIn/CV appear when set)
   i18n/                 messages and the route map
-  layouts/              base layout (meta, hreflang, theme and motion bootstrap, ClientRouter)
-  lib/                  cross-cutting helpers
+  layouts/              base layout (meta, hreflang, skip link, ClientRouter)
+  lib/                  cross-cutting helpers (theme.ts: toggle and storage)
   lib/motion/           GSAP and Lenis helpers driven by data attributes (see DESIGN.md)
   pages/                routes, robots.txt and sitemap.xml
   styles/global.css     design tokens and the few rules Tailwind cannot express
+scripts/                post-build check: every referenced script chunk exists, and every page
+                        with a known hook (data-theme-toggle, …) ships the module that wires it
 tests/unit/             Vitest
 tests/e2e/              Playwright
 ```

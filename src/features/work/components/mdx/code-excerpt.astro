@@ -20,5 +20,5 @@ const tokens = highlight(code.trim());
   role="region"
   tabindex="0"
   aria-label={label}
-  class="overflow-auto rounded-lg border border-border bg-surface-subtle px-5 py-4.5 font-mono text-code"
-><code>{tokens.map((token) => (token.kind === 'comment' ? <span class="text-muted-foreground">{token.text}</span> : token.kind === 'keyword' ? <span class="text-accent-text">{token.text}</span> : token.text))}</code></pre>
+  class="overflow-auto rounded-lg border border-border bg-muted px-5 py-4.5 font-mono text-sm leading-relaxed"
+><code>{tokens.map((token) => (token.kind === 'comment' ? <span class="text-muted-foreground">{token.text}</span> : token.kind === 'keyword' ? <span class="text-primary">{token.text}</span> : token.text))}</code></pre>
