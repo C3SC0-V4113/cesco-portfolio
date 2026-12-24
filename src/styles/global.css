@@ -141,21 +141,6 @@
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
 }
 
-/*
- * Outlined display text: a transparent fill with a 1.5px stroke in the
- * border colour. Pair with `text-stroke-<colour>` to change the stroke, e.g.
- * `text-stroke-accent-text` on an active phase number.
- */
-@utility text-stroke {
-  color: transparent;
-  -webkit-text-stroke-width: 1.5px;
-  -webkit-text-stroke-color: var(--color-border);
-}
-
-@utility text-stroke-* {
-  -webkit-text-stroke-color: --value(--color-*);
-}
-
 @layer base {
   * {
     @apply border-border outline-ring/50;
