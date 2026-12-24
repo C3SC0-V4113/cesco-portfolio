@@ -86,7 +86,7 @@ test.describe('header navigation', () => {
     await expect(nav.getByRole('link', { name: 'Empezar un proyecto' })).toBeVisible();
   });
 
-  test('sizes the CTA and theme toggle at 40px', async ({ page }) => {
+  test('gives the CTA and theme toggle 44px targets', async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.goto('/');
 
@@ -94,9 +94,9 @@ test.describe('header navigation', () => {
     const cta = await nav.getByRole('link', { name: 'Empezar un proyecto' }).boundingBox();
     const toggle = await nav.getByRole('button', { name: /Cambiar a tema/ }).boundingBox();
 
-    expect(cta?.height).toBe(40);
-    expect(toggle?.height).toBe(40);
-    expect(toggle?.width).toBe(40);
+    expect(cta?.height).toBe(44);
+    expect(toggle?.height).toBe(44);
+    expect(toggle?.width).toBe(44);
   });
 
   test('keeps only the essentials on a phone', async ({ page }) => {
