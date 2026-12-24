@@ -31,9 +31,12 @@ const buttonVariants = cva(
           'size-7 rounded-[min(var(--radius-md),12px)] in-data-[slot=button-group]:rounded-lg',
         'icon-lg': 'size-9',
         // 44px targets for primary controls (header CTA, theme toggle); WCAG 2.5.5.
+        // They add a solid 2px ring outline on focus: the base ring-ring/50 halo is
+        // under 3:1 against the page (see DESIGN.md, contrast).
         touch:
-          'h-11 gap-1.5 px-4 has-data-[icon=inline-end]:pr-3 has-data-[icon=inline-start]:pl-3',
-        'icon-touch': 'size-11',
+          'h-11 gap-1.5 px-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid has-data-[icon=inline-end]:pr-3 has-data-[icon=inline-start]:pl-3',
+        'icon-touch':
+          'size-11 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid',
       },
     },
     defaultVariants: {
