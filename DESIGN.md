@@ -100,8 +100,9 @@ Put `class="dark"` on the section and style it with the normal tokens
 (`<section class="dark bg-background text-foreground">`): `.dark` redeclares every variable and the
 `dark:` variant matches descendants, so the band is dark in both themes and buttons, borders and
 muted text re-resolve inside it. In the dark theme a band therefore matches the page; separate it
-with `border-border` or spacing. The sketch's navy dark-theme band (`#070e28`) is not reproduced;
-if the owner wants it back, it is the one token worth adding (`--stage`).
+with `border-border` or spacing (the home how band uses `border-y border-border`). The sketch's navy
+dark-theme band (`#070e28`) is not reproduced; if the owner wants it back, it is the one token worth
+adding (`--stage`).
 
 **Normalization** (sketch value → token used):
 
