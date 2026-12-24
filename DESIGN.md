@@ -122,7 +122,7 @@ if the owner wants it back, it is the one token worth adding (`--stage`).
 | body line-height 1.6                                           | Tailwind's `text-base` (1.5); `leading-relaxed` for long prose                                 |
 | display line-height 0.95–1.02                                  | `leading-none`                                                                                 |
 | display tracking −0.04/−0.05em, section −0.03em                | `tracking-tighter`, `tracking-tight`                                                           |
-| fluid `clamp()` display sizes                                  | responsive steps, e.g. `text-4xl sm:text-5xl md:text-6xl lg:text-7xl` (hero: 4 lines at 375px) |
+| fluid `clamp()` display sizes                                  | responsive steps, e.g. `text-4xl sm:text-5xl md:text-6xl lg:text-7xl` (hero: 3 lines at 375px) |
 | Barlow tracking `0.06em`                                       | `tracking-wider`                                                                               |
 
 Other tokens: radii are shadcn's `--radius` with `calc(var(--radius) * factor)` derivatives
