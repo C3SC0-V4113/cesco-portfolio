@@ -100,30 +100,30 @@ if the owner wants it back, it is the one token worth adding (`--stage`).
 
 **Normalization** (sketch value → token used):
 
-| Sketch                                                         | Token                                                          |
-| -------------------------------------------------------------- | -------------------------------------------------------------- |
-| `bg` / `text` / `text-2`                                       | `background` / `foreground` / `muted-foreground`               |
-| `bg-subtle` `#f5f7fa`, `bg-comp` `#eeeff3`                     | `muted` (and `secondary`)                                      |
-| `bg-hover` `#e6e7eb`                                           | `accent`                                                       |
-| `sep` `#d4d6d9`                                                | `border`                                                       |
-| `border` `#c4c6c9`, `border-strong` `#97989b`                  | `input` (darkened to reach 3:1)                                |
-| `acc` `#2f4bdb`, `acc-text` `#2c46ce`                          | `primary` (light)                                              |
-| dark `acc` `#3d5bc6`, dark `acc-text` `#99b5ff`                | `primary` (dark, `oklch(0.7 0.15 268)`)                        |
-| `acc-hover`                                                    | `hover:bg-primary/80` (button default)                         |
-| `acc-subtle`, `acc-comp`, `acc-border`                         | `primary/10`, `primary/20`, `primary/40`                       |
-| `pass`, `pass-subtle`                                          | `success`, `success/20`                                        |
-| `fail`, `fail-subtle`                                          | `destructive`, `destructive/10`                                |
-| `shadow`                                                       | `shadow-md`                                                    |
-| `stage-*`                                                      | a `class="dark"` subtree                                       |
-| radius md 8px / lg 12px                                        | `--radius: 0.625rem`: `rounded-md` 8px, `rounded-lg` 10px      |
-| breakpoint `30rem`                                             | `sm` (40rem)                                                   |
-| `0.9375rem` controls / `1.0625rem` wordmark / `1.1875rem` lede | `text-sm` / `text-lg` / `text-lg`                              |
-| `0.75rem` eyebrow, tracking `0.05em`                           | `text-xs tracking-wider`                                       |
-| body line-height 1.6                                           | Tailwind's `text-base` (1.5); `leading-relaxed` for long prose |
-| display line-height 0.95–1.02                                  | `leading-none`                                                 |
-| display tracking −0.04/−0.05em, section −0.03em                | `tracking-tighter`, `tracking-tight`                           |
-| fluid `clamp()` display sizes                                  | responsive steps, e.g. `text-5xl md:text-6xl lg:text-7xl`      |
-| Barlow tracking `0.06em`                                       | `tracking-wider`                                               |
+| Sketch                                                         | Token                                                                                          |
+| -------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| `bg` / `text` / `text-2`                                       | `background` / `foreground` / `muted-foreground`                                               |
+| `bg-subtle` `#f5f7fa`, `bg-comp` `#eeeff3`                     | `muted` (and `secondary`)                                                                      |
+| `bg-hover` `#e6e7eb`                                           | `accent`                                                                                       |
+| `sep` `#d4d6d9`                                                | `border`                                                                                       |
+| `border` `#c4c6c9`, `border-strong` `#97989b`                  | `input` (darkened to reach 3:1)                                                                |
+| `acc` `#2f4bdb`, `acc-text` `#2c46ce`                          | `primary` (light)                                                                              |
+| dark `acc` `#3d5bc6`, dark `acc-text` `#99b5ff`                | `primary` (dark, `oklch(0.7 0.15 268)`)                                                        |
+| `acc-hover`                                                    | `hover:bg-primary/80` (button default)                                                         |
+| `acc-subtle`, `acc-comp`, `acc-border`                         | `primary/10`, `primary/20`, `primary/40`                                                       |
+| `pass`, `pass-subtle`                                          | `success`, `success/20`                                                                        |
+| `fail`, `fail-subtle`                                          | `destructive`, `destructive/10`                                                                |
+| `shadow`                                                       | `shadow-md`                                                                                    |
+| `stage-*`                                                      | a `class="dark"` subtree                                                                       |
+| radius md 8px / lg 12px                                        | `--radius: 0.625rem`: `rounded-md` 8px, `rounded-lg` 10px                                      |
+| breakpoint `30rem`                                             | `sm` (40rem)                                                                                   |
+| `0.9375rem` controls / `1.0625rem` wordmark / `1.1875rem` lede | `text-sm` / `text-lg` / `text-lg`                                                              |
+| `0.75rem` eyebrow, tracking `0.05em`                           | `text-xs tracking-wider`                                                                       |
+| body line-height 1.6                                           | Tailwind's `text-base` (1.5); `leading-relaxed` for long prose                                 |
+| display line-height 0.95–1.02                                  | `leading-none`                                                                                 |
+| display tracking −0.04/−0.05em, section −0.03em                | `tracking-tighter`, `tracking-tight`                                                           |
+| fluid `clamp()` display sizes                                  | responsive steps, e.g. `text-4xl sm:text-5xl md:text-6xl lg:text-7xl` (hero: 4 lines at 375px) |
+| Barlow tracking `0.06em`                                       | `tracking-wider`                                                                               |
 
 Other tokens: radii are shadcn's `--radius` with `calc(var(--radius) * factor)` derivatives
 (`sm` 0.6, `md` 0.8, `lg` 1, `xl` 1.4, `2xl` 1.8, `3xl` 2.2, `4xl` 2.6). `ease-out` is overridden to
@@ -141,7 +141,7 @@ and motion. Breakpoints are Tailwind's defaults.
 
 | Role                       | Classes                                                                                        |
 | -------------------------- | ---------------------------------------------------------------------------------------------- |
-| Hero / page display h1     | `text-5xl md:text-6xl lg:text-7xl font-semibold leading-none tracking-tighter`                 |
+| Hero / page display h1     | `text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-semibold leading-none tracking-tighter`     |
 | Case / closing CTA heading | `text-4xl md:text-5xl lg:text-6xl font-semibold leading-none tracking-tighter`, `max-w-[16ch]` |
 | Section h2                 | `text-3xl md:text-4xl font-semibold leading-tight tracking-tight`                              |
 | Lede                       | `text-lg text-muted-foreground`, `max-w-[52ch]`                                                |
