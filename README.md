@@ -6,18 +6,18 @@ and shadcn (base-nova on Base UI), deployed to Cloudflare Workers.
 
 ## Scripts
 
-| Command             | What it does                                                   |
-| ------------------- | -------------------------------------------------------------- |
-| `pnpm dev`          | Dev server (agents: `astro dev --background`)                  |
-| `pnpm build`        | Production build into `dist/` (Cloudflare adapter)             |
-| `pnpm preview`      | Serve the build with the Cloudflare runtime                    |
-| `pnpm lint`         | ESLint, including the `@shadcn/lint` design system rules       |
-| `pnpm typecheck`    | `astro check`                                                  |
-| `pnpm format:check` | Prettier                                                       |
-| `pnpm test`         | Vitest unit tests (`tests/unit`)                               |
-| `pnpm test:e2e`     | Playwright against the built site; port from `E2E_PORT` (4321) |
-| `pnpm doctor`       | React Doctor                                                   |
-| `pnpm check`        | lint + typecheck + format + unit tests + doctor                |
+| Command             | What it does                                                          |
+| ------------------- | --------------------------------------------------------------------- |
+| `pnpm dev`          | Dev server (agents: `astro dev --background`)                         |
+| `pnpm build`        | Production build into `dist/`, then `scripts/check-built-scripts.mjs` |
+| `pnpm preview`      | Serve the build with the Cloudflare runtime                           |
+| `pnpm lint`         | ESLint, including the `@shadcn/lint` design system rules              |
+| `pnpm typecheck`    | `astro check`                                                         |
+| `pnpm format:check` | Prettier                                                              |
+| `pnpm test`         | Vitest unit tests (`tests/unit`)                                      |
+| `pnpm test:e2e`     | Playwright against the built site; port from `E2E_PORT` (4321)        |
+| `pnpm doctor`       | React Doctor                                                          |
+| `pnpm check`        | lint + typecheck + format + unit tests + doctor                       |
 
 ## Routes and i18n
 
@@ -43,14 +43,15 @@ defined once in `src/i18n/routes.ts`:
 ```
 src/
   components/ui/        vendored shadcn components (install with the CLI)
-  components/common/    site chrome: header, footer, theme toggle
+  components/common/    site chrome: header, footer, theme toggle, theme bootstrap script
   features/<feature>/   page-specific components, hooks, server and shared code
   config/site.ts        name, URL and external links (LinkedIn/CV appear when set)
   i18n/                 messages and the route map
-  layouts/              base layout (meta, hreflang, theme bootstrap, skip link)
-  lib/                  cross-cutting helpers
+  layouts/              base layout (meta, hreflang, skip link)
+  lib/                  cross-cutting helpers (theme.ts: toggle and storage)
   pages/                routes, robots.txt and sitemap.xml
   styles/global.css     design tokens and the few rules Tailwind cannot express
+scripts/                build checks (every referenced component script chunk is emitted)
 tests/unit/             Vitest
 tests/e2e/              Playwright
 ```

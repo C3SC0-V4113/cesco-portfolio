@@ -1,0 +1,23 @@
+---
+/**
+ * Applies the stored or system theme before the first paint. It has to stay a
+ * blocking inline script in <head>: anything that waits for a module paints the
+ * default theme first and then corrects it, which is the flash it exists to avoid.
+ * Everything else about the theme lives in `src/lib/theme.ts`.
+ */
+import { THEME_STORAGE_KEY } from '@/lib/theme';
+---
+
+<script is:inline define:vars={{ storageKey: THEME_STORAGE_KEY }}>
+  let theme = null;
+  try {
+    const stored = localStorage.getItem(storageKey);
+    if (stored === 'light' || stored === 'dark') theme = stored;
+  } catch {
+    // Storage may be disabled or unavailable.
+  }
+  if (theme === null) {
+    theme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  }
+  document.documentElement.classList.toggle('dark', theme === 'dark');
+</script>

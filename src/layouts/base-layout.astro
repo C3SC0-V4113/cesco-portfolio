@@ -1,6 +1,7 @@
 ---
 import SiteFooter from '@/components/common/site-footer.astro';
 import SiteHeader from '@/components/common/site-header.astro';
+import ThemeScript from '@/components/common/theme-script.astro';
 import { siteConfig } from '@/config/site';
 import { messages } from '@/i18n/messages';
 import {
@@ -10,7 +11,6 @@ import {
   type LocaleAlternates,
   type RouteKey,
 } from '@/i18n/routes';
-import { THEME_STORAGE_KEY } from '@/lib/theme';
 import '@/styles/global.css';
 
 interface Props {
@@ -52,20 +52,7 @@ const ogImage = new URL(`/og/og-${locale}.png`, site).href;
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <script is:inline define:vars={{ storageKey: THEME_STORAGE_KEY }}>
-      // Runs before first paint so the stored or system theme never flashes.
-      let theme = null;
-      try {
-        const stored = localStorage.getItem(storageKey);
-        if (stored === 'light' || stored === 'dark') theme = stored;
-      } catch {
-        // Storage may be disabled or unavailable.
-      }
-      if (theme === null) {
-        theme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-      }
-      document.documentElement.classList.toggle('dark', theme === 'dark');
-    </script>
+    <ThemeScript />
     <title>{title}</title>
     <meta name="description" content={description} />
     <link rel="icon" href="/favicon.ico" sizes="32x32" />
