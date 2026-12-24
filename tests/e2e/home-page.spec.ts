@@ -1,5 +1,20 @@
 import AxeBuilder from '@axe-core/playwright';
-import { expect, test } from '@playwright/test';
+import { expect, test, type Locator } from '@playwright/test';
+
+/**
+ * Resolves a colour token the way `element` sees it: a dark band re-resolves
+ * every token, so expected colours are read in place instead of hard-coded.
+ */
+async function tokenColor(element: Locator, token: string): Promise<string> {
+  return element.evaluate((node, name) => {
+    const probe = document.createElement('span');
+    probe.style.color = `var(${name})`;
+    node.append(probe);
+    const color = getComputedStyle(probe).color;
+    probe.remove();
+    return color;
+  }, token);
+}
 
 const locales = [
   {
@@ -79,10 +94,11 @@ test.describe('how band under reduced motion', () => {
 
     const stepTitles = band.getByRole('heading', { level: 3 });
     await expect(stepTitles).toHaveCount(4);
+    const foreground = await tokenColor(band, '--foreground');
     for (const title of await stepTitles.all()) {
       await expect(title).toBeVisible();
-      // Full-strength stage text (#f3f5fa), not the dimmed inactive colour.
-      await expect(title).toHaveCSS('color', 'rgb(243, 245, 250)');
+      // Full-strength band text, not the dimmed inactive colour.
+      await expect(title).toHaveCSS('color', foreground);
     }
   });
 });
@@ -100,11 +116,11 @@ test.describe('how band with motion', () => {
     // The current step reads at full strength; the others are dimmed.
     await expect(band.locator('[data-how-step][data-active] h3')).toHaveCSS(
       'color',
-      'rgb(243, 245, 250)'
+      await tokenColor(band, '--foreground')
     );
     await expect(band.locator('[data-how-step]:not([data-active]) h3').first()).toHaveCSS(
       'color',
-      'rgb(187, 190, 195)'
+      await tokenColor(band, '--muted-foreground')
     );
   });
 
@@ -132,18 +148,29 @@ test.describe('how band with motion', () => {
   });
 });
 
-test('shows a stage-accent focus ring on the hero CTA', async ({ page }) => {
+test('outlines the focused hero CTA in the band ring colour', async ({ page }) => {
   await page.goto('/');
 
-  const cta = page
-    .getByRole('region', { name: locales[0].heading })
-    .getByRole('link', { name: locales[0].start.name });
+  const hero = page.getByRole('region', { name: locales[0].heading });
+  const cta = hero.getByRole('link', { name: locales[0].start.name });
   await cta.focus();
 
   await expect(cta).toBeFocused();
-  // The cobalt ring disappears on the stage; stage-accent (#99b5ff) replaces it.
-  await expect(cta).toHaveCSS('border-top-color', 'rgb(153, 181, 255)');
-  await expect(cta).not.toHaveCSS('box-shadow', 'none');
+  // The hero is a class="dark" band, so --ring is the light cobalt there.
+  await expect(cta).toHaveCSS('outline-style', 'solid');
+  await expect(cta).toHaveCSS('outline-color', await tokenColor(hero, '--ring'));
+});
+
+test('outlines the focused CTA band button in the band foreground', async ({ page }) => {
+  await page.goto('/');
+
+  const band = page.locator('[data-scroll="open"]');
+  const action = band.getByRole('link');
+  await action.focus();
+
+  await expect(action).toBeFocused();
+  // The cobalt ring would vanish on the cobalt band; the band rescopes it.
+  await expect(action).toHaveCSS('outline-color', await tokenColor(band, '--primary-foreground'));
 });
 
 test('has no horizontal overflow on a 375px phone', async ({ page }) => {
