@@ -15,7 +15,10 @@ const { project, locale } = Astro.props;
 const t = messages[locale].project;
 ---
 
-<section aria-labelledby="case-next-title" class="dark bg-background py-16 text-foreground">
+<section
+  aria-labelledby="case-next-title"
+  class="dark border-y border-border bg-background py-16 text-foreground"
+>
   <div class="mx-auto flex w-full max-w-300 flex-wrap items-center justify-between gap-4 px-4 md:px-8">
     <div>
       <h2 id="case-next-title" class="block font-mono text-xs text-muted-foreground">

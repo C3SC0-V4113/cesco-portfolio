@@ -82,7 +82,10 @@ const mdxComponents = { Chapter, Decisions, CodeExcerpt, Compare, Metrics, Galle
   </header>
 </div>
 
-<div data-scroll="open" class="dark bg-background py-12 text-foreground lg:py-18">
+<div
+  data-scroll="open"
+  class="dark border-y border-border bg-background py-12 text-foreground lg:py-18"
+>
   <div class="mx-auto grid w-full max-w-300 gap-5 px-4 md:px-8">
     {import.meta.env.DEV && data.draft.includes('screenshots') && (
       <p>
