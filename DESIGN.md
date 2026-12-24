@@ -269,6 +269,8 @@ line box.
 - Page-specific motion that finds its own data-attribute hooks and is a no-op without them is added
   to `initializers` in `page-motion.ts` (the home mark and how band are), so it shares this
   lifecycle and is built before the pending guard is released; the components need no `<script>`.
+  By design these helpers ship on every page (a few kB in the site-motion bundle) in exchange for
+  one lifecycle; they find no hooks elsewhere and return at once.
   Each such hook gets an entry in `scripts/check-built-scripts.mjs`, which fails the build when a
   page has the hook but not its code. A component `<script>` (importing a typed function from
   `src/lib/motion/` and calling it) is only for motion that needs a separate bundle.
