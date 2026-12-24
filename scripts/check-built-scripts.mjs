@@ -20,6 +20,23 @@ const requiredModules = [
     needle: '[data-theme-toggle]',
     source: 'initThemeToggle() in src/lib/theme.ts',
   },
+  // A page with entrance motion holds it hidden (data-motion-pending) until
+  // mountSiteMotion() builds it, so all three parts of that bundle must ship.
+  {
+    hook: 'data-motion',
+    needle: 'data-motion-pending',
+    source: 'mountSiteMotion() in src/lib/motion/site-motion.ts (releases the pending hold)',
+  },
+  {
+    hook: 'data-motion',
+    needle: '[data-motion="enter"]',
+    source: 'initEnter() in src/lib/motion/enter.ts, built by mountSiteMotion()',
+  },
+  {
+    hook: 'data-motion',
+    needle: 'lenis-smooth',
+    source: 'Lenis, started by initSmoothScroll() in src/lib/motion/smooth-scroll.ts',
+  },
 ];
 
 const clientDir = process.argv[2] ?? 'dist/client';
