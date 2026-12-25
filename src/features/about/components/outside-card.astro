@@ -1,9 +1,10 @@
 ---
+import { cn } from 'cn';
+
 import { buttonVariants } from '@/components/ui/button';
 import { siteConfig } from '@/config/site';
 import CescoSeal from '@/features/about/components/cesco-seal.astro';
 import { messages, type Locale } from '@/i18n/messages';
-import { cn } from 'cn';
 
 interface Props {
   locale: Locale;
@@ -14,9 +15,7 @@ const t = messages[locale].about.outside;
 ---
 
 <section aria-labelledby="about-outside-title" class="mx-auto w-full max-w-300 px-4 md:px-8">
-  <div
-    class="relative isolate mt-8 mb-22 grid justify-items-start gap-3 overflow-hidden rounded-lg border bg-muted px-6 py-10 transition-colors duration-200 ease-out hover:border-input has-[a:focus-visible]:border-ring md:p-14"
-  >
+  <div class="relative isolate mt-8 mb-22 grid justify-items-start gap-3 overflow-hidden rounded-lg border bg-muted px-6 py-10 transition-colors duration-200 ease-out hover:border-input has-[a:focus-visible]:border-ring md:p-14">
     <CescoSeal
       speed="0.2"
       class="pointer-events-none absolute -end-10 -bottom-17.5 -z-10 w-75 text-primary opacity-10"
