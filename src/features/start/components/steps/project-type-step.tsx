@@ -39,7 +39,7 @@ export function ProjectTypeStep() {
             onValueChange={(next) => onChange(next)}
             aria-invalid={field.invalid || undefined}
             aria-describedby={field.describedBy(true)}
-            className="grid-cols-[repeat(auto-fit,minmax(12.5rem,1fr))]"
+            className="grid-cols-[repeat(auto-fit,minmax(--spacing(50),1fr))]"
           >
             {projectTypes.map((type, index) => (
               <FieldLabel key={type} htmlFor={`${field.id}-${type}`}>

@@ -54,7 +54,7 @@ export function AssetsStep() {
           render={({ field: { ref, value, onChange, onBlur, name } }) => {
             const selected = new Set(value);
             return (
-              <div className="grid grid-cols-[repeat(auto-fit,minmax(11.25rem,1fr))] gap-2.5">
+              <div className="grid grid-cols-[repeat(auto-fit,minmax(--spacing(45),1fr))] gap-2.5">
                 {assetOptions.map((option, index) => (
                   <FieldLabel key={option} htmlFor={`${assets.id}-${option}`}>
                     <Field orientation="horizontal">
