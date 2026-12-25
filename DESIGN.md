@@ -238,13 +238,12 @@ and motion. Breakpoints are Tailwind's defaults.
   `phases.astro`; its colour is Tailwind (`text-border`, `text-primary` when active). The promises band shows
   `<DraftNote />` while `expect` is listed in `howDrafts`
   (`src/features/how-i-work/server/drafts.ts`); `astro build` warns once instead.
-- **About page** (`src/features/about/components`): the hero with the portrait (a `class="dark"`
-  box: `siteConfig.photo` when set; otherwise only the glow, from `about-hero.css` since two
-  positioned gradients have no utility, plus a dashed "Tu foto" pill in development, and the figure
-  is `aria-hidden`), the bio, the `class="dark"` timeline band, the stack chips, the "Outside of
-  code" card (a stretched link to `siteConfig.checkpoint`, same tab, with the Cesco seal drifting at
-  `data-speed="0.2"`) and the CTA band. The bio and timeline show `<DraftNote />` while listed in
-  `aboutDrafts` (`src/features/about/server/drafts.ts`); `astro build` warns once instead.
+- **About page** (`src/features/about/components`): hero with a `class="dark"` portrait
+  (`siteConfig.photo`, `data-portrait`), bio, `class="dark"` timeline band (`data-timeline`), stack
+  chips, the "Outside of code" card linking to Checkpoint, and the CTA band. The portrait glow is
+  two positioned gradients with no utility, so it lives in `about-hero.css`, imported only by
+  `about-hero.astro`. The bio and timeline show `<DraftNote />` while listed in `aboutDrafts`
+  (`src/features/about/server/drafts.ts`); `astro build` warns once instead.
 - **Accordion** (`src/components/ui/accordion.tsx`, vendored shadcn): the FAQ is a `client:idle`
   island (`faq-list.tsx`) because Base UI owns the disclosure state and keyboard. `hiddenUntilFound`
   keeps closed answers in the document as `hidden="until-found"`, so find-in-page opens them. The
@@ -304,8 +303,9 @@ line box.
 
 - Each helper (`initEnter`, `initReveal`, `initParallax`, `initScrollShape`, and the home's
   `initHeroMark` and `initHomeHow`, the work deck's `initWorkDeck`, the case's `initCaseChapters`,
-  How I work's `initPhases` and About's `initTimeline`) takes a root and returns a teardown that
-  reverts its tweens and kills its ScrollTriggers. `buildPageMotion()` in `src/lib/motion/page-motion.ts` runs them all.
+  How I work's `initPhases` and About's `initTimeline`, both built on `initRail` in `rail.ts`)
+  takes a root and returns a teardown that reverts its tweens and kills its ScrollTriggers.
+  `buildPageMotion()` in `src/lib/motion/page-motion.ts` runs them all.
 - `mountSiteMotion()` in `src/lib/motion/site-motion.ts`, called from
   `src/components/common/site-motion.astro`, builds them and then starts Lenis on
   `astro:page-load`, reverts both on `astro:before-swap`, syncs the scroll offset on
@@ -313,8 +313,8 @@ line box.
 - `<html>` carries `data-smooth-scroll` while Lenis runs (a state hook for tests and styles).
 - Page-specific motion that finds its own data-attribute hooks and is a no-op without them is added
   to `initializers` in `page-motion.ts` (the home mark and how band, the work deck, the case
-  chapters nav, the How I work phases and the About timeline are), so it shares this lifecycle and is built before the pending guard is
-  released; the components need no `<script>`.
+  chapters nav, the How I work phases and the About timeline are), so it shares this lifecycle
+  and is built before the pending guard is released; the components need no `<script>`.
   By design these helpers ship on every page (a few kB in the site-motion bundle) in exchange for
   one lifecycle; they find no hooks elsewhere and return at once.
   Each such hook gets an entry in `scripts/check-built-scripts.mjs`, which fails the build when a
