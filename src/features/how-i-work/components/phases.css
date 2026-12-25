@@ -1,21 +1,12 @@
 /*
  * How I work phases only, imported by phases.astro so it ships with that page
- * and stays out of the global stylesheet. Selected by data attribute.
+ * and stays out of the global stylesheet. Tailwind has no text-stroke
+ * utility: the outlined phase number strokes in its text colour (set with
+ * Tailwind in the markup, like its transition) over a transparent fill.
  */
 @layer components {
-  /*
-   * Outlined phase number: Tailwind has no text-stroke utility. The stroke
-   * takes the primary colour on the active phase, and only transitions once
-   * initPhases has built the scroll state (data-live), so clearing the static
-   * all-active state on load never animates.
-   */
   [data-phase-number] {
-    -webkit-text-stroke: 1.5px var(--border);
-  }
-  [data-phase][data-active] [data-phase-number] {
-    -webkit-text-stroke-color: var(--primary);
-  }
-  [data-live] [data-phase-number] {
-    transition: -webkit-text-stroke-color 300ms var(--ease-out, ease-out);
+    -webkit-text-stroke-width: 1.5px;
+    -webkit-text-fill-color: transparent;
   }
 }
