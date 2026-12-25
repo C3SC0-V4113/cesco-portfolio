@@ -27,7 +27,7 @@ export function FaqList({ items }: FaqListProps) {
           <AccordionItem key={item.question} value={item.question}>
             <AccordionTrigger size="lg">{item.question}</AccordionTrigger>
             <AccordionContent size="lg">
-              <p className="max-w-[60ch]">{item.answer}</p>
+              <p className="max-w-[60ch] text-base text-muted-foreground">{item.answer}</p>
             </AccordionContent>
           </AccordionItem>
         ))}

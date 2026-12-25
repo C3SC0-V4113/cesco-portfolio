@@ -30,7 +30,7 @@ const speeds = ['0.12', '0.16', '0.20', '0.24'];
         <li
           data-phase
           data-active
-          class="group/phase relative grid gap-4 border-b py-12 last:border-b-0 lg:grid-cols-[220px_minmax(0,1fr)] lg:items-start lg:gap-12 lg:py-20"
+          class="group/phase relative grid gap-4 border-b py-12 last:border-b-0 lg:grid-cols-[--spacing(55)_minmax(0,1fr)] lg:items-start lg:gap-12 lg:py-20"
         >
           <span
             aria-hidden="true"
@@ -40,7 +40,7 @@ const speeds = ['0.12', '0.16', '0.20', '0.24'];
             aria-hidden="true"
             data-phase-number
             data-speed={speeds[index]}
-            class="text-6xl leading-none font-semibold tracking-tighter text-transparent tabular-nums select-none in-data-motion-pending:invisible lg:text-8xl"
+            class="text-6xl leading-none font-semibold tracking-tighter text-border tabular-nums select-none group-data-active/phase:text-primary in-data-motion-pending:invisible in-data-live:transition-colors in-data-live:duration-300 in-data-live:ease-out lg:text-8xl"
           >
             {number(index)}
           </span>
