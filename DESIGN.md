@@ -234,15 +234,17 @@ and motion. Breakpoints are Tailwind's defaults.
 - **How I work page** (`src/features/how-i-work/components`): the page hero, the phases (rail,
   dots and outlined numbers with `data-speed` parallax, a "You get:" note each), the `class="dark"`
   promises band, the FAQ and the CTA band. The outlined number's text stroke has no Tailwind
-  utility, so it lives in `phases.css`, imported only by `phases.astro`. The promises band shows
+  utility, so its stroke width and transparent fill live in `phases.css`, imported only by
+  `phases.astro`; its colour is Tailwind (`text-border`, `text-primary` when active). The promises band shows
   `<DraftNote />` while `expect` is listed in `howDrafts`
   (`src/features/how-i-work/server/drafts.ts`); `astro build` warns once instead.
 - **Accordion** (`src/components/ui/accordion.tsx`, vendored shadcn): the FAQ is a `client:idle`
   island (`faq-list.tsx`) because Base UI owns the disclosure state and keyboard. `hiddenUntilFound`
   keeps closed answers in the document as `hidden="until-found"`, so find-in-page opens them. The
   one addition is `size="lg"` on `AccordionTrigger` and `AccordionContent`: the default trigger is
-  under the 44px target and `shadcn/no-restyle` forbids sizing it from `className`. It also turns
-  the height animation off under reduced motion; the default size is unchanged.
+  under the 44px target and `shadcn/no-restyle` forbids sizing it from `className`. It also gives
+  the trigger the `touch` button's 2px focus outline and turns the height animation off under
+  reduced motion; the default size is unchanged.
 - **CTA band** (`src/components/common/cta-band.astro`): the cobalt closing band with `id`,
   `heading`, `body`, `href` and `action` props; every page ends with one.
 
@@ -323,9 +325,8 @@ place before animating. Page motion removes it once built and cancels the bootst
 timeout, which otherwise removes it if the motion bundle never runs. This rule stays in
 `global.css` because it keys off `<html>` and applies to every page. A view-specific target joins
 the hold in its own markup with `in-data-motion-pending:invisible` (the home's `[data-hero-mark]`
-and `[data-stage-glow]`, the work deck's `[data-deck-enter]`, the How I work phase dots, numbers and rail fill), not
-with a new CSS rule. Without
-JavaScript the attribute is never set.
+and `[data-stage-glow]`, the work deck's `[data-deck-enter]`, the How I work phase dots, numbers
+and rail fill), not with a new CSS rule. Without JavaScript the attribute is never set.
 
 ### Case chapters
 
