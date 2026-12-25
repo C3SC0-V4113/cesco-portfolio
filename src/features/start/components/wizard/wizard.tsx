@@ -324,9 +324,9 @@ function WizardSummaryItem({ step, label, editText, editLabel, children }: Wizar
   const { actions } = useWizard();
 
   return (
-    <div className="grid gap-0.5 px-4 py-2">
+    <div className="grid gap-0.5 px-4 py-3">
       <dt className="text-sm text-muted-foreground">{label}</dt>
-      <dd className="flex items-center justify-between gap-4 text-sm">
+      <dd className="flex items-start justify-between gap-4 text-sm">
         <span className="min-w-0 break-words whitespace-pre-line">{children}</span>
         <Button
           type="button"
@@ -334,6 +334,8 @@ function WizardSummaryItem({ step, label, editText, editLabel, children }: Wizar
           size="touch"
           aria-label={editLabel}
           onClick={() => actions.goTo(step)}
+          // The 44px target spills into the row's padding instead of growing it.
+          className="-my-3"
         >
           {editText}
         </Button>
