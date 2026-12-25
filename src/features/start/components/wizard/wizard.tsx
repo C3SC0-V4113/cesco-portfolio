@@ -1,4 +1,3 @@
-import { cn } from 'cn';
 import { CheckIcon } from 'lucide-react';
 import {
   useCallback,
@@ -12,7 +11,7 @@ import {
   type Ref,
 } from 'react';
 
-import { Button, buttonVariants } from '@/components/ui/button';
+import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
 
 import {
@@ -104,7 +103,10 @@ function WizardRoot({
         back: () => {
           if (status === 'editing' && step > 1) goTo(step - 1);
         },
-        goTo,
+        // Summary edits only move while editing, never during a submit.
+        goTo: (target: number) => {
+          if (status === 'editing') goTo(target);
+        },
         reset: () => {
           if (status === 'submitting') return;
           // The owner remounts the steps, so the step 1 heading takes focus.
@@ -167,11 +169,12 @@ type WizardFormProps = Omit<ComponentProps<'form'>, 'onSubmit' | 'noValidate'>;
  * button) runs `next()`, so every step advances the same way.
  */
 function WizardForm({ children, ...props }: WizardFormProps) {
-  const { actions } = useWizard();
+  const { state, actions } = useWizard();
 
   return (
     <form
       noValidate
+      aria-busy={state.status === 'submitting' || undefined}
       onSubmit={(event) => {
         event.preventDefault();
         void actions.next();
@@ -321,18 +324,21 @@ function WizardSummaryItem({ step, label, editText, editLabel, children }: Wizar
   const { actions } = useWizard();
 
   return (
-    <div className="grid gap-0.5 px-4 py-2">
+    <div className="grid gap-0.5 px-4 py-3">
       <dt className="text-sm text-muted-foreground">{label}</dt>
-      <dd className="flex items-center justify-between gap-4 text-sm">
+      <dd className="flex items-start justify-between gap-4 text-sm">
         <span className="min-w-0 break-words whitespace-pre-line">{children}</span>
-        <button
+        <Button
           type="button"
+          variant="link"
+          size="touch"
           aria-label={editLabel}
           onClick={() => actions.goTo(step)}
-          className={cn(buttonVariants({ variant: 'link', size: 'touch' }), 'px-0')}
+          // The 44px target spills into the row's padding instead of growing it.
+          className="-my-3"
         >
           {editText}
-        </button>
+        </Button>
       </dd>
     </div>
   );

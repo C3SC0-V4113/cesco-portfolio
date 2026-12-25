@@ -1,10 +1,9 @@
-import { cn } from 'cn';
 import { AlertCircleIcon } from 'lucide-react';
 import { Fragment } from 'react';
 import { FormProvider } from 'react-hook-form';
 
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
-import { Button, buttonVariants } from '@/components/ui/button';
+import { Button } from '@/components/ui/button';
 import { useStartFormController } from '@/features/start/hooks/use-start-form-controller';
 import { type Locale } from '@/i18n/messages';
 
@@ -21,13 +20,9 @@ import { useWizard } from './wizard/wizard-context';
 function DiscardDraftButton({ label }: { label: string }) {
   const { actions } = useWizard();
   return (
-    <button
-      type="button"
-      onClick={actions.reset}
-      className={cn(buttonVariants({ variant: 'link', size: 'touch' }), 'px-0')}
-    >
+    <Button type="button" variant="link" size="touch" onClick={actions.reset}>
       {label}
-    </button>
+    </Button>
   );
 }
 
