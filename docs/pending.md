@@ -126,4 +126,29 @@ sección: escribir el capítulo, quitar `draft` del `<Chapter … draft>` y quit
       `src/assets/projects/cesco-ui/home-*.jpg` corta la barra lateral por la izquierda. Volver a
       tomarla o elegir un encuadre que muestre la barra completa.
 - [ ] **Imágenes Open Graph** (`public/og/og-es.png`, `og-en.png`). Ya están generadas; si cambias
-      el titular de la portada o el nombre, regenerarlas con `node scripts/capture-og.ts`.
+      el titular de la portada, el nombre o los tokens del tema oscuro, regenerarlas con
+      `node scripts/capture-og.ts`.
+
+## 4. Decisiones de diseño para revisar
+
+Salieron de la revisión del sistema de diseño (tokens de shadcn en oklch, sin escalas propias).
+Ninguna bloquea el lanzamiento; detalle en `DESIGN.md`, «Colour tokens».
+
+- [ ] **Bandas oscuras sin token propio.** Las bandas del boceto («stage»: hero de inicio, banda de
+      cómo trabajo, trayectoria, captura y siguiente caso) son secciones con `class="dark"` y los
+      tokens normales. En el tema oscuro la banda tiene el mismo fondo que la página y se separa con
+      `border-y border-border` o con espacio; el azul marino del boceto (`#070e28`) no se reproduce.
+      Si lo quieres de vuelta, es el único token que valdría la pena añadir (`--stage`, en oklch) y
+      usarlo como fondo de esas secciones.
+- [ ] **Cobalto en modo oscuro.** En oscuro `primary` es un cobalto más claro
+      (`oklch(0.7 0.15 268)`) con texto azul oscuro encima (`oklch(0.2 0.06 268)`), no el
+      `#3d5bc6` con texto blanco del boceto: un cobalto que se lea como texto sobre el fondo oscuro
+      no alcanza 4.5:1 con blanco encima. Así los botones principales, los enlaces y el anillo de
+      foco usan un solo color. Confirmar que te gusta el botón claro con texto oscuro.
+- [ ] **CTA del encabezado en teléfonos.** Bajo `sm` (640px) y entre `md` y `lg` el botón muestra
+      solo «Empezar»/«Start» (el nombre accesible sigue siendo el completo); por debajo de 360px el
+      botón desaparece del encabezado para que quepa en una línea, porque cada página termina con su
+      propio llamado a la acción. Confirmar que prefieres eso a un encabezado en dos líneas.
+- [ ] **Tarjeta Open Graph en tema oscuro.** Las imágenes usan los mismos tokens oscuros que el hero
+      de inicio (las captura Chromium, así que no hace falta una tabla aparte de colores); por eso,
+      si cambian los tokens del tema oscuro, hay que regenerarlas.
