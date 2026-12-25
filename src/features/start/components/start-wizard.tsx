@@ -1,3 +1,4 @@
+import { cn } from 'cn';
 import { AlertCircleIcon } from 'lucide-react';
 import { Fragment } from 'react';
 import { FormProvider } from 'react-hook-form';
@@ -23,7 +24,7 @@ function DiscardDraftButton({ label }: { label: string }) {
     <button
       type="button"
       onClick={actions.reset}
-      className={buttonVariants({ variant: 'link-arrow', size: 'inline' })}
+      className={cn(buttonVariants({ variant: 'link', size: 'touch' }), 'px-0')}
     >
       {label}
     </button>
@@ -58,7 +59,7 @@ export function StartWizard({ copy, locale, turnstileSiteKey }: StartWizardProps
             <Wizard.Form
               aria-label={copy.formLabel}
               data-start-form
-              className="overflow-hidden rounded-lg border bg-background shadow-surface"
+              className="overflow-hidden rounded-lg border bg-background shadow-md"
             >
               <Wizard.Viewport>
                 <Fragment key={controller.resetKey}>
@@ -102,7 +103,7 @@ export function StartWizard({ copy, locale, turnstileSiteKey }: StartWizardProps
                           </p>
                           <Button
                             type="button"
-                            variant="line"
+                            variant="outline"
                             size="touch"
                             onClick={controller.retry}
                           >

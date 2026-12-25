@@ -1,3 +1,4 @@
+import { cn } from 'cn';
 import { CheckIcon } from 'lucide-react';
 import {
   useCallback,
@@ -23,6 +24,8 @@ import {
   type WizardContextValue,
   type WizardStatus,
 } from './wizard-context';
+
+import './wizard.css';
 
 /** What the owner of the wizard can do from outside it, e.g. after a server error. */
 export interface WizardHandle {
@@ -247,7 +250,7 @@ function WizardHeading({ children }: { children: ReactNode }) {
       id={stepHeadingId(meta, step)}
       ref={focusOnArrival}
       tabIndex={-1}
-      className="scroll-mt-24 text-heading-card font-semibold outline-none"
+      className="scroll-mt-24 text-xl leading-snug font-semibold tracking-tight outline-none"
     >
       {children}
     </h2>
@@ -275,11 +278,11 @@ function WizardNav({ backLabel, nextLabel, submitLabel, submittingLabel }: Wizar
   return (
     <div
       data-wizard-nav
-      className="flex items-center justify-between gap-3 border-t bg-surface-subtle px-5 py-4 sm:px-7"
+      className="flex items-center justify-between gap-3 border-t bg-muted px-5 py-4 sm:px-7"
     >
       <Button
         type="button"
-        variant="line"
+        variant="outline"
         size="touch"
         disabled={submitting}
         data-hidden={step === 1 || undefined}
@@ -288,18 +291,9 @@ function WizardNav({ backLabel, nextLabel, submitLabel, submittingLabel }: Wizar
       >
         {backLabel}
       </Button>
-      {/*
-        A native button styled with `buttonVariants`: the Button component's
-        class merge treats the `text-control` size as a colour and drops
-        `text-primary-foreground` (and `text-accent-text` below).
-      */}
-      <button
-        type="submit"
-        aria-disabled={submitting || undefined}
-        className={`${buttonVariants({ variant: 'primary', size: 'touch' })} aria-disabled:opacity-50`}
-      >
+      <Button type="submit" size="touch" disabled={submitting} focusableWhenDisabled>
         {primaryLabel}
-      </button>
+      </Button>
     </div>
   );
 }
@@ -328,14 +322,14 @@ function WizardSummaryItem({ step, label, editText, editLabel, children }: Wizar
 
   return (
     <div className="grid gap-0.5 px-4 py-3">
-      <dt className="text-meta text-muted-foreground">{label}</dt>
-      <dd className="flex items-start justify-between gap-4 text-control">
+      <dt className="text-sm text-muted-foreground">{label}</dt>
+      <dd className="flex items-start justify-between gap-4 text-sm">
         <span className="min-w-0 break-words whitespace-pre-line">{children}</span>
         <button
           type="button"
           aria-label={editLabel}
           onClick={() => actions.goTo(step)}
-          className={buttonVariants({ variant: 'link-arrow', size: 'inline' })}
+          className={cn(buttonVariants({ variant: 'link', size: 'touch' }), 'px-0')}
         >
           {editText}
         </button>
@@ -376,11 +370,11 @@ function WizardDone({ title, body, restartLabel }: WizardDoneProps) {
     >
       <span
         aria-hidden="true"
-        className="grid size-11 place-items-center rounded-full bg-success-subtle text-success"
+        className="grid size-11 place-items-center rounded-full bg-success/20 text-success"
       >
         <CheckIcon className="size-5" />
       </span>
-      <h2 id={`${meta.id}-done`} className="text-heading-card font-semibold">
+      <h2 id={`${meta.id}-done`} className="text-xl leading-snug font-semibold tracking-tight">
         {title}
       </h2>
       <p className="max-w-prose text-muted-foreground">{body}</p>

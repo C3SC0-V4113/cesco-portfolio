@@ -120,7 +120,7 @@ export function TurnstileWidget({ siteKey, locale, onToken }: TurnstileWidgetPro
             <p className="text-sm text-destructive">{copy.error}</p>
             <Button
               type="button"
-              variant="line"
+              variant="outline"
               size="touch"
               onClick={() => {
                 setStatus('loading');

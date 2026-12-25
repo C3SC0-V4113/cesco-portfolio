@@ -14,10 +14,14 @@ reportAboutDrafts();
 ---
 
 <section aria-labelledby="about-bio-title" class="mx-auto w-full max-w-300 px-4 md:px-8">
-  <div class="grid gap-6 border-t pt-14 pb-22 split:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] split:gap-16">
+  <div class="grid gap-6 border-t pt-14 pb-22 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-16">
     <div class="flex flex-wrap items-start gap-3">
-      <h2 id="about-bio-title" data-motion="reveal" class="text-heading-section">
-        <span data-mask class="mask-line">
+      <h2
+        id="about-bio-title"
+        data-motion="reveal"
+        class="text-3xl leading-tight font-semibold tracking-tight md:text-4xl"
+      >
+        <span class="-mb-2 block overflow-hidden pb-2">
           <span data-mask-inner class="block">
             {t.title}
           </span>
@@ -25,7 +29,7 @@ reportAboutDrafts();
       </h2>
       {isDraft && <DraftNote />}
     </div>
-    <div class="grid max-w-[60ch] gap-4.5 text-lede">
+    <div class="grid max-w-[60ch] gap-4.5 text-lg">
       {t.paragraphs.map((paragraph) => (
         <p>{paragraph}</p>
       ))}
