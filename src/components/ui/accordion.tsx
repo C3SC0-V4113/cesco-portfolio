@@ -29,7 +29,7 @@ const accordionTriggerVariants = cva(
     variants: {
       size: {
         default: '',
-        lg: 'items-center gap-4 py-4 text-lg **:data-[slot=accordion-trigger-icon]:size-5',
+        lg: 'items-center gap-4 py-4 text-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid **:data-[slot=accordion-trigger-icon]:size-5',
       },
     },
     defaultVariants: {
@@ -71,7 +71,7 @@ const accordionPanelVariants = cva(
     variants: {
       size: {
         default: '',
-        lg: 'text-base text-muted-foreground motion-reduce:animate-none',
+        lg: 'motion-reduce:animate-none',
       },
     },
     defaultVariants: {
