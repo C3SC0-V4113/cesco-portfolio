@@ -258,9 +258,11 @@ and motion. Breakpoints are Tailwind's defaults.
   compound (`Root`, `Progress`, `Form`, `Viewport`, `Step`, `Heading`, `Nav`, `Summary`,
   `SummaryItem`, `Done`) only renders it. Steps use the shadcn Field family as installed, with
   radio and checkbox choice cards. Back and Retry are `outline`, Continue/Send `default`, "Editar"
-  and "Descartar borrador" `link` with `px-0`; all `size="touch"`. The viewport's height follows the
-  step in 320ms `ease-out` (none under reduced motion); a height-only transition has no utility, so
-  it lives in `wizard/wizard.css`, imported only by `wizard.tsx`. Hooks:
+  and "Descartar borrador" `link` (with the size's padding: `no-restyle` refuses `px-0` on
+  `<Button>`); all `size="touch"`. The viewport's height follows the
+  step in 320ms `ease-out` (none under reduced motion); a height-only transition has no utility
+  (`shadcn/no-arbitrary-values` rejects `transition-[height]` in TSX), so it lives in
+  `wizard/wizard.css`, imported only by `wizard.tsx`. Hooks:
   `data-wizard-step`, `data-wizard-viewport`, `data-wizard-summary`, `data-wizard-done`,
   `data-start-form`, `data-start-error` and `data-turnstile`.
 - **CTA band** (`src/components/common/cta-band.astro`): the cobalt closing band with `id`,

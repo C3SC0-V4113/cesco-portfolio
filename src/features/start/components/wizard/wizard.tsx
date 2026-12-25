@@ -1,4 +1,3 @@
-import { cn } from 'cn';
 import { CheckIcon } from 'lucide-react';
 import {
   useCallback,
@@ -12,7 +11,7 @@ import {
   type Ref,
 } from 'react';
 
-import { Button, buttonVariants } from '@/components/ui/button';
+import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
 
 import {
@@ -325,14 +324,15 @@ function WizardSummaryItem({ step, label, editText, editLabel, children }: Wizar
       <dt className="text-sm text-muted-foreground">{label}</dt>
       <dd className="flex items-center justify-between gap-4 text-sm">
         <span className="min-w-0 break-words whitespace-pre-line">{children}</span>
-        <button
+        <Button
           type="button"
+          variant="link"
+          size="touch"
           aria-label={editLabel}
           onClick={() => actions.goTo(step)}
-          className={cn(buttonVariants({ variant: 'link', size: 'touch' }), 'px-0')}
         >
           {editText}
-        </button>
+        </Button>
       </dd>
     </div>
   );
