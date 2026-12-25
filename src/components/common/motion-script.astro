@@ -1,0 +1,32 @@
+---
+/**
+ * Hides entrance targets before the first paint, so they never flash in their
+ * final place before their timelines are built. It has to stay a blocking
+ * inline script in <head>; `src/lib/motion/site-motion.ts` releases the hold
+ * and sets it again on each ClientRouter navigation. It only runs when
+ * scripting does and motion is allowed, and the timeout shows the page anyway
+ * if the motion bundle never arrives.
+ */
+import {
+  MOTION_PENDING_ATTRIBUTE,
+  MOTION_PENDING_TIMEOUT_MS,
+  MOTION_PENDING_TIMER_KEY,
+  REDUCED_MOTION_QUERY,
+} from '@/lib/motion/constants';
+---
+
+<script
+  is:inline
+  define:vars={{
+    pendingAttribute: MOTION_PENDING_ATTRIBUTE,
+    reducedQuery: REDUCED_MOTION_QUERY,
+    timeout: MOTION_PENDING_TIMEOUT_MS,
+    timerKey: MOTION_PENDING_TIMER_KEY,
+  }}
+>
+  if (!window.matchMedia(reducedQuery).matches) {
+    const root = document.documentElement;
+    root.setAttribute(pendingAttribute, '');
+    window[timerKey] = window.setTimeout(() => root.removeAttribute(pendingAttribute), timeout);
+  }
+</script>

@@ -36,18 +36,18 @@ const mdxComponents = { Chapter, Decisions, CodeExcerpt, Compare, Metrics, Galle
 ---
 
 <div class="mx-auto w-full max-w-300 px-4 md:px-8">
-  <nav aria-label={t.project.breadcrumbLabel} class="pt-7 text-sm text-muted-foreground">
-    <ol class="flex flex-wrap gap-2">
-      <li class="flex gap-2">
+  <nav aria-label={t.project.breadcrumbLabel} class="pt-4 text-sm text-muted-foreground">
+    <ol class="flex flex-wrap items-center gap-x-2">
+      <li class="flex items-center gap-2">
         <a
           href={localizedPath('work', locale)}
-          class="rounded-sm transition-colors duration-150 ease-out hover:text-foreground"
+          class="inline-flex min-h-11 items-center rounded-sm transition-colors duration-150 ease-out hover:text-foreground"
         >
           {t.chrome.nav.work}
         </a>
         <span aria-hidden="true">/</span>
       </li>
-      <li>
+      <li class="flex min-h-11 items-center">
         <span aria-current="page" class="text-foreground">
           {data.title}
         </span>
@@ -55,22 +55,25 @@ const mdxComponents = { Chapter, Decisions, CodeExcerpt, Compare, Metrics, Galle
     </ol>
   </nav>
   <header class="grid justify-items-start gap-5 py-7 md:py-8">
-    <p class="flex flex-wrap items-center gap-x-3 gap-y-2 font-mono text-eyebrow text-muted-foreground uppercase">
+    <p class="flex flex-wrap items-center gap-x-3 gap-y-2 font-mono text-xs tracking-wider text-muted-foreground uppercase">
       {data.eyebrow}
       {data.status === 'in-progress' && (
-        <span class="rounded-full bg-accent-subtle px-2 py-0.5 text-accent-text">
+        <span class="rounded-full bg-primary/10 px-2 py-0.5 text-primary">
           {t.project.inProgress}
         </span>
       )}
     </p>
-    <h1 data-motion="enter" class="max-w-[16ch] text-display-case">
-      <span data-mask class="mask-line">
+    <h1
+      data-motion="enter"
+      class="max-w-[16ch] text-4xl leading-none font-semibold tracking-tighter md:text-5xl lg:text-6xl"
+    >
+      <span class="-mb-2 block overflow-hidden pb-2">
         <span data-mask-inner class="block">
           {data.headline}
         </span>
       </span>
     </h1>
-    <p data-motion-lede class="max-w-[56ch] text-lede text-muted-foreground">
+    <p data-motion-lede class="max-w-[56ch] text-lg text-muted-foreground">
       {data.summary}
     </p>
     <div class="w-full">
@@ -79,7 +82,10 @@ const mdxComponents = { Chapter, Decisions, CodeExcerpt, Compare, Metrics, Galle
   </header>
 </div>
 
-<div data-scroll="open" data-surface="stage" class="bg-stage py-12 split:py-18">
+<div
+  data-scroll="open"
+  class="dark border-y border-border bg-background py-12 text-foreground lg:py-18"
+>
   <div class="mx-auto grid w-full max-w-300 gap-5 px-4 md:px-8">
     {import.meta.env.DEV && data.draft.includes('screenshots') && (
       <p>
@@ -89,7 +95,7 @@ const mdxComponents = { Chapter, Decisions, CodeExcerpt, Compare, Metrics, Galle
     <div
       data-case-shot
       transition:name={`case-media-${slug}`}
-      class="aspect-16/10 overflow-hidden rounded-lg border border-stage-border shadow-deck"
+      class="aspect-16/10 overflow-hidden rounded-lg border border-border shadow-2xl [view-transition-class:case-media]"
     >
       <ProjectMedia
         src={data.cover}

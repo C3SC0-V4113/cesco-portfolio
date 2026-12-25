@@ -11,10 +11,14 @@ const lastLine = t.titleLines.length - 1;
 ---
 
 <section aria-labelledby="how-title" class="mx-auto w-full max-w-300 px-4 pt-18 pb-8 md:px-8">
-  <p class="font-mono text-eyebrow text-muted-foreground uppercase">{t.eyebrow}</p>
-  <h1 id="how-title" data-motion="enter" class="mt-3 max-w-[18ch] text-display-page">
+  <p class="font-mono text-xs tracking-wider text-muted-foreground uppercase">{t.eyebrow}</p>
+  <h1
+    id="how-title"
+    data-motion="enter"
+    class="mt-3 max-w-[18ch] text-4xl leading-none font-semibold tracking-tighter sm:text-5xl md:text-6xl lg:text-7xl"
+  >
     {t.titleLines.map((line, index) => (
-      <span data-mask class="mask-line">
+      <span class="-mb-2 block overflow-hidden pb-2">
         <span data-mask-inner class="block">
           {line}
           {index < lastLine && ' '}
@@ -22,7 +26,7 @@ const lastLine = t.titleLines.length - 1;
       </span>
     ))}
   </h1>
-  <p data-motion-lede class="mt-6 max-w-[52ch] text-lede text-muted-foreground">
+  <p data-motion-lede class="mt-6 max-w-[52ch] text-lg text-muted-foreground">
     {t.lede}
   </p>
 </section>

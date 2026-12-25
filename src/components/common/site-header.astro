@@ -1,5 +1,5 @@
 ---
-import { ThemeToggle } from '@/components/common/theme-toggle';
+import ThemeToggle from '@/components/common/theme-toggle.astro';
 import { buttonVariants } from '@/components/ui/button';
 import { locales, messages, type Locale } from '@/i18n/messages';
 import { alternatePath, localizedPath, type LocaleAlternates, type RouteKey } from '@/i18n/routes';
@@ -34,14 +34,14 @@ function navCurrent(key: RouteKey): 'page' | 'true' | undefined {
 ---
 
 <header class="border-b border-border">
-  <div class="mx-auto flex min-h-17 w-full max-w-300 flex-wrap items-center gap-x-6 gap-y-3 px-4 md:px-8">
+  <div class="mx-auto flex min-h-17 w-full max-w-300 flex-wrap items-center gap-x-6 gap-y-3 px-4 py-3 md:px-8">
     <a
       href={localizedPath('home', locale)}
       aria-label={t.homeLink}
-      class="rounded-sm text-wordmark text-foreground"
+      class="rounded-sm text-lg font-semibold text-foreground"
     >
       Francisco Valle
-      <span aria-hidden="true" class="font-mono font-medium text-accent-text">
+      <span aria-hidden="true" class="font-mono font-medium text-primary">
         //
       </span>
     </a>
@@ -51,7 +51,7 @@ function navCurrent(key: RouteKey): 'page' | 'true' | undefined {
           href={localizedPath(item.key, locale)}
           aria-current={navCurrent(item.key)}
           data-nav-link={item.key}
-          class="hidden rounded-sm px-2.5 py-2 text-control text-muted-foreground transition-colors duration-150 ease-out hover:bg-muted hover:text-foreground aria-[current=page]:text-foreground aria-[current=true]:text-foreground md:inline-flex"
+          class="hidden rounded-sm px-2.5 py-2 text-sm text-muted-foreground transition-colors duration-150 ease-out hover:bg-muted hover:text-foreground aria-[current=page]:text-foreground aria-[current=true]:text-foreground md:inline-flex"
         >
           {item.label}
         </a>
@@ -59,7 +59,7 @@ function navCurrent(key: RouteKey): 'page' | 'true' | undefined {
       <span
         role="group"
         aria-label={t.languageLabel}
-        class="flex items-center rounded-full border border-border p-0.5 font-mono text-xs max-xs:border-transparent"
+        class="flex items-center rounded-full border border-border p-0.5 font-mono text-xs max-sm:border-transparent"
       >
         {locales.map((target) => (
           <a
@@ -67,19 +67,19 @@ function navCurrent(key: RouteKey): 'page' | 'true' | undefined {
             hreflang={target}
             lang={target}
             aria-current={target === locale ? 'true' : undefined}
-            class="inline-flex min-h-7 min-w-8 items-center justify-center rounded-full px-2 text-muted-foreground uppercase transition-colors duration-150 ease-out hover:text-foreground aria-[current=true]:bg-muted aria-[current=true]:text-foreground max-xs:aria-[current=true]:hidden"
+            class="inline-flex min-h-7 min-w-8 items-center justify-center rounded-full px-2 text-muted-foreground uppercase transition-colors duration-150 ease-out hover:text-foreground aria-[current=true]:bg-muted aria-[current=true]:text-foreground max-sm:aria-[current=true]:hidden"
           >
             {target}
             <span class="sr-only"> – {t.languageNames[target]}</span>
           </a>
         ))}
       </span>
-      <ThemeToggle client:load toDarkLabel={t.theme.toDark} toLightLabel={t.theme.toLight} />
+      <ThemeToggle toDarkLabel={t.theme.toDark} toLightLabel={t.theme.toLight} />
       {!hideStartCta && (
         <a
           href={localizedPath('start', locale)}
           aria-current={routeKey === 'start' ? 'page' : undefined}
-          class:list={[buttonVariants({ variant: 'primary', size: 'cta' }), 'ms-1.5']}
+          class:list={[buttonVariants({ size: 'touch' }), 'ms-1.5']}
         >
           {t.startCta}
         </a>

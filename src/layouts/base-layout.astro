@@ -1,10 +1,11 @@
 ---
 import { ClientRouter } from 'astro:transitions';
 
-import PageMotion from '@/components/common/page-motion.astro';
+import MotionScript from '@/components/common/motion-script.astro';
 import SiteFooter from '@/components/common/site-footer.astro';
 import SiteHeader from '@/components/common/site-header.astro';
-import SmoothScroll from '@/components/common/smooth-scroll.astro';
+import SiteMotion from '@/components/common/site-motion.astro';
+import ThemeScript from '@/components/common/theme-script.astro';
 import { siteConfig } from '@/config/site';
 import { messages } from '@/i18n/messages';
 import {
@@ -14,8 +15,6 @@ import {
   type LocaleAlternates,
   type RouteKey,
 } from '@/i18n/routes';
-import { MOTION_PENDING_ATTRIBUTE, REDUCED_MOTION_QUERY } from '@/lib/motion/constants';
-import { THEME_STORAGE_KEY } from '@/lib/theme';
 import '@/styles/global.css';
 
 interface Props {
@@ -57,52 +56,8 @@ const ogImage = new URL(`/og/og-${locale}.png`, site).href;
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <script is:inline define:vars={{ storageKey: THEME_STORAGE_KEY }}>
-      // Runs before first paint so the stored or system theme never flashes.
-      let theme = null;
-      try {
-        const stored = localStorage.getItem(storageKey);
-        if (stored === 'light' || stored === 'dark') theme = stored;
-      } catch {
-        // Storage may be disabled or unavailable.
-      }
-      if (theme === null) {
-        theme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-      }
-      document.documentElement.classList.toggle('dark', theme === 'dark');
-
-      // ClientRouter replaces the <html> attributes with the incoming page's,
-      // so the theme is carried onto the new document before it is swapped in.
-      document.addEventListener('astro:before-swap', (event) => {
-        const isDark = document.documentElement.classList.contains('dark');
-        event.newDocument.documentElement.classList.toggle('dark', isDark);
-      });
-    </script>
-    <script
-      is:inline
-      define:vars={{
-        pendingAttribute: MOTION_PENDING_ATTRIBUTE,
-        reducedQuery: REDUCED_MOTION_QUERY,
-      }}
-    >
-      // Hides entrance targets until PageMotion has built their timelines, so
-      // they never flash in their final place first. Only set when scripting
-      // runs and motion is allowed; the timeout shows the page anyway if the
-      // motion bundle never arrives.
-      let safety = 0;
-      function holdUntilMotion(root) {
-        if (window.matchMedia(reducedQuery).matches) return;
-        root.setAttribute(pendingAttribute, '');
-        window.clearTimeout(safety);
-        safety = window.setTimeout(() => {
-          document.documentElement.removeAttribute(pendingAttribute);
-        }, 1500);
-      }
-      holdUntilMotion(document.documentElement);
-      document.addEventListener('astro:before-swap', (event) => {
-        holdUntilMotion(event.newDocument.documentElement);
-      });
-    </script>
+    <ThemeScript />
+    <MotionScript />
     <title>{title}</title>
     <meta name="description" content={description} />
     <link rel="icon" href="/favicon.ico" sizes="32x32" />
@@ -144,7 +99,7 @@ const ogImage = new URL(`/og/og-${locale}.png`, site).href;
   <body class="flex min-h-svh flex-col">
     <a
       href="#main"
-      class="sr-only rounded-md bg-background px-4 py-3 font-medium text-foreground shadow-surface focus:not-sr-only focus:fixed focus:start-4 focus:top-4 focus:z-50"
+      class="sr-only rounded-md bg-background px-4 py-3 font-medium text-foreground shadow-md focus:not-sr-only focus:fixed focus:start-4 focus:top-4 focus:z-50"
     >
       {t.chrome.skipLink}
     </a>
@@ -158,7 +113,6 @@ const ogImage = new URL(`/og/og-${locale}.png`, site).href;
       <slot />
     </main>
     <SiteFooter locale={locale} />
-    <PageMotion />
-    <SmoothScroll />
+    <SiteMotion />
   </body>
 </html>
