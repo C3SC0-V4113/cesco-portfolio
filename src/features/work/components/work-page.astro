@@ -20,13 +20,19 @@ const plural = new Intl.PluralRules(locale).select(projects.length) === 'one' ? 
 const lastLine = t.work.titleLines.length - 1;
 ---
 
-<section aria-labelledby="work-title" class="overflow-hidden py-6 split:py-12">
-  <div class="mx-auto grid w-full max-w-300 items-center gap-8 px-4 md:px-8 split:min-h-135 split:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
+<section aria-labelledby="work-title" class="overflow-hidden py-6 lg:py-12">
+  <div class="mx-auto grid w-full max-w-300 items-center gap-8 px-4 md:px-8 lg:min-h-135 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
     <div>
-      <p class="font-mono text-eyebrow text-muted-foreground uppercase">{t.work.eyebrow}</p>
-      <h1 id="work-title" data-motion="enter" class="mt-3 text-display-page">
+      <p class="font-mono text-xs tracking-wider text-muted-foreground uppercase">
+        {t.work.eyebrow}
+      </p>
+      <h1
+        id="work-title"
+        data-motion="enter"
+        class="mt-3 text-4xl leading-none font-semibold tracking-tighter sm:text-5xl md:text-6xl lg:text-7xl"
+      >
         {t.work.titleLines.map((line, index) => (
-          <span data-mask class="mask-line">
+          <span class="-mb-2 block overflow-hidden pb-2">
             <span data-mask-inner class="block">
               {line}
               {index < lastLine && ' '}
@@ -37,7 +43,7 @@ const lastLine = t.work.titleLines.length - 1;
       <p data-motion-lede class="mt-5 max-w-[44ch] text-lg text-muted-foreground">
         {t.work.lede}
       </p>
-      <p data-project-count class="mt-5 font-mono text-meta text-muted-foreground">
+      <p data-project-count class="mt-5 font-mono text-sm text-muted-foreground">
         <b class="font-medium text-foreground">{projects.length}</b> {t.work.projectCount[plural]}
         {inProgress > 0 && (
           <>

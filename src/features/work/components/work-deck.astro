@@ -42,14 +42,14 @@ const cards = [
   <div data-deck aria-hidden="true" class="relative aspect-5/4">
     {cards.map(({ card, image, rest }) => (
       <div data-deck-card={card} class:list={['absolute top-[18%] left-[14%] w-[72%]', rest]}>
-        <div data-deck-enter>
-          <div class="aspect-16/10 overflow-hidden rounded-lg bg-background shadow-deck">
+        <div data-deck-enter class="in-data-motion-pending:invisible">
+          <div class="aspect-16/10 overflow-hidden rounded-lg bg-background shadow-2xl">
             {image && (
               <ProjectMedia
                 src={image.src}
                 darkSrc={image.darkSrc}
                 alt=""
-                sizes="(min-width: 60rem) 40vw, 72vw"
+                sizes="(min-width: 64rem) 40vw, 72vw"
                 loading={card === '1' ? 'eager' : 'lazy'}
               />
             )}
@@ -59,10 +59,3 @@ const cards = [
     ))}
   </div>
 )}
-
-<script>
-  import { mountMotion } from '@/lib/motion/lifecycle';
-  import { initWorkDeck } from '@/lib/motion/work-deck';
-
-  mountMotion(initWorkDeck);
-</script>

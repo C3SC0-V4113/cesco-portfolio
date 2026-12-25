@@ -14,14 +14,17 @@ reportAboutDrafts();
 ---
 
 <section
-  data-surface="stage"
   aria-labelledby="about-timeline-title"
-  class="bg-stage py-18 text-stage-foreground split:py-24"
+  class="dark border-y bg-background py-18 text-foreground lg:py-24"
 >
   <div class="mx-auto grid w-full max-w-300 gap-8 px-4 md:px-8">
     <div class="flex flex-wrap items-start gap-3">
-      <h2 id="about-timeline-title" data-motion="reveal" class="text-heading-section">
-        <span data-mask class="mask-line">
+      <h2
+        id="about-timeline-title"
+        data-motion="reveal"
+        class="text-3xl leading-tight font-semibold tracking-tight md:text-4xl"
+      >
+        <span class="-mb-2 block overflow-hidden pb-2">
           <span data-mask-inner class="block">
             {t.title}
           </span>
@@ -32,11 +35,11 @@ reportAboutDrafts();
     <div data-timeline class="relative ps-10">
       <span
         aria-hidden="true"
-        class="absolute start-1.5 top-3 bottom-3 w-0.5 rounded-full bg-stage-border"
+        class="absolute start-1.5 top-3 bottom-3 w-0.5 rounded-full bg-border"
       >
         <span
           data-timeline-fill
-          class="block h-full origin-top rounded-full bg-stage-accent"
+          class="block h-full origin-top rounded-full bg-primary in-data-motion-pending:invisible"
         ></span>
       </span>
       <ol data-timeline-list>
@@ -48,21 +51,14 @@ reportAboutDrafts();
           >
             <span
               aria-hidden="true"
-              class="absolute -start-10 top-7.5 size-3.5 rounded-full border-2 border-stage-border bg-stage group-data-active/item:border-stage-accent group-data-active/item:bg-stage-accent in-data-live:transition-colors in-data-live:duration-300 in-data-live:ease-out"
+              class="absolute -start-10 top-7.5 size-3.5 rounded-full border-2 border-border bg-background group-data-active/item:border-primary group-data-active/item:bg-primary in-data-motion-pending:invisible in-data-live:transition-colors in-data-live:duration-300 in-data-live:ease-out"
             />
-            <span class="font-mono text-eyebrow text-stage-accent uppercase">{item.when}</span>
-            <h3 class="text-heading-item text-stage-foreground">{item.title}</h3>
-            <p class="text-stage-muted">{item.body}</p>
+            <span class="font-mono text-xs tracking-wider text-primary uppercase">{item.when}</span>
+            <h3 class="text-xl leading-snug font-semibold tracking-tight">{item.title}</h3>
+            <p class="text-muted-foreground">{item.body}</p>
           </li>
         ))}
       </ol>
     </div>
   </div>
 </section>
-
-<script>
-  import { mountMotion } from '@/lib/motion/lifecycle';
-  import { initTimeline } from '@/lib/motion/timeline';
-
-  mountMotion(initTimeline);
-</script>

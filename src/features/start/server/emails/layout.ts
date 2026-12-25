@@ -1,17 +1,35 @@
 import { escapeHtml, escapeMultiline } from './escape-html';
 
 /**
- * Inline styles are deliberate here and only here: email clients drop
- * stylesheets, so the site's Tailwind rules do not apply to these templates.
+ * Email clients drop stylesheets and many do not support oklch() or CSS
+ * custom properties, so these templates use inline styles with hex colours.
+ * Each hex is the sRGB conversion of a light-theme token in
+ * `src/styles/global.css`; when a token changes, convert it again here.
+ */
+const COLORS = {
+  /** --muted: oklch(0.953 0.005 270), the page behind the card */
+  muted: '#eeeff3',
+  /** --card: oklch(0.988 0.005 270) */
+  card: '#fafbff',
+  /** --foreground: oklch(0.21 0.01 270) */
+  foreground: '#16181d',
+  /** --muted-foreground: oklch(0.478 0.005 270) */
+  mutedForeground: '#5c5d60',
+} as const;
+
+/**
+ * Sizes follow the site scale: 14px is text-sm, 16px text-base, 20px text-xl,
+ * 24px the spacing step 6 and 14px the card radius (`--radius` * 1.4). Geist is
+ * not available in mail clients, so the stack falls back to system fonts.
  */
 const STYLES = {
-  body: 'margin:0;padding:24px;background:#f6f6f4;font-family:-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif;color:#1a1a19;',
-  card: 'max-width:560px;margin:0 auto;padding:28px;background:#ffffff;border:1px solid #e4e4e0;border-radius:12px;',
-  heading: 'margin:0 0 12px;font-size:20px;line-height:1.3;font-weight:600;',
-  paragraph: 'margin:0 0 16px;font-size:15px;line-height:1.6;',
-  muted: 'margin:16px 0 0;font-size:13px;line-height:1.5;color:#5e5e59;',
-  term: 'margin:16px 0 4px;font-size:13px;line-height:1.4;color:#5e5e59;',
-  detail: 'margin:0;font-size:15px;line-height:1.6;',
+  body: `margin:0;padding:24px;background:${COLORS.muted};font-family:-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif;color:${COLORS.foreground};`,
+  card: `max-width:576px;margin:0 auto;padding:24px;background:${COLORS.card};border-radius:14px;`,
+  heading: 'margin:0 0 12px;font-size:20px;line-height:1.4;font-weight:600;',
+  paragraph: 'margin:0 0 16px;font-size:16px;line-height:1.5;',
+  muted: `margin:16px 0 0;font-size:14px;line-height:1.43;color:${COLORS.mutedForeground};`,
+  term: `margin:16px 0 4px;font-size:14px;line-height:1.43;color:${COLORS.mutedForeground};`,
+  detail: 'margin:0;font-size:16px;line-height:1.5;',
 } as const;
 
 export interface DetailRow {

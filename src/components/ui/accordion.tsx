@@ -1,7 +1,7 @@
 import { Accordion as AccordionPrimitive } from '@base-ui/react/accordion';
-import { cn } from '@/lib/utils';
+import { cn } from 'cn';
 import { cva, type VariantProps } from 'class-variance-authority';
-import { ChevronDownIcon, ChevronUpIcon, MinusIcon, PlusIcon } from 'lucide-react';
+import { ChevronDownIcon, ChevronUpIcon } from 'lucide-react';
 
 function Accordion({ className, ...props }: AccordionPrimitive.Root.Props) {
   return (
@@ -29,7 +29,7 @@ const accordionTriggerVariants = cva(
     variants: {
       size: {
         default: '',
-        lg: 'min-h-16 items-center gap-4 py-4 text-lg font-medium **:data-[slot=accordion-trigger-icon]:size-5',
+        lg: 'items-center gap-4 py-4 text-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid **:data-[slot=accordion-trigger-icon]:size-5',
       },
     },
     defaultVariants: {
@@ -42,16 +42,8 @@ function AccordionTrigger({
   className,
   children,
   size = 'default',
-  indicator = 'chevron',
   ...props
-}: AccordionPrimitive.Trigger.Props &
-  VariantProps<typeof accordionTriggerVariants> & {
-    /** `chevron` (default) or `plus`, which shows a plus closed and a minus open. */
-    indicator?: 'chevron' | 'plus';
-  }) {
-  const ClosedIcon = indicator === 'plus' ? PlusIcon : ChevronDownIcon;
-  const OpenIcon = indicator === 'plus' ? MinusIcon : ChevronUpIcon;
-
+}: AccordionPrimitive.Trigger.Props & VariantProps<typeof accordionTriggerVariants>) {
   return (
     <AccordionPrimitive.Header className="flex">
       <AccordionPrimitive.Trigger
@@ -60,11 +52,11 @@ function AccordionTrigger({
         {...props}
       >
         {children}
-        <ClosedIcon
+        <ChevronDownIcon
           data-slot="accordion-trigger-icon"
           className="pointer-events-none shrink-0 group-aria-expanded/accordion-trigger:hidden"
         />
-        <OpenIcon
+        <ChevronUpIcon
           data-slot="accordion-trigger-icon"
           className="pointer-events-none hidden shrink-0 group-aria-expanded/accordion-trigger:inline"
         />
@@ -79,7 +71,7 @@ const accordionPanelVariants = cva(
     variants: {
       size: {
         default: '',
-        lg: 'text-base text-muted-foreground motion-reduce:animate-none',
+        lg: 'motion-reduce:animate-none',
       },
     },
     defaultVariants: {
@@ -94,7 +86,7 @@ const accordionContentVariants = cva(
     variants: {
       size: {
         default: '',
-        lg: 'max-w-[60ch] pb-5.5',
+        lg: 'pb-5',
       },
     },
     defaultVariants: {

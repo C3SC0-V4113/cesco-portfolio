@@ -1,4 +1,6 @@
 ---
+import { cn } from 'cn';
+
 import CaseCard from '@/components/common/case-card.astro';
 import { buttonVariants } from '@/components/ui/button';
 import ProjectMedia from '@/features/work/components/project-media.astro';
@@ -6,7 +8,6 @@ import { getProjects } from '@/features/work/server/projects';
 import { projectLabels, projectPath, projectSlug } from '@/features/work/shared/projects';
 import { messages, type Locale } from '@/i18n/messages';
 import { localizedPath } from '@/i18n/routes';
-import { cn } from '@/lib/utils';
 
 interface Props {
   locale: Locale;
@@ -22,8 +23,12 @@ const featured = (await getProjects(locale)).filter((project) => project.data.fe
   class="mx-auto grid w-full max-w-300 gap-8 px-4 py-18 md:px-8"
 >
   <div class="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
-    <h2 id="home-work-title" data-motion="reveal" class="text-heading-section">
-      <span data-mask class="mask-line">
+    <h2
+      id="home-work-title"
+      data-motion="reveal"
+      class="text-3xl leading-tight font-semibold tracking-tight md:text-4xl"
+    >
+      <span class="-mb-2 block overflow-hidden pb-2">
         <span data-mask-inner class="block">
           {t.home.work.title}
         </span>
@@ -31,19 +36,22 @@ const featured = (await getProjects(locale)).filter((project) => project.data.fe
     </h2>
     <a
       href={localizedPath('work', locale)}
-      class={cn(buttonVariants({ variant: 'link-arrow', size: 'inline' }))}
+      class={cn(buttonVariants({ variant: 'link', size: 'touch' }), 'px-0')}
     >
       {t.home.work.allLink}
-      <span data-arrow aria-hidden="true">
+      <span
+        aria-hidden="true"
+        class="transition-transform duration-150 ease-out group-hover/button:translate-x-0.75 motion-reduce:group-hover/button:translate-x-0"
+      >
         →
       </span>
     </a>
   </div>
-  <div class="grid gap-5 cards:grid-cols-2">
+  <div class="grid gap-5 md:grid-cols-2">
     {featured.map((project, index) => {
       const slug = projectSlug(project);
       return (
-        <div class:list={[index === 0 && 'cards:col-span-2']}>
+        <div class:list={[index === 0 && 'md:col-span-2']}>
           <CaseCard
             href={projectPath(locale, slug)}
             title={project.data.title}
@@ -60,7 +68,7 @@ const featured = (await getProjects(locale)).filter((project) => project.data.fe
               darkSrc={project.data.coverDark}
               alt=""
               sizes={
-                index === 0 ? '(min-width: 75rem) 72rem, 100vw' : '(min-width: 56rem) 36rem, 100vw'
+                index === 0 ? '(min-width: 75rem) 72rem, 100vw' : '(min-width: 48rem) 36rem, 100vw'
               }
             />
           </CaseCard>

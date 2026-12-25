@@ -9,22 +9,22 @@ detail, placeholder screenshot and Cloudflare/Resend/Turnstile setup step left f
 
 ## Scripts
 
-| Command                  | What it does                                                   |
-| ------------------------ | -------------------------------------------------------------- |
-| `pnpm dev`               | Dev server (agents: `astro dev --background`)                  |
-| `pnpm build`             | Production build into `dist/` (Cloudflare adapter)             |
-| `pnpm preview`           | Serve the build with the Cloudflare runtime                    |
-| `pnpm lint`              | ESLint, including the `@shadcn/lint` design system rules       |
-| `pnpm typecheck`         | `astro check`                                                  |
-| `pnpm format:check`      | Prettier                                                       |
-| `pnpm test`              | Vitest unit tests (`tests/unit`)                               |
-| `pnpm test:e2e`          | Playwright against the built site; port from `E2E_PORT` (4321) |
-| `pnpm doctor`            | React Doctor                                                   |
-| `pnpm check`             | lint + typecheck + format + unit tests + doctor                |
-| `pnpm db:generate`       | Generate a D1 migration from `src/db/schema.ts` (drizzle-kit)  |
-| `pnpm db:migrate:local`  | Apply migrations to the local D1 in `.wrangler/state`          |
-| `pnpm db:migrate:remote` | Apply migrations to the production D1                          |
-| `pnpm cf:typegen`        | Regenerate `worker-configuration.d.ts` from `wrangler.jsonc`   |
+| Command                  | What it does                                                                          |
+| ------------------------ | ------------------------------------------------------------------------------------- |
+| `pnpm dev`               | Dev server (agents: `astro dev --background`)                                         |
+| `pnpm build`             | Production build into `dist/`, then `scripts/check-built-scripts.mjs` (see Structure) |
+| `pnpm preview`           | Serve the build with the Cloudflare runtime                                           |
+| `pnpm lint`              | ESLint, including the `@shadcn/lint` design system rules                              |
+| `pnpm typecheck`         | `astro check`                                                                         |
+| `pnpm format:check`      | Prettier                                                                              |
+| `pnpm test`              | Vitest unit tests (`tests/unit`)                                                      |
+| `pnpm test:e2e`          | Playwright against the built site; port from `E2E_PORT` (4321)                        |
+| `pnpm doctor`            | React Doctor                                                                          |
+| `pnpm check`             | lint + typecheck + format + unit tests + doctor                                       |
+| `pnpm db:generate`       | Generate a D1 migration from `src/db/schema.ts` (drizzle-kit)                         |
+| `pnpm db:migrate:local`  | Apply migrations to the local D1 in `.wrangler/state`                                 |
+| `pnpm db:migrate:remote` | Apply migrations to the production D1                                                 |
+| `pnpm cf:typegen`        | Regenerate `worker-configuration.d.ts` from `wrangler.jsonc`                          |
 
 ## Routes and i18n
 
@@ -62,7 +62,7 @@ src/
   db/                   Drizzle schema and getDb for D1 (inquiries table)
   components/ui/        vendored shadcn components (install with the CLI)
   components/common/    site chrome and shared compositions: header, footer, theme toggle,
-                        page motion, smooth scroll, case card, CTA band, draft note
+                        head scripts, site motion, case card, CTA band, draft note
   features/<feature>/   page-specific components, hooks, server and shared code
                         (home: hero, 3D mark, selected work, how band;
                         work: work index, case page, MDX case components, project queries;
@@ -74,8 +74,8 @@ src/
   content.config.ts     the projects collection (schema in features/work/shared/project-schema.ts)
   config/site.ts        name, URL, external links and the About photo (LinkedIn/CV/photo appear when set)
   i18n/                 messages and the route map
-  layouts/              base layout (meta, hreflang, theme and motion bootstrap, ClientRouter)
-  lib/                  cross-cutting helpers
+  layouts/              base layout (meta, hreflang, skip link, ClientRouter)
+  lib/                  cross-cutting helpers (theme.ts: toggle and storage)
   lib/motion/           GSAP and Lenis helpers driven by data attributes (see DESIGN.md)
   pages/                routes, the 404, robots.txt, sitemap.xml and the dev-only OG card (og/)
   styles/global.css     design tokens and the few rules Tailwind cannot express
@@ -84,6 +84,8 @@ public/og/              Open Graph images, generated by scripts/capture-og.ts
 scripts/                Playwright capture scripts (case screenshots, OG images)
 docs/pending.md         owner to-do list before launch (Spanish)
 docs/runbooks/          operational runbooks (start-form.md: Resend, Turnstile, D1, secrets)
+scripts/                post-build check: every referenced script chunk exists, and every page
+                        with a known hook (data-theme-toggle, …) ships the module that wires it
 tests/unit/             Vitest (tests/unit/stubs stand in for Astro and Cloudflare virtual modules)
 tests/e2e/              Playwright (support/site-pages.ts lists every published page)
 ```
@@ -144,7 +146,7 @@ by the project's MDX frontmatter (`cover`, `coverDark`, `shots`), so Astro optim
 
 `public/og/og-es.png` and `og-en.png` (1200×630) are screenshots of the development-only page
 `src/pages/og/[card].astro` (`/og/card-es/`, `/og/card-en/`; production builds no paths for it).
-Regenerate and commit them after changing the home headline, the name or the stage tokens:
+Regenerate and commit them after changing the home headline, the name or the dark-theme tokens:
 
 ```bash
 node scripts/capture-og.ts                  # starts astro dev on port 4329 and stops it after

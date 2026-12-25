@@ -8,7 +8,7 @@
  *   node scripts/capture-og.ts --port=4400
  *   node scripts/capture-og.ts --base=http://127.0.0.1:4321   # use a dev server already running
  *
- * Rerun it after changing the home headline, the site name or the stage
+ * Rerun it after changing the home headline, the site name or the dark-theme
  * tokens, and commit the PNGs: the layout points `og:image` at them.
  */
 import { spawn, type ChildProcess } from 'node:child_process';

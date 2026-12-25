@@ -1,3 +1,4 @@
+import { cn } from 'cn';
 import { CheckIcon } from 'lucide-react';
 import {
   useCallback,
@@ -13,7 +14,6 @@ import {
 
 import { Button, buttonVariants } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
-import { cn } from '@/lib/utils';
 
 import {
   stepHeadingId,
@@ -24,6 +24,8 @@ import {
   type WizardContextValue,
   type WizardStatus,
 } from './wizard-context';
+
+import './wizard.css';
 
 /** What the owner of the wizard can do from outside it, e.g. after a server error. */
 export interface WizardHandle {
@@ -248,7 +250,7 @@ function WizardHeading({ children }: { children: ReactNode }) {
       id={stepHeadingId(meta, step)}
       ref={focusOnArrival}
       tabIndex={-1}
-      className="scroll-mt-24 text-heading-card font-semibold outline-none"
+      className="scroll-mt-24 text-xl leading-snug font-semibold tracking-tight outline-none"
     >
       {children}
     </h2>
@@ -276,11 +278,11 @@ function WizardNav({ backLabel, nextLabel, submitLabel, submittingLabel }: Wizar
   return (
     <div
       data-wizard-nav
-      className="flex items-center justify-between gap-3 border-t bg-surface-subtle px-5 py-4 sm:px-7"
+      className="flex items-center justify-between gap-3 border-t bg-muted px-5 py-4 sm:px-7"
     >
       <Button
         type="button"
-        variant="line"
+        variant="outline"
         size="touch"
         disabled={submitting}
         data-hidden={step === 1 || undefined}
@@ -289,22 +291,9 @@ function WizardNav({ backLabel, nextLabel, submitLabel, submittingLabel }: Wizar
       >
         {backLabel}
       </Button>
-      {/*
-        A native button styled with `buttonVariants`: while sending it is
-        aria-disabled, not disabled, so focus stays on it. <Button> with
-        focusableWhenDisabled is never :disabled, so it would not dim, and
-        the shadcn/no-restyle lint rule rejects a dimming class on it.
-      */}
-      <button
-        type="submit"
-        aria-disabled={submitting || undefined}
-        className={cn(
-          buttonVariants({ variant: 'primary', size: 'touch' }),
-          'aria-disabled:opacity-50'
-        )}
-      >
+      <Button type="submit" size="touch" disabled={submitting} focusableWhenDisabled>
         {primaryLabel}
-      </button>
+      </Button>
     </div>
   );
 }
@@ -332,19 +321,18 @@ function WizardSummaryItem({ step, label, editText, editLabel, children }: Wizar
   const { actions } = useWizard();
 
   return (
-    <div className="grid gap-0.5 px-4 py-3">
-      <dt className="text-meta text-muted-foreground">{label}</dt>
-      <dd className="flex items-start justify-between gap-4 text-control">
+    <div className="grid gap-0.5 px-4 py-2">
+      <dt className="text-sm text-muted-foreground">{label}</dt>
+      <dd className="flex items-center justify-between gap-4 text-sm">
         <span className="min-w-0 break-words whitespace-pre-line">{children}</span>
-        <Button
+        <button
           type="button"
-          variant="link-arrow"
-          size="inline"
           aria-label={editLabel}
           onClick={() => actions.goTo(step)}
+          className={cn(buttonVariants({ variant: 'link', size: 'touch' }), 'px-0')}
         >
           {editText}
-        </Button>
+        </button>
       </dd>
     </div>
   );
@@ -382,11 +370,11 @@ function WizardDone({ title, body, restartLabel }: WizardDoneProps) {
     >
       <span
         aria-hidden="true"
-        className="grid size-11 place-items-center rounded-full bg-success-subtle text-success"
+        className="grid size-11 place-items-center rounded-full bg-success/20 text-success"
       >
         <CheckIcon className="size-5" />
       </span>
-      <h2 id={`${meta.id}-done`} className="text-heading-card font-semibold">
+      <h2 id={`${meta.id}-done`} className="text-xl leading-snug font-semibold tracking-tight">
         {title}
       </h2>
       <p className="max-w-prose text-muted-foreground">{body}</p>

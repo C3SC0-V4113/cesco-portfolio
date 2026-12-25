@@ -52,7 +52,11 @@ loud `[turnstile-site-key-check]` warning whenever the key is missing or a test 
 showing it must not be deployed.
 
 Worker binding types live in `worker-configuration.d.ts`; regenerate them with `pnpm cf:typegen`
-after changing `wrangler.jsonc`.
+after changing `wrangler.jsonc`. It is generated without the Workers runtime types, whose globals
+(`Element`, `Response`, …) clash with the DOM types; the runtime types a binding needs are aliased
+from `@cloudflare/workers-types` in `src/cloudflare.d.ts` (and `cloudflare:workers` is declared in
+`src/cloudflare-workers.d.ts`), so add an alias there for a new binding type.
+Bump `@cloudflare/workers-types` together with `compatibility_date` in `wrangler.jsonc`.
 
 ## Local setup
 

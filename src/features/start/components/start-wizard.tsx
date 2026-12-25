@@ -1,9 +1,10 @@
+import { cn } from 'cn';
 import { AlertCircleIcon } from 'lucide-react';
 import { Fragment } from 'react';
 import { FormProvider } from 'react-hook-form';
 
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
-import { Button } from '@/components/ui/button';
+import { Button, buttonVariants } from '@/components/ui/button';
 import { useStartFormController } from '@/features/start/hooks/use-start-form-controller';
 import { type Locale } from '@/i18n/messages';
 
@@ -20,9 +21,13 @@ import { useWizard } from './wizard/wizard-context';
 function DiscardDraftButton({ label }: { label: string }) {
   const { actions } = useWizard();
   return (
-    <Button type="button" variant="link-arrow" size="inline" onClick={actions.reset}>
+    <button
+      type="button"
+      onClick={actions.reset}
+      className={cn(buttonVariants({ variant: 'link', size: 'touch' }), 'px-0')}
+    >
       {label}
-    </Button>
+    </button>
   );
 }
 
@@ -54,7 +59,7 @@ export function StartWizard({ copy, locale, turnstileSiteKey }: StartWizardProps
             <Wizard.Form
               aria-label={copy.formLabel}
               data-start-form
-              className="overflow-hidden rounded-lg border bg-background shadow-surface"
+              className="overflow-hidden rounded-lg border bg-background shadow-md"
             >
               <Wizard.Viewport>
                 <Fragment key={controller.resetKey}>
@@ -98,7 +103,7 @@ export function StartWizard({ copy, locale, turnstileSiteKey }: StartWizardProps
                           </p>
                           <Button
                             type="button"
-                            variant="line"
+                            variant="outline"
                             size="touch"
                             onClick={controller.retry}
                           >
