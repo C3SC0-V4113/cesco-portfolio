@@ -321,9 +321,9 @@ function WizardSummaryItem({ step, label, editText, editLabel, children }: Wizar
   const { actions } = useWizard();
 
   return (
-    <div className="grid gap-0.5 px-4 py-3">
+    <div className="grid gap-0.5 px-4 py-2">
       <dt className="text-sm text-muted-foreground">{label}</dt>
-      <dd className="flex items-start justify-between gap-4 text-sm">
+      <dd className="flex items-center justify-between gap-4 text-sm">
         <span className="min-w-0 break-words whitespace-pre-line">{children}</span>
         <button
           type="button"
