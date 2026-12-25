@@ -56,6 +56,7 @@ after changing `wrangler.jsonc`. It is generated without the Workers runtime typ
 (`Element`, `Response`, …) clash with the DOM types; the runtime types a binding needs are aliased
 from `@cloudflare/workers-types` in `src/cloudflare.d.ts` (and `cloudflare:workers` is declared in
 `src/cloudflare-workers.d.ts`), so add an alias there for a new binding type.
+Bump `@cloudflare/workers-types` together with `compatibility_date` in `wrangler.jsonc`.
 
 ## Local setup
 
