@@ -103,7 +103,10 @@ function WizardRoot({
         back: () => {
           if (status === 'editing' && step > 1) goTo(step - 1);
         },
-        goTo,
+        // Summary edits only move while editing, never during a submit.
+        goTo: (target: number) => {
+          if (status === 'editing') goTo(target);
+        },
         reset: () => {
           if (status === 'submitting') return;
           // The owner remounts the steps, so the step 1 heading takes focus.
@@ -166,11 +169,12 @@ type WizardFormProps = Omit<ComponentProps<'form'>, 'onSubmit' | 'noValidate'>;
  * button) runs `next()`, so every step advances the same way.
  */
 function WizardForm({ children, ...props }: WizardFormProps) {
-  const { actions } = useWizard();
+  const { state, actions } = useWizard();
 
   return (
     <form
       noValidate
+      aria-busy={state.status === 'submitting' || undefined}
       onSubmit={(event) => {
         event.preventDefault();
         void actions.next();
