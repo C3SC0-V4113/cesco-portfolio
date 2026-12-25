@@ -334,7 +334,7 @@ export const es = {
       honeypot: 'No escribas aquí',
       verification: {
         loading: 'Cargando verificación…',
-        error: 'No se pudo cargar la verificación.',
+        error: 'No pude cargar la verificación.',
         retry: 'Reintentar verificación',
       },
     },
@@ -354,7 +354,7 @@ export const es = {
       },
     },
     submitError: {
-      title: 'No se pudo enviar',
+      title: 'No pude enviarlo',
       body: 'Tus respuestas siguen aquí. Vuelve a intentarlo en un momento.',
       rateLimited: 'Hubo demasiados intentos seguidos. Espera un minuto y vuelve a intentarlo.',
       retry: 'Reintentar',
@@ -717,7 +717,7 @@ export const en = {
       honeypot: 'Leave this empty',
       verification: {
         loading: 'Loading verification…',
-        error: "The verification couldn't load.",
+        error: "I couldn't load the verification.",
         retry: 'Retry verification',
       },
     },
@@ -736,7 +736,7 @@ export const en = {
       },
     },
     submitError: {
-      title: "It couldn't be sent",
+      title: "I couldn't send it",
       body: 'Your answers are still here. Try again in a moment.',
       rateLimited: 'There were too many attempts in a row. Wait a minute and try again.',
       retry: 'Try again',

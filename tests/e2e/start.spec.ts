@@ -58,7 +58,7 @@ const copy = {
     saved: 'Borrador guardado en este navegador',
     done: 'Recibido',
     restart: 'Empezar de nuevo',
-    alert: 'No se pudo enviar',
+    alert: 'No pude enviarlo',
     retry: 'Reintentar',
     rateLimited: 'Hubo demasiados intentos seguidos. Espera un minuto y vuelve a intentarlo.',
   },
@@ -96,7 +96,7 @@ const copy = {
     saved: 'Draft saved in this browser',
     done: 'Received',
     restart: 'Start over',
-    alert: "It couldn't be sent",
+    alert: "I couldn't send it",
     retry: 'Try again',
     rateLimited: 'There were too many attempts in a row. Wait a minute and try again.',
   },
@@ -453,11 +453,11 @@ test.describe('start wizard verification', () => {
     await expect(page.locator('[data-wizard-step]')).toBeVisible();
     await fillToContact(page, t);
 
-    await expect(page.getByText('No se pudo cargar la verificación.')).toBeVisible();
+    await expect(page.getByText('No pude cargar la verificación.')).toBeVisible();
     available = true;
     await page.getByRole('button', { name: 'Reintentar verificación' }).click();
     await expect(page.locator('[data-turnstile]')).toHaveAttribute('data-status', 'ready');
-    await expect(page.getByText('No se pudo cargar la verificación.')).toBeHidden();
+    await expect(page.getByText('No pude cargar la verificación.')).toBeHidden();
   });
 });
 
