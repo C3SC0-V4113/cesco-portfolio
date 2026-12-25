@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { MOTION_PENDING_ATTRIBUTE } from '@/lib/motion/constants';
+import { MOTION_PENDING_ATTRIBUTE, MOTION_PENDING_TIMER_KEY } from '@/lib/motion/constants';
 import { initEnter } from '@/lib/motion/enter';
 import { buildPageMotion } from '@/lib/motion/page-motion';
 import { initParallax, SPEED_QUERY } from '@/lib/motion/parallax';
@@ -16,11 +16,11 @@ const REDUCE = '(prefers-reduced-motion: reduce)';
 
 const markup = `
   <h1 data-motion="enter">
-    <span data-mask><span data-mask-inner>Line one</span></span>
-    <span data-mask><span data-mask-inner>Line two</span></span>
+    <span><span data-mask-inner>Line one</span></span>
+    <span><span data-mask-inner>Line two</span></span>
   </h1>
   <p data-motion-lede>Lede</p>
-  <h2 data-motion="reveal"><span data-mask><span data-mask-inner>Section</span></span></h2>
+  <h2 data-motion="reveal"><span><span data-mask-inner>Section</span></span></h2>
   <ul data-motion="rise"><li>One</li><li>Two</li></ul>
   <div><span data-speed="0.12">01</span></div>
   <div><img data-parallax alt="" /></div>
@@ -158,11 +158,15 @@ describe('with motion allowed', () => {
   });
 
   it('buildPageMotion releases the guard and reverts every helper', () => {
+    const clearTimeout = vi.spyOn(window, 'clearTimeout');
+    window[MOTION_PENDING_TIMER_KEY] = 42;
     document.documentElement.setAttribute(MOTION_PENDING_ATTRIBUTE, '');
 
     const teardown = buildPageMotion(document);
 
     expect(document.documentElement.hasAttribute(MOTION_PENDING_ATTRIBUTE)).toBe(false);
+    // The head bootstrap's safety timer is cancelled with the hold.
+    expect(clearTimeout).toHaveBeenCalledWith(42);
     teardown();
     for (const revert of [...motionMock.contextReverts, ...motionMock.matchMediaReverts]) {
       expect(revert).toHaveBeenCalledOnce();
@@ -189,6 +193,24 @@ describe('with motion allowed', () => {
     for (const revert of [...motionMock.contextReverts, ...motionMock.matchMediaReverts]) {
       expect(revert).toHaveBeenCalledOnce();
     }
+  });
+
+  it('buildPageMotion also builds the home mark and how band when their hooks exist', () => {
+    document.body.innerHTML = `
+      <div data-stage-glow></div>
+      <figure data-hero-mark><div data-mark-turn><div data-mark-intro></div></div></figure>
+      <section data-how><ol data-how-list><li data-how-step></li><li data-how-step></li></ol></section>
+    `;
+
+    const teardown = buildPageMotion(document);
+
+    const intro = document.querySelector('[data-mark-intro]');
+    expect(motionMock.gsap.from).toHaveBeenCalledWith(intro, expect.anything());
+    expect(motionMock.ScrollTrigger.create).toHaveBeenCalledTimes(2);
+    expect(document.querySelector('[data-how]')?.hasAttribute('data-live')).toBe(true);
+
+    teardown();
+    expect(document.querySelector('[data-how]')?.hasAttribute('data-live')).toBe(false);
   });
 
   it('revealStart uses the viewport line, clamped to the end of the page', () => {

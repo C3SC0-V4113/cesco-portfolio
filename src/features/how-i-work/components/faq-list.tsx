@@ -25,11 +25,9 @@ export function FaqList({ items }: FaqListProps) {
       <Accordion multiple hiddenUntilFound>
         {items.map((item) => (
           <AccordionItem key={item.question} value={item.question}>
-            <AccordionTrigger size="lg" indicator="plus">
-              {item.question}
-            </AccordionTrigger>
+            <AccordionTrigger size="lg">{item.question}</AccordionTrigger>
             <AccordionContent size="lg">
-              <p>{item.answer}</p>
+              <p className="max-w-[60ch] text-base text-muted-foreground">{item.answer}</p>
             </AccordionContent>
           </AccordionItem>
         ))}

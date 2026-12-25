@@ -1,0 +1,13 @@
+---
+/**
+ * Runs the site's motion (`src/lib/motion/site-motion.ts`): page motion and
+ * smooth scroll, wired to ClientRouter and the reduced-motion preference.
+ * Render it once, at the end of the base layout's body.
+ */
+---
+
+<script>
+  import { mountSiteMotion } from '@/lib/motion/site-motion';
+
+  mountSiteMotion();
+</script>

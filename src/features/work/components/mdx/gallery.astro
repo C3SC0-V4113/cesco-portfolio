@@ -19,7 +19,7 @@ const { shots, label } = Astro.props;
 {shots.length > 0 && (
   <ul aria-label={label} class="grid gap-5 sm:grid-cols-2">
     {shots.map((shot) => (
-      <li class="aspect-16/10 overflow-hidden rounded-lg border border-stage-border shadow-deck">
+      <li class="aspect-16/10 overflow-hidden rounded-lg border border-border shadow-2xl">
         <ProjectMedia
           src={shot.src}
           darkSrc={shot.srcDark}
