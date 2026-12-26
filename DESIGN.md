@@ -26,8 +26,10 @@ The UI/UX source of truth for cescovalle.com, Francisco Valle's portfolio. Token
   `data-active`, `aria-current`, `aria-pressed`) styled with `data-[…]:` and `aria-[…]:` variants.
   Tests prefer roles and accessible names; `data-testid` is the last resort.
 - **Astro first.** `.astro` components for static UI. React islands only for real behaviour
-  (the start wizard). Motion is never React. The theme toggle is an Astro `<button>` wired by
-  `initThemeToggle()` from `src/lib/theme.ts`.
+  (the start wizard). Motion is never React. shadcn components render in `.astro` files without a
+  `client:*` directive, so they ship as static HTML with no island; only components whose Base UI
+  state needs the browser are hydrated. The theme toggle is shadcn's `Button` rendered that way and
+  wired by `initThemeToggle()` from `src/lib/theme.ts`.
 - **TypeScript in `.ts` files.** A component `<script>` only imports from a `.ts` module and calls
   it. The one exception is the blocking `is:inline` theme bootstrap in
   `src/components/common/theme-script.astro`, which must run before first paint.
