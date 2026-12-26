@@ -181,6 +181,9 @@ and motion. Breakpoints are Tailwind's defaults.
 - Animate only `transform` and `opacity`. Default easing is `ease-out`; small UI transitions run
   150–200ms.
 - `prefers-reduced-motion: reduce` means the static end state, with no scroll smoothing.
+- Component scripts are verified by e2e against the production build: every behaviour that
+  depends on a module script has a Playwright test that fails if the script is missing. Check
+  them with `pnpm run build && pnpm exec astro preview`, never only with `astro dev`.
 - Exact timings, triggers and the pending-state rules arrive with the motion PR.
 
 ## Lint Enforcement

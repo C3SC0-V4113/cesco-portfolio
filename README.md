@@ -6,18 +6,18 @@ and shadcn (base-nova on Base UI), deployed to Cloudflare Workers.
 
 ## Scripts
 
-| Command             | What it does                                                                          |
-| ------------------- | ------------------------------------------------------------------------------------- |
-| `pnpm dev`          | Dev server (agents: `astro dev --background`)                                         |
-| `pnpm build`        | Production build into `dist/`, then `scripts/check-built-scripts.mjs` (see Structure) |
-| `pnpm preview`      | Serve the build with the Cloudflare runtime                                           |
-| `pnpm lint`         | ESLint, including the `@shadcn/lint` design system rules                              |
-| `pnpm typecheck`    | `astro check`                                                                         |
-| `pnpm format:check` | Prettier                                                                              |
-| `pnpm test`         | Vitest unit tests (`tests/unit`)                                                      |
-| `pnpm test:e2e`     | Playwright against the built site; port from `E2E_PORT` (4321)                        |
-| `pnpm doctor`       | React Doctor                                                                          |
-| `pnpm check`        | lint + typecheck + format + unit tests + doctor                                       |
+| Command             | What it does                                                   |
+| ------------------- | -------------------------------------------------------------- |
+| `pnpm dev`          | Dev server (agents: `astro dev --background`)                  |
+| `pnpm build`        | Production build into `dist/`                                  |
+| `pnpm preview`      | Serve the build with the Cloudflare runtime                    |
+| `pnpm lint`         | ESLint, including the `@shadcn/lint` design system rules       |
+| `pnpm typecheck`    | `astro check`                                                  |
+| `pnpm format:check` | Prettier                                                       |
+| `pnpm test`         | Vitest unit tests (`tests/unit`)                               |
+| `pnpm test:e2e`     | Playwright against the built site; port from `E2E_PORT` (4321) |
+| `pnpm doctor`       | React Doctor                                                   |
+| `pnpm check`        | lint + typecheck + format + unit tests + doctor                |
 
 ## Routes and i18n
 
@@ -51,11 +51,16 @@ src/
   lib/                  cross-cutting helpers (theme.ts: toggle and storage)
   pages/                routes, robots.txt and sitemap.xml
   styles/global.css     design tokens and the few rules Tailwind cannot express
-scripts/                post-build check: every referenced script chunk exists, and every page
-                        with a known hook (data-theme-toggle, …) ships the module that wires it
 tests/unit/             Vitest
 tests/e2e/              Playwright
 ```
+
+## Component scripts
+
+Behaviour that depends on a component's module `<script>` (theme toggle, motion, …) is verified by
+the Playwright suite, which runs against the production build (`astro build` + `astro preview` with
+the Cloudflare adapter), so a script dropped from the build fails its e2e test. Check script-driven
+behaviour with `pnpm run build && pnpm exec astro preview`, never only with `astro dev`.
 
 ## Conventions
 
