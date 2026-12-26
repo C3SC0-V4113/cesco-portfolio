@@ -147,8 +147,8 @@ Ninguna bloquea el lanzamiento; detalle en `DESIGN.md`, «Colour tokens».
       foco usan un solo color. Confirmar que te gusta el botón claro con texto oscuro.
 - [ ] **CTA del encabezado en teléfonos.** Bajo `sm` (640px) y entre `md` y `lg` el botón muestra
       solo «Empezar»/«Start» (el nombre accesible sigue siendo el completo); por debajo de 360px el
-      botón desaparece del encabezado para que quepa en una línea, porque cada página termina con su
-      propio llamado a la acción. Confirmar que prefieres eso a un encabezado en dos líneas.
+      botón desaparece del encabezado para que quepa en una línea, porque cada página, salvo la 404,
+      termina con su propio llamado a la acción. Confirmar que prefieres eso a un encabezado en dos líneas.
 - [ ] **Tarjeta Open Graph en tema oscuro.** Las imágenes usan los mismos tokens oscuros que el hero
       de inicio (las captura Chromium, así que no hace falta una tabla aparte de colores); por eso,
       si cambian los tokens del tema oscuro, hay que regenerarlas.
