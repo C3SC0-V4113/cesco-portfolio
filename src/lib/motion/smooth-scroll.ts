@@ -3,10 +3,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Lenis from 'lenis';
 import 'lenis/dist/lenis.css';
 
-/**
- * Set on <html> while Lenis runs: a state hook for tests and styles. Keep it a
- * string literal; scripts/check-built-scripts.mjs looks for it in the build.
- */
+/** Set on <html> while Lenis runs: a state hook for tests and styles. */
 const SMOOTH_SCROLL_ATTRIBUTE = 'data-smooth-scroll';
 
 let instance: Lenis | null = null;
