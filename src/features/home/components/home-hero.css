@@ -1,7 +1,8 @@
 /*
  * Home hero only, imported by home-hero.astro so it ships with the home page
- * and stays out of the global stylesheet. Selected by data attribute; the
- * colours are the hero's `class="dark"` tokens.
+ * and stays out of the global stylesheet. The development-only OG card
+ * (src/pages/og/[card].astro) imports it too, for the same stage glow.
+ * Selected by data attribute; the colours are the `class="dark"` tokens.
  */
 @layer components {
   /*
