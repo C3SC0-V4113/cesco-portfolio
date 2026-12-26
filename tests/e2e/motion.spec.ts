@@ -53,6 +53,13 @@ test.describe('with motion allowed', () => {
     await expect(glow).toHaveCSS('visibility', 'visible');
   });
 
+  test('turns the home mark into its resting pose with GSAP', async ({ page }) => {
+    await page.goto('/');
+
+    // initHeroMark tweens the intro wrapper; GSAP leaves its inline transform behind.
+    await expect(page.locator('[data-mark-intro]')).toHaveAttribute('style', /transform/);
+  });
+
   test('plays the entrance and releases the pending guard', async ({ page }) => {
     await page.goto('/');
 

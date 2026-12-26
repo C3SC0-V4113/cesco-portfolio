@@ -30,8 +30,10 @@ The UI/UX source of truth for cescovalle.com, Francisco Valle's portfolio. Token
   `data-active`, `aria-current`, `aria-pressed`) styled with `data-[…]:` and `aria-[…]:` variants.
   Tests prefer roles and accessible names; `data-testid` is the last resort.
 - **Astro first.** `.astro` components for static UI. React islands only for real behaviour
-  (the start wizard). Motion is never React. The theme toggle is an Astro `<button>` wired by
-  `initThemeToggle()` from `src/lib/theme.ts`.
+  (the start wizard). Motion is never React. shadcn components render in `.astro` files without a
+  `client:*` directive, so they ship as static HTML with no island; only components whose Base UI
+  state needs the browser are hydrated. The theme toggle is shadcn's `Button` rendered that way and
+  wired by `initThemeToggle()` from `src/lib/theme.ts`.
 - **TypeScript in `.ts` files.** A component `<script>` only imports from a `.ts` module and calls
   it. The only exceptions are the blocking `is:inline` head bootstraps that must run before first
   paint: the theme in `src/components/common/theme-script.astro` and the motion hold in
@@ -307,10 +309,12 @@ line box.
   chapters nav and the How I work phases are), so it shares this lifecycle and is built before the pending guard is
   released; the components need no `<script>`.
   By design these helpers ship on every page (a few kB in the site-motion bundle) in exchange for
-  one lifecycle; they find no hooks elsewhere and return at once.
-  Each such hook gets an entry in `scripts/check-built-scripts.mjs`, which fails the build when a
-  page has the hook but not its code. A component `<script>` (importing a typed function from
-  `src/lib/motion/` and calling it) is only for motion that needs a separate bundle.
+  one lifecycle; they find no hooks elsewhere and return at once. A component `<script>`
+  (importing a typed function from `src/lib/motion/` and calling it) is only for motion that
+  needs a separate bundle.
+- Component scripts are verified by e2e against the production build: every behaviour that
+  depends on a module script has a Playwright test that fails if the script is missing. Check
+  them with `pnpm run build && pnpm exec astro preview`, never only with `astro dev`.
 - The intro animates the inner wrappers (`data-stage-glow`, `data-mark-intro`) while the tuck
   animates the outer ones (`data-stage-light`, `data-mark-turn`), so the two never write the same
   properties. Opacity is never set on a `transform-3d` element, which would flatten the mark.
