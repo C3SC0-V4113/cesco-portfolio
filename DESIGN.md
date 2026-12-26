@@ -26,8 +26,10 @@ The UI/UX source of truth for cescovalle.com, Francisco Valle's portfolio. Token
   `data-active`, `aria-current`, `aria-pressed`) styled with `data-[…]:` and `aria-[…]:` variants.
   Tests prefer roles and accessible names; `data-testid` is the last resort.
 - **Astro first.** `.astro` components for static UI. React islands only for real behaviour
-  (the start wizard). Motion is never React. The theme toggle is an Astro `<button>` wired by
-  `initThemeToggle()` from `src/lib/theme.ts`.
+  (the start wizard). Motion is never React. shadcn components render in `.astro` files without a
+  `client:*` directive, so they ship as static HTML with no island; only components whose Base UI
+  state needs the browser are hydrated. The theme toggle is shadcn's `Button` rendered that way and
+  wired by `initThemeToggle()` from `src/lib/theme.ts`.
 - **TypeScript in `.ts` files.** A component `<script>` only imports from a `.ts` module and calls
   it. The only exceptions are the blocking `is:inline` head bootstraps that must run before first
   paint: the theme in `src/components/common/theme-script.astro` and the motion hold in
@@ -219,6 +221,9 @@ line box.
 - `<html>` carries `data-smooth-scroll` while Lenis runs (a state hook for tests and styles).
 - Page-specific motion follows the same pattern: a component `<script>` that imports a typed
   function from `src/lib/motion/` and calls it.
+- Component scripts are verified by e2e against the production build: every behaviour that
+  depends on a module script has a Playwright test that fails if the script is missing. Check
+  them with `pnpm run build && pnpm exec astro preview`, never only with `astro dev`.
 
 ### Hidden-before-animate guard
 
