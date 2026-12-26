@@ -8,7 +8,6 @@ export const THEME_STORAGE_KEY = 'cesco-theme';
 /** Set on <html> for one frame while the theme flips; global.css disables transitions under it. */
 const SWITCHING_ATTRIBUTE = 'data-theme-switching';
 
-/** Keep as a string literal: scripts/check-built-scripts.mjs looks for it in the build. */
 const TOGGLE_SELECTOR = '[data-theme-toggle]';
 
 export function getCurrentTheme(): Theme {
