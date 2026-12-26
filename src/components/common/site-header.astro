@@ -80,6 +80,7 @@ function navCurrent(key: RouteKey): 'page' | 'true' | undefined {
         ))}
       </span>
       <ThemeToggle toDarkLabel={t.theme.toDark} toLightLabel={t.theme.toLight} />
+      {/* Under 360px the CTA is dropped; see DESIGN.md, Chrome. */}
       {!hideStartCta && (
         <a
           href={localizedPath('start', locale)}
