@@ -1,5 +1,6 @@
 ---
 import DraftNote from '@/components/common/draft-note.astro';
+import { Separator } from '@/components/ui/separator';
 import { aboutDrafts, reportAboutDrafts } from '@/features/about/server/drafts';
 import { messages, type Locale } from '@/i18n/messages';
 
@@ -14,7 +15,8 @@ reportAboutDrafts();
 ---
 
 <section aria-labelledby="about-bio-title" class="mx-auto w-full max-w-300 px-4 md:px-8">
-  <div class="grid gap-6 border-t pt-14 pb-22 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-16">
+  <Separator />
+  <div class="grid gap-6 pt-14 pb-22 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-16">
     <div class="flex flex-wrap items-start gap-3">
       <h2
         id="about-bio-title"
