@@ -16,22 +16,25 @@ The UI/UX source of truth for cescovalle.com, Francisco Valle's portfolio. Token
 ## Conventions
 
 - **Tailwind first, CSS second.** Style with Tailwind utilities on the semantic tokens below and
-  with shadcn `cva` variants. No custom or BEM classes, no per-component `<style>` blocks, no inline
-  `style=""`, no raw palette colours, no arbitrary values outside the theme scale.
+  with shadcn `cva` variants. No custom or BEM classes, no inline `style=""`, no raw palette
+  colours, no arbitrary values outside the theme scale.
 - **What Tailwind cannot express** (positioned gradients, `@keyframes`, view-transition
   pseudo-elements, `animation-timeline`, complex masks) goes into CSS inside `@layer components`,
-  selected by a **data attribute**, never by a new class name. CSS for one component or view lives
-  next to it and is imported only by it (e.g. `src/features/home/components/home-hero.css`), so it
-  ships with that page; `src/styles/global.css` holds only the theme and rules that apply to every
-  page. Tailwind 4 covers 3D (`transform-3d`, `perspective-*`, `rotate-x-*`, `translate-z-*`),
+  selected by a **data attribute**, never by a new class name. When a single `.astro` component
+  needs CSS, it goes in that component's scoped `<style>` block (e.g.
+  `src/components/common/stage-glow.astro`), so Astro bundles it only where the component is used;
+  a separate `.css` file is only for React components; `src/styles/global.css` holds only the theme
+  and rules that apply to every page. Tailwind 4 covers 3D (`transform-3d`, `perspective-*`, `rotate-x-*`, `translate-z-*`),
   gradients (`bg-linear-*`, `bg-radial`) and filters, so check for a utility first.
 - **Data attributes are the hooks** for TypeScript, GSAP and tests (`data-motion`, `data-theme-toggle`,
   `data-nav-link`, …). Never use classes as JS or test hooks. State is an attribute (`data-state`,
   `data-active`, `aria-current`, `aria-pressed`) styled with `data-[…]:` and `aria-[…]:` variants.
   Tests prefer roles and accessible names; `data-testid` is the last resort.
 - **Astro first.** `.astro` components for static UI. React islands only for real behaviour
-  (the start wizard). Motion is never React. The theme toggle is an Astro `<button>` wired by
-  `initThemeToggle()` from `src/lib/theme.ts`.
+  (the start wizard). Motion is never React. shadcn components render in `.astro` files without a
+  `client:*` directive, so they ship as static HTML with no island; only components whose Base UI
+  state needs the browser are hydrated. The theme toggle is shadcn's `Button` rendered that way and
+  wired by `initThemeToggle()` from `src/lib/theme.ts`.
 - **TypeScript in `.ts` files.** A component `<script>` only imports from a `.ts` module and calls
   it. The only exceptions are the blocking `is:inline` head bootstraps that must run before first
   paint: the theme in `src/components/common/theme-script.astro` and the motion hold in
@@ -138,7 +141,7 @@ adding (`--stage`).
 | decorative `//` `clamp(14rem…32rem)` / `clamp(10rem…20rem)`    | `text-9xl` scaled up (`scale-175 md:scale-250 lg:scale-300`, CTA `scale-125…250`)              |
 | 3D mark faces `#c5d5ff→#4461be`, sides `#293f8f`, back         | `from-foreground to-primary`, `bg-primary brightness-50`, `bg-primary-foreground` (dark scope) |
 | 3D mark perspective `900px`                                    | `perspective-midrange` (800px)                                                                 |
-| `stage-glow`, `stage-success`                                  | `primary` at 50% in `home-hero.css`, `success` with `ring-success/20`                          |
+| `stage-glow`, `stage-success`                                  | `primary` at 50% in `stage-glow.astro`, `success` with `ring-success/20`                       |
 
 Other tokens: radii are shadcn's `--radius` with `calc(var(--radius) * factor)` derivatives
 (`sm` 0.6, `md` 0.8, `lg` 1, `xl` 1.4, `2xl` 1.8, `3xl` 2.2, `4xl` 2.6). `ease-out` is overridden to
@@ -210,7 +213,7 @@ and motion. Breakpoints are Tailwind's defaults.
   availability eyebrow, the three-line display h1 (last line `text-primary`), the lede, the CTAs
   and the 3D mark (`hero-mark.astro`: two bars of seven slanted layers 3px apart, built from
   Tailwind 3D utilities). Its glow and 64px grid are positioned gradients with a mask, so they live
-  in `home-hero.css`, imported only by the hero.
+  in `src/components/common/stage-glow.astro` (`<StageGlow />`) and its scoped `<style>`.
 - **How band** (`how-band.astro`): a `class="dark"` section with a sticky aside (eyebrow, h2, the
   big step number at `lg`, the link) and four steps on a rail. Without motion every step reads at
   full strength and the number stays hidden.
@@ -239,15 +242,15 @@ and motion. Breakpoints are Tailwind's defaults.
 - **How I work page** (`src/features/how-i-work/components`): the page hero, the phases (rail,
   dots and outlined numbers with `data-speed` parallax, a "You get:" note each), the `class="dark"`
   promises band, the FAQ and the CTA band. The outlined number's text stroke has no Tailwind
-  utility, so its stroke width and transparent fill live in `phases.css`, imported only by
+  utility, so its stroke width and transparent fill live in the scoped `<style>` of
   `phases.astro`; its colour is Tailwind (`text-border`, `text-primary` when active). The promises band shows
   `<DraftNote />` while `expect` is listed in `howDrafts`
   (`src/features/how-i-work/server/drafts.ts`); `astro build` warns once instead.
 - **About page** (`src/features/about/components`): hero with a `class="dark"` portrait
   (`siteConfig.photo`, `data-portrait`), bio, `class="dark"` timeline band (`data-timeline`), stack
   chips, the "Outside of code" card linking to Checkpoint, and the CTA band. The portrait glow is
-  two positioned gradients with no utility, so it lives in `about-hero.css`, imported only by
-  `about-hero.astro`. The bio and timeline show `<DraftNote />` while listed in `aboutDrafts`
+  two positioned gradients with no utility, so it lives in the scoped `<style>` of
+  `about-hero.astro`. The bio opens with shadcn's `Separator`, rendered static. The bio and timeline show `<DraftNote />` while listed in `aboutDrafts`
   (`src/features/about/server/drafts.ts`); `astro build` warns once instead.
 - **Accordion** (`src/components/ui/accordion.tsx`, vendored shadcn): the FAQ is a `client:idle`
   island (`faq-list.tsx`) because Base UI owns the disclosure state and keyboard. `hiddenUntilFound`
@@ -335,10 +338,12 @@ line box.
   chapters nav, the How I work phases and the About timeline are), so it shares this lifecycle
   and is built before the pending guard is released; the components need no `<script>`.
   By design these helpers ship on every page (a few kB in the site-motion bundle) in exchange for
-  one lifecycle; they find no hooks elsewhere and return at once.
-  Each such hook gets an entry in `scripts/check-built-scripts.mjs`, which fails the build when a
-  page has the hook but not its code. A component `<script>` (importing a typed function from
-  `src/lib/motion/` and calling it) is only for motion that needs a separate bundle.
+  one lifecycle; they find no hooks elsewhere and return at once. A component `<script>`
+  (importing a typed function from `src/lib/motion/` and calling it) is only for motion that
+  needs a separate bundle.
+- Component scripts are verified by e2e against the production build: every behaviour that
+  depends on a module script has a Playwright test that fails if the script is missing. Check
+  them with `pnpm run build && pnpm exec astro preview`, never only with `astro dev`.
 - The intro animates the inner wrappers (`data-stage-glow`, `data-mark-intro`) while the tuck
   animates the outer ones (`data-stage-light`, `data-mark-turn`), so the two never write the same
   properties. Opacity is never set on a `transform-3d` element, which would flatten the mark.

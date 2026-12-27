@@ -1,0 +1,37 @@
+---
+/**
+ * Stage glow: a radial cobalt light plus a 64px grid that fades out from the
+ * same spot. Place it inside a positioned, `class="dark"` stage; the colours
+ * are that stage's tokens. Hidden while `data-motion-pending` holds the page,
+ * and `initHeroMark` swells it in (`data-stage-glow`).
+ */
+---
+
+<div data-stage-glow class="absolute inset-0 in-data-motion-pending:invisible"></div>
+
+<style>
+  /*
+   * The positioned gradient, the two-gradient grid and its mask have no
+   * Tailwind utility without arbitrary values.
+   */
+  @layer components {
+    [data-stage-glow] {
+      background: radial-gradient(
+        560px circle at 74% 46%,
+        color-mix(in oklch, var(--primary) 50%, transparent),
+        transparent 70%
+      );
+    }
+    [data-stage-glow]::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(to right, var(--border) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--border) 1px, transparent 1px);
+      background-size: 64px 64px;
+      mask-image: radial-gradient(70% 60% at 70% 50%, oklch(0 0 0), transparent);
+      opacity: 0.55;
+    }
+  }
+</style>

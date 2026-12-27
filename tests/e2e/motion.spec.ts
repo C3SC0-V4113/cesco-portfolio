@@ -1,5 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 
+import { MOTION_PENDING_TIMEOUT_MS } from '../../src/lib/motion/constants';
+
 const PENDING = 'data-motion-pending';
 const SMOOTH = 'data-smooth-scroll';
 
@@ -51,6 +53,50 @@ test.describe('with motion allowed', () => {
     await page.locator('html').evaluate((html) => html.removeAttribute('data-motion-pending'));
     await expect(mark).toBeVisible();
     await expect(glow).toHaveCSS('visibility', 'visible');
+  });
+
+  test('turns the home mark into its resting pose with GSAP', async ({ page }) => {
+    await page.goto('/');
+
+    // initHeroMark tweens the intro wrapper; GSAP leaves its inline transform behind.
+    await expect(page.locator('[data-mark-intro]')).toHaveAttribute('style', /transform/);
+  });
+
+  test('holds the page until the motion module releases the guard', async ({ page }) => {
+    // Swallow the head bootstrap's safety timeout and log every change of the
+    // guard, so only buildPageMotion() can be what removes it.
+    await page.addInitScript(
+      ({ attribute, timeout }) => {
+        const log: string[] = [];
+        const record = () =>
+          log.push(document.documentElement.hasAttribute(attribute) ? 'held' : 'released');
+        Object.assign(window, { guardLog: log, fallbackSkipped: false });
+        const setTimeoutOriginal = window.setTimeout.bind(window);
+        window.setTimeout = ((handler: TimerHandler, delay?: number, ...rest: unknown[]) => {
+          if (delay === timeout) {
+            Object.assign(window, { fallbackSkipped: true });
+            return 0;
+          }
+          return setTimeoutOriginal(handler, delay, ...rest);
+        }) as typeof window.setTimeout;
+        new MutationObserver(record).observe(document, {
+          attributes: true,
+          attributeFilter: [attribute],
+          subtree: true,
+        });
+      },
+      { attribute: PENDING, timeout: MOTION_PENDING_TIMEOUT_MS }
+    );
+
+    await page.goto('/');
+
+    await expect(page.locator('html')).not.toHaveAttribute(PENDING);
+    const { log, skipped } = await page.evaluate(() => {
+      const state = window as Window & { guardLog?: string[]; fallbackSkipped?: boolean };
+      return { log: state.guardLog ?? [], skipped: state.fallbackSkipped };
+    });
+    expect(skipped).toBe(true);
+    expect(log).toEqual(['held', 'released']);
   });
 
   test('plays the entrance and releases the pending guard', async ({ page }) => {
@@ -133,12 +179,25 @@ test.describe('theme across navigations', () => {
     await page.getByRole('button', { name: 'Cambiar a tema oscuro' }).click();
     await expect(page.locator('html')).toHaveClass(/\bdark\b/);
 
+    // Forget the stored choice and mark the window: a full reload would come
+    // back light (system preference) and without the marker, so only
+    // keepThemeAcrossNavigations() on a ClientRouter swap can pass this.
+    await page.evaluate(() => {
+      localStorage.removeItem('cesco-theme');
+      (window as Window & { clientRouterMarker?: boolean }).clientRouterMarker = true;
+    });
+
     await page
       .getByRole('group', { name: 'Idioma' })
       .getByRole('link', { name: 'English' })
       .click();
 
     await expect(page).toHaveURL(/\/en\/$/);
+    await expect(page.locator('html')).toHaveAttribute('lang', 'en');
     await expect(page.locator('html')).toHaveClass(/\bdark\b/);
+    const marker = await page.evaluate(
+      () => (window as Window & { clientRouterMarker?: boolean }).clientRouterMarker
+    );
+    expect(marker).toBe(true);
   });
 });

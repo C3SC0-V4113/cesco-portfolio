@@ -5,14 +5,14 @@
  * hit Astro's i18n routing). Development only: production builds no paths for it.
  *
  * Chromium renders it, so it uses the site tokens as they are (oklch included):
- * the card is a `class="dark"` stage like the home hero, with the hero's glow
- * (`home-hero.css`) and 3D mark. No literal colour map is needed.
+ * the card is a `class="dark"` stage like the home hero, with the same
+ * `<StageGlow />` and 3D mark. No literal colour map is needed.
  */
+import StageGlow from '@/components/common/stage-glow.astro';
 import { siteConfig } from '@/config/site';
 import HeroMark from '@/features/home/components/hero-mark.astro';
 import { locales, messages, type Locale } from '@/i18n/messages';
 import '@/styles/global.css';
-import '@/features/home/components/home-hero.css';
 
 export function getStaticPaths() {
   return import.meta.env.DEV
@@ -39,7 +39,7 @@ const host = new URL(siteConfig.url).host;
       class="dark relative isolate flex h-157.5 w-300 flex-col justify-between overflow-hidden bg-background px-18 py-16 text-foreground"
     >
       <div data-stage-light aria-hidden="true" class="pointer-events-none absolute inset-0 -z-10">
-        <div data-stage-glow class="absolute inset-0"></div>
+        <StageGlow />
       </div>
       <p class="text-xl font-semibold tracking-tight">
         {siteConfig.name}
