@@ -1,10 +1,9 @@
 ---
+import StageGlow from '@/components/common/stage-glow.astro';
 import { buttonVariants } from '@/components/ui/button';
 import HeroMark from '@/features/home/components/hero-mark.astro';
 import { messages, type Locale } from '@/i18n/messages';
 import { localizedPath } from '@/i18n/routes';
-
-import './home-hero.css';
 
 interface Props {
   locale: Locale;
@@ -17,7 +16,7 @@ const lastLine = t.home.titleLines.length - 1;
 
 <div data-scroll="tuck" class="dark relative isolate overflow-hidden bg-background text-foreground">
   <div data-stage-light aria-hidden="true" class="pointer-events-none absolute -inset-[15%] -z-10">
-    <div data-stage-glow class="absolute inset-0 in-data-motion-pending:invisible"></div>
+    <StageGlow />
   </div>
   <div class="mx-auto w-full max-w-300 px-4 md:px-8">
     <section

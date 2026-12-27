@@ -16,14 +16,15 @@ The UI/UX source of truth for cescovalle.com, Francisco Valle's portfolio. Token
 ## Conventions
 
 - **Tailwind first, CSS second.** Style with Tailwind utilities on the semantic tokens below and
-  with shadcn `cva` variants. No custom or BEM classes, no per-component `<style>` blocks, no inline
-  `style=""`, no raw palette colours, no arbitrary values outside the theme scale.
+  with shadcn `cva` variants. No custom or BEM classes, no inline `style=""`, no raw palette
+  colours, no arbitrary values outside the theme scale.
 - **What Tailwind cannot express** (positioned gradients, `@keyframes`, view-transition
   pseudo-elements, `animation-timeline`, complex masks) goes into CSS inside `@layer components`,
-  selected by a **data attribute**, never by a new class name. CSS for one component or view lives
-  next to it and is imported only by it (e.g. `src/features/home/components/home-hero.css`), so it
-  ships with that page; `src/styles/global.css` holds only the theme and rules that apply to every
-  page. Tailwind 4 covers 3D (`transform-3d`, `perspective-*`, `rotate-x-*`, `translate-z-*`),
+  selected by a **data attribute**, never by a new class name. When a single `.astro` component
+  needs CSS, it goes in that component's scoped `<style>` block (e.g.
+  `src/components/common/stage-glow.astro`), so Astro bundles it only where the component is used;
+  a separate `.css` file is only for React components; `src/styles/global.css` holds only the theme
+  and rules that apply to every page. Tailwind 4 covers 3D (`transform-3d`, `perspective-*`, `rotate-x-*`, `translate-z-*`),
   gradients (`bg-linear-*`, `bg-radial`) and filters, so check for a utility first.
 - **Data attributes are the hooks** for TypeScript, GSAP and tests (`data-motion`, `data-theme-toggle`,
   `data-nav-link`, …). Never use classes as JS or test hooks. State is an attribute (`data-state`,
@@ -140,7 +141,7 @@ adding (`--stage`).
 | decorative `//` `clamp(14rem…32rem)` / `clamp(10rem…20rem)`    | `text-9xl` scaled up (`scale-175 md:scale-250 lg:scale-300`, CTA `scale-125…250`)              |
 | 3D mark faces `#c5d5ff→#4461be`, sides `#293f8f`, back         | `from-foreground to-primary`, `bg-primary brightness-50`, `bg-primary-foreground` (dark scope) |
 | 3D mark perspective `900px`                                    | `perspective-midrange` (800px)                                                                 |
-| `stage-glow`, `stage-success`                                  | `primary` at 50% in `home-hero.css`, `success` with `ring-success/20`                          |
+| `stage-glow`, `stage-success`                                  | `primary` at 50% in `stage-glow.astro`, `success` with `ring-success/20`                       |
 
 Other tokens: radii are shadcn's `--radius` with `calc(var(--radius) * factor)` derivatives
 (`sm` 0.6, `md` 0.8, `lg` 1, `xl` 1.4, `2xl` 1.8, `3xl` 2.2, `4xl` 2.6). `ease-out` is overridden to
@@ -207,7 +208,7 @@ and motion. Breakpoints are Tailwind's defaults.
   availability eyebrow, the three-line display h1 (last line `text-primary`), the lede, the CTAs
   and the 3D mark (`hero-mark.astro`: two bars of seven slanted layers 3px apart, built from
   Tailwind 3D utilities). Its glow and 64px grid are positioned gradients with a mask, so they live
-  in `home-hero.css`, imported only by the hero.
+  in `src/components/common/stage-glow.astro` (`<StageGlow />`) and its scoped `<style>`.
 - **How band** (`how-band.astro`): a `class="dark"` section with a sticky aside (eyebrow, h2, the
   big step number at `lg`, the link) and four steps on a rail. Without motion every step reads at
   full strength and the number stays hidden.
