@@ -237,7 +237,7 @@ and motion. Breakpoints are Tailwind's defaults.
 - **How I work page** (`src/features/how-i-work/components`): the page hero, the phases (rail,
   dots and outlined numbers with `data-speed` parallax, a "You get:" note each), the `class="dark"`
   promises band, the FAQ and the CTA band. The outlined number's text stroke has no Tailwind
-  utility, so its stroke width and transparent fill live in `phases.css`, imported only by
+  utility, so its stroke width and transparent fill live in the scoped `<style>` of
   `phases.astro`; its colour is Tailwind (`text-border`, `text-primary` when active). The promises band shows
   `<DraftNote />` while `expect` is listed in `howDrafts`
   (`src/features/how-i-work/server/drafts.ts`); `astro build` warns once instead.
