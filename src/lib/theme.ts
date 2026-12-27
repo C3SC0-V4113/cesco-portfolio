@@ -1,3 +1,5 @@
+import type { TransitionBeforeSwapEvent } from 'astro:transitions/client';
+
 export type Theme = 'light' | 'dark';
 
 /** Also read by the inline bootstrap in `src/components/common/theme-script.astro`. */
@@ -56,4 +58,21 @@ export function initThemeToggle(): void {
   if (listening) return;
   listening = true;
   document.addEventListener('click', handleDocumentClick);
+}
+
+function carryThemeOntoIncomingPage(event: TransitionBeforeSwapEvent): void {
+  event.newDocument.documentElement.classList.toggle('dark', getCurrentTheme() === 'dark');
+}
+
+let carrying = false;
+
+/**
+ * ClientRouter replaces the <html> attributes with the incoming page's, which
+ * would drop the `.dark` class on every navigation. This copies the current
+ * theme onto the new document before it is swapped in. Safe to call more than once.
+ */
+export function keepThemeAcrossNavigations(): void {
+  if (carrying) return;
+  carrying = true;
+  document.addEventListener('astro:before-swap', carryThemeOntoIncomingPage);
 }

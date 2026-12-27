@@ -43,12 +43,13 @@ defined once in `src/i18n/routes.ts`:
 ```
 src/
   components/ui/        vendored shadcn components (install with the CLI)
-  components/common/    site chrome: header, footer, theme toggle, theme bootstrap script
+  components/common/    site chrome: header, footer, theme toggle, head scripts, site motion
   features/<feature>/   page-specific components, hooks, server and shared code
   config/site.ts        name, URL and external links (LinkedIn/CV appear when set)
   i18n/                 messages and the route map
-  layouts/              base layout (meta, hreflang, skip link)
+  layouts/              base layout (meta, hreflang, skip link, ClientRouter)
   lib/                  cross-cutting helpers (theme.ts: toggle and storage)
+  lib/motion/           GSAP and Lenis helpers driven by data attributes (see DESIGN.md)
   pages/                routes, robots.txt and sitemap.xml
   styles/global.css     design tokens and the few rules Tailwind cannot express
 tests/unit/             Vitest

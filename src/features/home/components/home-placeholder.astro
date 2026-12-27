@@ -15,10 +15,19 @@ const t = messages[locale].home;
     <span aria-hidden="true" class="size-2 rounded-full bg-success ring-3 ring-success/20"></span>
     {t.availability}
   </p>
-  <h1 class="text-4xl leading-none font-semibold tracking-tighter sm:text-5xl md:text-6xl lg:text-7xl">
+  <h1
+    class="text-4xl leading-none font-semibold tracking-tighter sm:text-5xl md:text-6xl lg:text-7xl"
+    data-motion="enter"
+  >
     {t.titleLines.map((line) => (
-      <span class="block">{line}</span>
+      <span class="block overflow-hidden pb-2 -mb-2">
+        <span data-mask-inner class="block">
+          {line}
+        </span>
+      </span>
     ))}
   </h1>
-  <p class="max-w-[52ch] text-lg text-muted-foreground">{t.lede}</p>
+  <p data-motion-lede class="max-w-[52ch] text-lg text-muted-foreground">
+    {t.lede}
+  </p>
 </section>

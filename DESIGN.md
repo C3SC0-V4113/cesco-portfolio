@@ -31,8 +31,9 @@ The UI/UX source of truth for cescovalle.com, Francisco Valle's portfolio. Token
   state needs the browser are hydrated. The theme toggle is shadcn's `Button` rendered that way and
   wired by `initThemeToggle()` from `src/lib/theme.ts`.
 - **TypeScript in `.ts` files.** A component `<script>` only imports from a `.ts` module and calls
-  it. The one exception is the blocking `is:inline` theme bootstrap in
-  `src/components/common/theme-script.astro`, which must run before first paint.
+  it. The only exceptions are the blocking `is:inline` head bootstraps that must run before first
+  paint: the theme in `src/components/common/theme-script.astro` and the motion hold in
+  `src/components/common/motion-script.astro`. Keep them minimal.
 - **English code.** Identifiers, file names, comments, tests and commits are in English. UI copy
   lives in `src/i18n/messages.ts` (`en` must satisfy the shape of `es`) or in MDX content.
 - **Placement.** `src/components/ui` is vendored shadcn (install with the CLI, do not hand-edit),
@@ -176,15 +177,70 @@ and motion. Breakpoints are Tailwind's defaults.
 
 ## Motion
 
-- GSAP and Lenis drive page motion; Astro `<script>` modules call typed `init…()` functions from
-  `src/lib/motion/` on `astro:page-load` and tear them down on `astro:before-swap`.
-- Animate only `transform` and `opacity`. Default easing is `ease-out`; small UI transitions run
-  150–200ms.
-- `prefers-reduced-motion: reduce` means the static end state, with no scroll smoothing.
+Motion is calm and structural: headlines rise out of masks, sections arrive once, dark stages tuck
+away and cobalt bands open as you scroll. It never blocks reading or input. GSAP (with
+ScrollTrigger) animates, Lenis smooths wheel scrolling on GSAP's ticker, and Astro's
+`<ClientRouter />` handles page transitions.
+
+- Animate only `transform`, `opacity`, `clip-path` and `border-radius`. Containers scale whole;
+  they are never cropped.
+- Entrances ease out and stay under a second; scrubbed motion uses `ease: 'none'`, because the
+  scrollbar is the clock. CSS UI transitions use the `ease-out` token at 150–200ms. Exact values
+  live in the helpers and their unit tests.
+- Hover motion runs only on a fine pointer (add `canHover()` to `src/lib/motion/core.ts` with the
+  first hover effect).
+
+### Data-attribute API
+
+Markup opts in with attributes; the helpers in `src/lib/motion/` find them on every page.
+
+| Attribute                                                     | Effect                                                                     |
+| ------------------------------------------------------------- | -------------------------------------------------------------------------- |
+| `data-motion="enter"` / `"hero"`                              | Headline lines (`data-mask-inner`) rise on page load                       |
+| `data-motion-lede`                                            | The lede under an entrance headline fades up after it                      |
+| `data-motion="reveal"`                                        | A section heading's lines rise once when it scrolls into view              |
+| `data-motion="rise"`                                          | A list's children rise once, in turn                                       |
+| `data-speed="0.12"`                                           | Scrubbed parallax scaled by the speed (trigger: parent), wide screens only |
+| `data-parallax` / `data-parallax-media`                       | Scrubbed parallax of an image layer / subtler, of media in a box           |
+| `data-scroll="tuck"` (+ `data-stage-light`, `data-mark-turn`) | The home stage shrinks and rounds as it scrolls away                       |
+| `data-scroll="open"`                                          | A band opens from a rounded card to full bleed                             |
+
+A headline line is a Tailwind mask around the moving span:
+`<span class="block overflow-hidden pb-2 -mb-2"><span data-mask-inner class="block">…</span></span>`.
+The padding and matching negative margin keep descenders inside the clip without changing the
+line box.
+
+### Lifecycle
+
+- Each helper (`initEnter`, `initReveal`, `initParallax`, `initScrollShape`) takes a root and
+  returns a teardown that reverts its tweens and kills its ScrollTriggers.
+- `mountSiteMotion()` in `src/lib/motion/site-motion.ts`, called from
+  `src/components/common/site-motion.astro`, builds them and then starts Lenis on
+  `astro:page-load`, reverts both on `astro:before-swap`, syncs the scroll offset on
+  `astro:after-swap`, and rebuilds when `prefers-reduced-motion` changes.
+- `<html>` carries `data-smooth-scroll` while Lenis runs (a state hook for tests and styles).
+- Page-specific motion follows the same pattern: a component `<script>` that imports a typed
+  function from `src/lib/motion/` and calls it.
 - Component scripts are verified by e2e against the production build: every behaviour that
   depends on a module script has a Playwright test that fails if the script is missing. Check
   them with `pnpm run build && pnpm exec astro preview`, never only with `astro dev`.
-- Exact timings, triggers and the pending-state rules arrive with the motion PR.
+
+### Hidden-before-animate guard
+
+`motion-script.astro` sets `data-motion-pending` on `<html>` before the first paint, only when
+scripting runs and motion is allowed; `site-motion.ts` sets it on the incoming page of each
+ClientRouter navigation. While it is set, `global.css` hides entrance targets
+(`[data-motion="enter"]`, `[data-motion="hero"]`, `[data-motion-lede]`) so they never flash in
+place before animating. Page motion removes it once built and cancels the bootstrap's safety
+timeout, which otherwise removes it if the motion bundle never runs. This rule stays in
+`global.css` because it keys off `<html>` and applies to every page. Without JavaScript the
+attribute is never set.
+
+### Reduced motion
+
+`prefers-reduced-motion: reduce` means no Lenis, no GSAP timelines, no scrubs and no pending guard:
+the default DOM and CSS are the final state. Switching the preference on an open page reverts (or
+builds) every tween without a reload. ClientRouter skips its transition animations too.
 
 ## Lint Enforcement
 

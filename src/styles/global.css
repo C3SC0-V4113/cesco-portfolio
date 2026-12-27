@@ -163,6 +163,19 @@
   :focus-visible {
     @apply outline-2 outline-offset-2 outline-ring;
   }
+
+  /*
+   * Hidden-before-animate guard. motion-script.astro sets data-motion-pending
+   * on <html> before the first paint, only when scripting runs and motion is
+   * allowed; site-motion.ts removes it once the entrance is built. It is global
+   * because it keys off <html> and covers every page's entrance.
+   */
+  [data-motion-pending] [data-motion='enter'],
+  [data-motion-pending] [data-motion='hero'],
+  [data-motion-pending] [data-motion-lede] {
+    @apply invisible;
+  }
+
   /* Set for one frame by src/lib/theme.ts so a theme switch never animates. */
   [data-theme-switching] *,
   [data-theme-switching] *::before,
