@@ -27,3 +27,4 @@ blob-report
 # A CLAUDE.md symlink checks out on Windows as a text file without a trailing
 # newline, which Prettier would rewrite.
 CLAUDE.md
+.wrangler

@@ -25,3 +25,5 @@ pnpm-debug.log*
 playwright-report/
 test-results/
 blob-report/
+# wrangler local state
+.wrangler/

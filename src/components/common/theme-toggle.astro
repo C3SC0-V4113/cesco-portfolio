@@ -1,0 +1,33 @@
+---
+import { Moon, Sun } from 'lucide-react';
+
+import { Button } from '@/components/ui/button';
+
+interface Props {
+  /** Accessible name while the light theme is active. */
+  toDarkLabel: string;
+  /** Accessible name while the dark theme is active. */
+  toLightLabel: string;
+}
+
+const { toDarkLabel, toLightLabel } = Astro.props;
+---
+
+<!--
+  Light/Dark switch. shadcn's Button renders to static HTML here (no client
+  directive, so no island); the click is wired by the delegated listener in
+  src/lib/theme.ts. Icon and label follow the `.dark` class on <html> through
+  CSS, so the markup is right before any script runs.
+-->
+<Button type="button" variant="ghost" size="icon-touch" data-theme-toggle>
+  <Moon aria-hidden="true" className="dark:hidden" />
+  <Sun aria-hidden="true" className="hidden dark:block" />
+  <span class="sr-only dark:hidden">{toDarkLabel}</span>
+  <span class="hidden dark:sr-only dark:block">{toLightLabel}</span>
+</Button>
+
+<script>
+  import { initThemeToggle } from '@/lib/theme';
+
+  initThemeToggle();
+</script>
