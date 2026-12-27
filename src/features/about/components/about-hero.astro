@@ -4,8 +4,6 @@ import { Image } from 'astro:assets';
 import { siteConfig } from '@/config/site';
 import { messages, type Locale } from '@/i18n/messages';
 
-import './about-hero.css';
-
 interface Props {
   locale: Locale;
 }
@@ -75,3 +73,27 @@ const showPlaceholder = !photo && import.meta.env.DEV;
     </div>
   </figure>
 </section>
+
+<style>
+  /*
+   * Portrait glow: a soft primary light from the upper right over a darkening
+   * fall-off at the bottom. Two stacked, positioned gradients have no
+   * Tailwind utility without arbitrary values. The colours are the
+   * portrait's `class="dark"` tokens.
+   */
+  @layer components {
+    [data-portrait-glow] {
+      background:
+        radial-gradient(
+          60% 50% at 60% 35%,
+          color-mix(in oklch, var(--primary) 50%, transparent),
+          transparent 70%
+        ),
+        linear-gradient(
+          to bottom,
+          transparent,
+          color-mix(in oklch, var(--background) 70%, transparent)
+        );
+    }
+  }
+</style>

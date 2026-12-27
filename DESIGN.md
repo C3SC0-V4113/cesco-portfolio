@@ -244,8 +244,8 @@ and motion. Breakpoints are Tailwind's defaults.
 - **About page** (`src/features/about/components`): hero with a `class="dark"` portrait
   (`siteConfig.photo`, `data-portrait`), bio, `class="dark"` timeline band (`data-timeline`), stack
   chips, the "Outside of code" card linking to Checkpoint, and the CTA band. The portrait glow is
-  two positioned gradients with no utility, so it lives in `about-hero.css`, imported only by
-  `about-hero.astro`. The bio and timeline show `<DraftNote />` while listed in `aboutDrafts`
+  two positioned gradients with no utility, so it lives in the scoped `<style>` of
+  `about-hero.astro`. The bio opens with shadcn's `Separator`, rendered static. The bio and timeline show `<DraftNote />` while listed in `aboutDrafts`
   (`src/features/about/server/drafts.ts`); `astro build` warns once instead.
 - **Accordion** (`src/components/ui/accordion.tsx`, vendored shadcn): the FAQ is a `client:idle`
   island (`faq-list.tsx`) because Base UI owns the disclosure state and keyboard. `hiddenUntilFound`
