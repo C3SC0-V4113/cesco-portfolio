@@ -60,6 +60,15 @@ test('the language switch opens the translated page', async ({ page }) => {
   await expect(page.locator('html')).toHaveAttribute('lang', 'es');
 });
 
+test('names each language link with its visible code first', async ({ page }) => {
+  await page.goto('/');
+
+  const languages = page.getByRole('group', { name: 'Idioma' });
+  // Label in name (WCAG 2.5.3): speech users can say the code they see.
+  await expect(languages.getByRole('link', { name: /^es – Español$/i })).toBeVisible();
+  await expect(languages.getByRole('link', { name: /^en – English$/i })).toBeVisible();
+});
+
 test('the skip link moves focus to the main content', async ({ page }) => {
   await page.goto('/');
 

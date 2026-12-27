@@ -195,6 +195,24 @@ describe('with motion allowed', () => {
     }
   });
 
+  it('buildPageMotion also builds the home mark and how band when their hooks exist', () => {
+    document.body.innerHTML = `
+      <div data-stage-glow></div>
+      <figure data-hero-mark><div data-mark-turn><div data-mark-intro></div></div></figure>
+      <section data-how><ol data-how-list><li data-how-step></li><li data-how-step></li></ol></section>
+    `;
+
+    const teardown = buildPageMotion(document);
+
+    const intro = document.querySelector('[data-mark-intro]');
+    expect(motionMock.gsap.from).toHaveBeenCalledWith(intro, expect.anything());
+    expect(motionMock.ScrollTrigger.create).toHaveBeenCalledTimes(2);
+    expect(document.querySelector('[data-how]')?.hasAttribute('data-live')).toBe(true);
+
+    teardown();
+    expect(document.querySelector('[data-how]')?.hasAttribute('data-live')).toBe(false);
+  });
+
   it('revealStart uses the viewport line, clamped to the end of the page', () => {
     vi.stubGlobal('innerHeight', 1000);
     const element = document.createElement('h2');

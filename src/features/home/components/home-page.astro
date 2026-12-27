@@ -1,0 +1,26 @@
+---
+import CtaBand from '@/components/common/cta-band.astro';
+import HomeHero from '@/features/home/components/home-hero.astro';
+import HowBand from '@/features/home/components/how-band.astro';
+import SelectedWork from '@/features/home/components/selected-work.astro';
+import { messages, type Locale } from '@/i18n/messages';
+import { localizedPath } from '@/i18n/routes';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = messages[locale];
+---
+
+<HomeHero locale={locale} />
+<SelectedWork locale={locale} />
+<HowBand locale={locale} />
+<CtaBand
+  id="home-cta-title"
+  heading={t.home.cta.title}
+  body={t.home.cta.body}
+  href={localizedPath('start', locale)}
+  action={t.chrome.startCta}
+/>

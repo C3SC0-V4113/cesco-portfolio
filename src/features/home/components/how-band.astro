@@ -1,0 +1,90 @@
+---
+import { cn } from 'cn';
+
+import { buttonVariants } from '@/components/ui/button';
+import { messages, type Locale } from '@/i18n/messages';
+import { localizedPath } from '@/i18n/routes';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = messages[locale].home.how;
+const number = (index: number) => String(index + 1).padStart(2, '0');
+---
+
+<section
+  data-how
+  aria-labelledby="home-how-title"
+  class="dark relative isolate overflow-clip border-y border-border bg-background py-18 text-foreground lg:py-24"
+>
+  <span
+    aria-hidden="true"
+    data-speed="0.35"
+    class="pointer-events-none absolute -end-[0.04em] top-[4%] -z-10 origin-top-right scale-175 font-mono text-9xl leading-none font-medium tracking-tighter text-border opacity-60 select-none md:scale-250 lg:scale-300"
+  >
+    //
+  </span>
+  <div class="mx-auto grid w-full max-w-300 gap-10 px-4 md:px-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] lg:items-start lg:gap-18">
+    <div class="grid content-start justify-items-start gap-5 lg:sticky lg:top-30">
+      <p class="font-mono text-xs tracking-wider text-muted-foreground uppercase">{t.eyebrow}</p>
+      <h2
+        id="home-how-title"
+        data-motion="reveal"
+        class="max-w-[14ch] text-3xl leading-none font-semibold tracking-tight md:text-4xl lg:text-5xl"
+      >
+        {t.titleLines.map((line, index) => (
+          <span class="-mb-2 block overflow-hidden pb-2">
+            <span data-mask-inner class="block">
+              {line}
+              {index < t.titleLines.length - 1 && ' '}
+            </span>
+          </span>
+        ))}
+      </h2>
+      <div
+        data-how-number
+        aria-hidden="true"
+        class="hidden h-[1em] overflow-hidden text-8xl leading-none font-semibold tracking-tighter text-primary tabular-nums lg:in-data-live:block"
+      >
+        <div data-how-number-track>
+          {t.steps.map((_, index) => (
+            <span class="block h-[1em]">{number(index)}</span>
+          ))}
+        </div>
+      </div>
+      <a
+        href={localizedPath('how', locale)}
+        class={cn(buttonVariants({ variant: 'link', size: 'touch' }), 'px-0')}
+      >
+        {t.link}
+        <span
+          aria-hidden="true"
+          class="transition-transform duration-150 ease-out group-hover/button:translate-x-0.75 motion-reduce:group-hover/button:translate-x-0"
+        >
+          →
+        </span>
+      </a>
+    </div>
+    <div class="relative ps-7">
+      <div aria-hidden="true" class="absolute inset-y-0 start-0 w-0.5 rounded-full bg-border">
+        <span data-how-rail-fill class="block h-full origin-top rounded-full bg-primary"></span>
+      </div>
+      <ol data-how-list>
+        {t.steps.map((step, index) => (
+          <li
+            data-how-step
+            class="group/step grid content-center gap-2 border-b border-border py-7 last:border-b-0 lg:min-h-[36vh] lg:py-10"
+          >
+            <span class="font-mono text-xs tracking-wider text-primary">// {number(index)}</span>
+            <h3 class="text-2xl leading-tight font-semibold tracking-tight transition-colors duration-300 ease-out in-data-live:text-muted-foreground in-data-live:group-data-active/step:text-foreground lg:text-3xl">
+              {step.title}
+            </h3>
+            <p class="max-w-[44ch] text-lg leading-relaxed text-muted-foreground">{step.body}</p>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </div>
+</section>

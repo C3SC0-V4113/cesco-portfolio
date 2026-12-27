@@ -18,6 +18,7 @@ test.describe('with reduced motion', () => {
     await expect(page.locator('html')).not.toHaveAttribute(PENDING);
     await expect(headline(page)).toBeVisible();
     await expect(page.locator('[data-motion-lede]')).toBeVisible();
+    await expect(page.locator('[data-hero-mark]')).toBeVisible();
     // No smoothing: initSmoothScroll marks <html> only while Lenis runs.
     await expect(page.locator('html')).not.toHaveAttribute(SMOOTH);
   });
@@ -32,11 +33,34 @@ test.describe('without JavaScript', () => {
     await expect(page.locator('html')).not.toHaveAttribute(PENDING);
     await expect(headline(page)).toBeVisible();
     await expect(page.locator('[data-motion-lede]')).toBeVisible();
+    await expect(page.locator('[data-hero-mark]')).toBeVisible();
   });
 });
 
 test.describe('with motion allowed', () => {
   test.use({ reducedMotion: 'no-preference' });
+
+  test('holds the home mark and glow hidden while motion is pending', async ({ page }) => {
+    await page.goto('/');
+    const mark = page.locator('[data-hero-mark]');
+    const glow = page.locator('[data-stage-glow]');
+    await expect(mark).toBeVisible();
+
+    await page.locator('html').evaluate((html) => html.setAttribute('data-motion-pending', ''));
+    await expect(mark).toHaveCSS('visibility', 'hidden');
+    await expect(glow).toHaveCSS('visibility', 'hidden');
+
+    await page.locator('html').evaluate((html) => html.removeAttribute('data-motion-pending'));
+    await expect(mark).toBeVisible();
+    await expect(glow).toHaveCSS('visibility', 'visible');
+  });
+
+  test('turns the home mark into its resting pose with GSAP', async ({ page }) => {
+    await page.goto('/');
+
+    // initHeroMark tweens the intro wrapper; GSAP leaves its inline transform behind.
+    await expect(page.locator('[data-mark-intro]')).toHaveAttribute('style', /transform/);
+  });
 
   test('holds the page until the motion module releases the guard', async ({ page }) => {
     // Swallow the head bootstrap's safety timeout and log every change of the
@@ -80,10 +104,13 @@ test.describe('with motion allowed', () => {
 
     await expect(page.locator('html')).not.toHaveAttribute(PENDING);
     await expect(headline(page)).toBeVisible();
+    // The mark holds with the headline and is released with it.
+    await expect(page.locator('[data-hero-mark]')).toBeVisible();
     await expect(page.locator('html')).toHaveAttribute(SMOOTH);
-    // GSAP drove every line (it leaves its inline transform behind) and each
-    // one ends back at rest inside its mask.
-    for (const line of await page.locator('[data-mask-inner]').all()) {
+    // GSAP drove every headline line (it leaves its inline transform behind)
+    // and each one ends back at rest inside its mask. Section headings further
+    // down wait for their scroll reveal, so they are not checked here.
+    for (const line of await headline(page).locator('[data-mask-inner]').all()) {
       await expect(line).toHaveAttribute('style', /transform/);
       await expect(line).toHaveCSS('transform', /^(none|matrix\(1, 0, 0, 1, 0, 0\))$/);
     }
