@@ -254,6 +254,20 @@ and motion. Breakpoints are Tailwind's defaults.
   under the 44px target and `shadcn/no-restyle` forbids sizing it from `className`. It also gives
   the trigger the `touch` button's 2px focus outline and turns the height animation off under
   reduced motion; the default size is unchanged.
+- **Start wizard** (`src/features/start/components`): a `client:only` React island on `/empezar/`
+  and `/en/start/` (the header drops its CTA there), because it holds real form state.
+  `useStartFormController` (`src/features/start/hooks`) owns React Hook Form, the step, the
+  `cesco-start-draft` localStorage draft and the submit to `actions.start.submit`; the `Wizard`
+  compound (`Root`, `Progress`, `Form`, `Viewport`, `Step`, `Heading`, `Nav`, `Summary`,
+  `SummaryItem`, `Done`) only renders it. Steps use the shadcn Field family as installed, with
+  radio and checkbox choice cards. Back and Retry are `outline`, Continue/Send `default`, "Editar"
+  and "Descartar borrador" `link` (with the size's padding: `no-restyle` refuses `px-0` on
+  `<Button>`); all `size="touch"`. The viewport's height follows the
+  step in 320ms `ease-out` (none under reduced motion); a height-only transition has no utility
+  (`shadcn/no-arbitrary-values` rejects `transition-[height]` in TSX), so it lives in
+  `wizard/wizard.css`, imported only by `wizard.tsx`. Hooks:
+  `data-wizard-step`, `data-wizard-viewport`, `data-wizard-summary`, `data-wizard-done`,
+  `data-start-form`, `data-start-error` and `data-turnstile`.
 - **CTA band** (`src/components/common/cta-band.astro`): the cobalt closing band with `id`,
   `heading`, `body`, `href` and `action` props; every page ends with one.
 

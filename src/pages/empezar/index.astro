@@ -1,0 +1,11 @@
+---
+import StartPage from '@/features/start/components/start-page.astro';
+import { messages } from '@/i18n/messages';
+import BaseLayout from '@/layouts/base-layout.astro';
+
+const t = messages.es.start.meta;
+---
+
+<BaseLayout routeKey="start" title={t.title} description={t.description} hideStartCta>
+  <StartPage locale="es" />
+</BaseLayout>

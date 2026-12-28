@@ -1,0 +1,15 @@
+/*
+ * Start wizard only, imported by wizard.tsx so it ships with the Start page.
+ * The viewport follows the measured height of the current step; Tailwind has
+ * no height-only transition without an arbitrary value.
+ */
+@layer components {
+  [data-wizard-viewport] {
+    transition: height 320ms var(--ease-out);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    [data-wizard-viewport] {
+      transition: none;
+    }
+  }
+}
