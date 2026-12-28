@@ -1,0 +1,9 @@
+/**
+ * Local mode skips identity entirely, so it is honoured only where nobody but
+ * the developer can connect. Anything short of a complete Cloudflare setup is
+ * misconfigured rather than open.
+ */
+export function accessPolicy({ mode, hostname, teamDomain, audience }: AccessConfig): AccessPolicy {
+  if (mode === 'local') return loopbackHosts.has(hostname) ? 'local' : 'misconfigured';
+  return mode === 'cloudflare' && teamDomain && audience ? 'verify' : 'misconfigured';
+}

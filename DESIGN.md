@@ -217,7 +217,23 @@ and motion. Breakpoints are Tailwind's defaults.
   accent dot ("Proyecto propio", "En desarrollo") and a summary. Media goes in the `media` slot;
   without it a neutral `bg-muted` box shows the project name. `featured` widens the media to 16/6
   (16/10 below `md`). Hover lifts the media 3px, zooms it to 1.03 and shows a "Ver caso →" pill
-  (also on keyboard focus); no transforms under reduced motion.
+  (also on keyboard focus); no transforms under reduced motion. Its `transitionName`
+  (`case-media-<slug>`) is shared with the case screenshot, so the media morphs into it on
+  navigation (see View transitions).
+- **Work and case pages** (`src/features/work/components`): the work hero with the deck fan
+  (`work-deck.astro`), the grid of every project, and the case page (breadcrumb, hero with the
+  facts `dl`, the `class="dark"` screenshot band, chapters with a sticky nav at `lg`, and the
+  `class="dark"` next-case band, or the CTA band when there is no other case).
+- **Project screenshots** (`project-media.astro`) follow the site theme through `coverDark` and
+  `srcDark`. They key off `<html>` (`[html.dark_&]:`), not `dark:`, so inside a dark band they still
+  show the capture of the theme the visitor chose.
+- **Case MDX components** (`src/features/work/components/mdx`), passed to `<Content components>`,
+  so case MDX uses them without imports: `<Chapter n={1} title="…" draft>` (anchor `#ch-<n>`; the
+  nav is read from these tags), `<Decisions items>`, `<CodeExcerpt label code>` (focusable, scrolls;
+  comments `muted-foreground`, keywords `primary`), `<Compare items>`, `<Metrics label items caption>`,
+  `<Gallery shots label>` and `<DraftNote />`, an inverted (`bg-foreground text-background`) badge
+  rendered only by the dev server; `astro build` warns with every case section listed in a
+  project's `draft` frontmatter instead.
 - **CTA band** (`src/components/common/cta-band.astro`): the cobalt closing band with `id`,
   `heading`, `body`, `href` and `action` props; every page ends with one.
 
@@ -254,6 +270,8 @@ Markup opts in with attributes; the helpers in `src/lib/motion/` find them on ev
 | `data-hero-mark` (+ `data-mark-intro`)                        | The 3D mark fades in and turns into its resting pose                       |
 | `data-how` (+ `data-how-step`, `data-how-number-track`)       | How band: gets `data-live`; the step at the active line gets `data-active` |
 | `data-how-rail-fill`                                          | The how band rail fills with the scroll                                    |
+| `data-deck` (+ `data-deck-card`, `data-deck-enter`)           | Work deck: inner wrappers deal in on load, outer ones fan out scrubbed     |
+| `data-chapters` (+ `data-chapter-link`)                       | Case nav: `aria-current="true"` on the chapter being read; click scrolls   |
 
 A headline line is a Tailwind mask around the moving span:
 `<span class="block overflow-hidden pb-2 -mb-2"><span data-mask-inner class="block">…</span></span>`.
@@ -263,7 +281,8 @@ line box.
 ### Lifecycle
 
 - Each helper (`initEnter`, `initReveal`, `initParallax`, `initScrollShape`, and the home's
-  `initHeroMark` and `initHomeHow`) takes a root and returns a teardown that reverts its tweens and
+  `initHeroMark` and `initHomeHow`, the work deck's `initWorkDeck` and the case's
+  `initCaseChapters`) takes a root and returns a teardown that reverts its tweens and
   kills its ScrollTriggers. `buildPageMotion()` in `src/lib/motion/page-motion.ts` runs them all.
 - `mountSiteMotion()` in `src/lib/motion/site-motion.ts`, called from
   `src/components/common/site-motion.astro`, builds them and then starts Lenis on
@@ -271,8 +290,9 @@ line box.
   `astro:after-swap`, and rebuilds when `prefers-reduced-motion` changes.
 - `<html>` carries `data-smooth-scroll` while Lenis runs (a state hook for tests and styles).
 - Page-specific motion that finds its own data-attribute hooks and is a no-op without them is added
-  to `initializers` in `page-motion.ts` (the home mark and how band are), so it shares this
-  lifecycle and is built before the pending guard is released; the components need no `<script>`.
+  to `initializers` in `page-motion.ts` (the home mark and how band, the work deck and the case
+  chapters nav are), so it shares this lifecycle and is built before the pending guard is
+  released; the components need no `<script>`.
   By design these helpers ship on every page (a few kB in the site-motion bundle) in exchange for
   one lifecycle; they find no hooks elsewhere and return at once. A component `<script>`
   (importing a typed function from `src/lib/motion/` and calling it) is only for motion that
@@ -294,7 +314,19 @@ place before animating. Page motion removes it once built and cancels the bootst
 timeout, which otherwise removes it if the motion bundle never runs. This rule stays in
 `global.css` because it keys off `<html>` and applies to every page. A view-specific target joins
 the hold in its own markup with `in-data-motion-pending:invisible` (the home's `[data-hero-mark]`
-and `[data-stage-glow]`), not with a new CSS rule. Without JavaScript the attribute is never set.
+and `[data-stage-glow]`, the work deck's `[data-deck-enter]`), not with a new CSS rule. Without
+JavaScript the attribute is never set.
+
+### Case chapters
+
+The nav marks the last chapter crossing the top 40% of the viewport, also under reduced motion.
+
+### View transitions
+
+Every navigation crossfades the page in 260ms. A case card's media and the case screenshot share a
+`transition:name` and carry `[view-transition-class:case-media]` in their markup; that class slows
+the morph to 520ms with `ease-out`. Only the `::view-transition-*` pseudo rules sit in `global.css`,
+because those pseudo-elements belong to the document, not to a component.
 
 ### Reduced motion
 

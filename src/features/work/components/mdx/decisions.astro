@@ -1,0 +1,16 @@
+---
+/** The key decisions of a case: a bold title and one line of why. */
+interface Props {
+  items: readonly { title: string; body: string }[];
+}
+
+const { items } = Astro.props;
+---
+
+<ul class="grid list-disc gap-2.5 ps-4.5 marker:text-muted-foreground">
+  {items.map((item) => (
+    <li>
+      <b class="font-semibold">{item.title}</b> {item.body}
+    </li>
+  ))}
+</ul>

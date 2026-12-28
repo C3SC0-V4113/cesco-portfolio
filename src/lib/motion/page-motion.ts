@@ -1,3 +1,4 @@
+import { initCaseChapters } from '@/lib/motion/case-chapters';
 import { MOTION_PENDING_ATTRIBUTE, MOTION_PENDING_TIMER_KEY } from '@/lib/motion/constants';
 import { initEnter } from '@/lib/motion/enter';
 import { initHeroMark } from '@/lib/motion/hero-mark';
@@ -5,10 +6,13 @@ import { initHomeHow } from '@/lib/motion/home-how';
 import { initParallax } from '@/lib/motion/parallax';
 import { initReveal } from '@/lib/motion/reveal';
 import { initScrollShape } from '@/lib/motion/scroll-shape';
+import { initWorkDeck } from '@/lib/motion/work-deck';
 
 // Every helper finds its own hooks under the root and is a no-op without them,
-// so view-specific ones (the home mark and how band) mount here too, on the
-// same lifecycle and before the pending guard is released.
+// so view-specific ones (the home mark and how band, the work deck, the case
+// chapters nav) mount here too, on the same lifecycle and before the pending
+// guard is released. initCaseChapters is state, not decoration: it also runs
+// under reduced motion.
 const initializers = [
   initEnter,
   initReveal,
@@ -16,6 +20,8 @@ const initializers = [
   initScrollShape,
   initHeroMark,
   initHomeHow,
+  initWorkDeck,
+  initCaseChapters,
 ];
 
 /**

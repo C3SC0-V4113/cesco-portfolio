@@ -1,0 +1,40 @@
+---
+import { buttonVariants } from '@/components/ui/button';
+import { projectSlug, projectPath } from '@/features/work/shared/projects';
+import { messages, type Locale } from '@/i18n/messages';
+
+import type { ProjectEntry } from '@/features/work/server/projects';
+
+/** The dark band at the end of a case that leads to the next one. */
+interface Props {
+  project: ProjectEntry;
+  locale: Locale;
+}
+
+const { project, locale } = Astro.props;
+const t = messages[locale].project;
+---
+
+<section
+  aria-labelledby="case-next-title"
+  class="dark border-y border-border bg-background py-16 text-foreground"
+>
+  <div class="mx-auto flex w-full max-w-300 flex-wrap items-center justify-between gap-4 px-4 md:px-8">
+    <div>
+      <h2 id="case-next-title" class="block font-mono text-xs text-muted-foreground">
+        {t.nextLabel}
+      </h2>
+      <p class="text-3xl leading-none font-semibold tracking-tight md:text-4xl lg:text-5xl">
+        {project.data.title}
+      </p>
+    </div>
+    <a
+      href={projectPath(locale, projectSlug(project))}
+      class={buttonVariants({ variant: 'secondary', size: 'touch' })}
+    >
+      {t.nextAction}
+      <span class="sr-only">: {project.data.title}</span>
+      <span aria-hidden="true">→</span>
+    </a>
+  </div>
+</section>

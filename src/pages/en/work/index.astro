@@ -1,0 +1,11 @@
+---
+import WorkPage from '@/features/work/components/work-page.astro';
+import { messages } from '@/i18n/messages';
+import BaseLayout from '@/layouts/base-layout.astro';
+
+const t = messages.en.work.meta;
+---
+
+<BaseLayout routeKey="work" title={t.title} description={t.description}>
+  <WorkPage locale="en" />
+</BaseLayout>

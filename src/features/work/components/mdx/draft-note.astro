@@ -1,0 +1,16 @@
+---
+import { messages } from '@/i18n/messages';
+import { getLocale } from '@/i18n/routes';
+
+/**
+ * Marks copy that still waits for the owner. Rendered only by the dev server;
+ * production builds list the drafts in a warning instead (`reportDrafts`).
+ */
+const t = messages[getLocale(Astro.currentLocale)].project;
+---
+
+{import.meta.env.DEV && (
+  <span class="inline-flex rounded-sm bg-foreground px-1.5 py-px align-middle font-mono text-xs font-normal tracking-wider text-background uppercase">
+    {t.draft}
+  </span>
+)}

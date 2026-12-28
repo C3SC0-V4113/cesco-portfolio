@@ -41,9 +41,6 @@ export const es = {
     work: {
       title: 'Trabajo seleccionado',
       allLink: 'Todo el trabajo',
-      viewCase: 'Ver caso',
-      ownProject: 'Proyecto propio',
-      inProgress: 'En desarrollo',
     },
     how: {
       eyebrow: 'Cómo trabajo',
@@ -72,6 +69,42 @@ export const es = {
       title: '¿Tienes un proyecto en mente?',
       body: 'Cuéntame de qué trata en cinco pasos. Te escribo para conocerlo y después te envío una propuesta.',
     },
+  },
+  work: {
+    meta: {
+      title: 'Trabajo · Francisco Valle',
+      description:
+        'Proyectos propios, de la idea al código. En cada uno cuento qué resolví y cómo.',
+    },
+    eyebrow: 'Trabajo',
+    titleLines: ['Lo que he', 'construido.'],
+    lede: 'Proyectos propios, de la idea al código. En cada uno cuento qué resolví y cómo.',
+    projectCount: { one: 'proyecto', other: 'proyectos' },
+    inProgressCount: 'en desarrollo',
+    gridTitle: 'Todos los proyectos',
+    cta: {
+      title: '¿Tu proyecto podría ser el siguiente?',
+      body: 'Cuéntame de qué trata en cinco pasos. Te escribo para conocerlo y después te envío una propuesta.',
+    },
+  },
+  project: {
+    ownProject: 'Proyecto propio',
+    inProgress: 'En desarrollo',
+    viewCase: 'Ver caso',
+    breadcrumbLabel: 'Ruta',
+    chaptersLabel: 'Capítulos del caso',
+    facts: {
+      role: 'Rol',
+      stack: 'Stack',
+      infra: 'Infraestructura',
+      links: 'Enlaces',
+    },
+    liveLink: 'Sitio',
+    repoLink: 'Código',
+    screenshotsLabel: 'Capturas del proyecto',
+    nextLabel: 'Siguiente proyecto',
+    nextAction: 'Ver proyecto',
+    draft: 'borrador',
   },
 } as const;
 
@@ -120,9 +153,6 @@ export const en = {
     work: {
       title: 'Selected work',
       allLink: 'All work',
-      viewCase: 'View case',
-      ownProject: 'Personal project',
-      inProgress: 'In progress',
     },
     how: {
       eyebrow: 'How I work',
@@ -151,6 +181,42 @@ export const en = {
       title: 'Have a project in mind?',
       body: "Tell me about it in five steps. I'll reach out to learn more, then send you a proposal.",
     },
+  },
+  work: {
+    meta: {
+      title: 'Work · Francisco Valle',
+      description:
+        'My own projects, from idea to code. For each one I explain what I solved and how.',
+    },
+    eyebrow: 'Work',
+    titleLines: ["What I've", 'built.'],
+    lede: 'My own projects, from idea to code. For each one I explain what I solved and how.',
+    projectCount: { one: 'project', other: 'projects' },
+    inProgressCount: 'in progress',
+    gridTitle: 'All projects',
+    cta: {
+      title: 'Could your project be next?',
+      body: "Tell me about it in five steps. I'll reach out to learn more, then send you a proposal.",
+    },
+  },
+  project: {
+    ownProject: 'Personal project',
+    inProgress: 'In progress',
+    viewCase: 'View case',
+    breadcrumbLabel: 'Breadcrumb',
+    chaptersLabel: 'Case chapters',
+    facts: {
+      role: 'Role',
+      stack: 'Stack',
+      infra: 'Infrastructure',
+      links: 'Links',
+    },
+    liveLink: 'Live site',
+    repoLink: 'Code',
+    screenshotsLabel: 'Project screenshots',
+    nextLabel: 'Next project',
+    nextAction: 'View project',
+    draft: 'draft',
   },
 } as const satisfies Messages;
 

@@ -183,3 +183,21 @@
     transition: none !important;
   }
 }
+
+/*
+ * View transitions, site-wide: every navigation crossfades the page in 260ms.
+ * A case card's media and the case screenshot share a `transition:name`; the
+ * `case-media` view-transition class (set in their markup) slows that morph
+ * to 520ms. ClientRouter skips view
+ * transitions under reduced motion; these rules also apply only with motion.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation-duration: 260ms;
+  }
+  ::view-transition-group(*.case-media) {
+    animation-duration: 520ms;
+    animation-timing-function: var(--ease-out);
+  }
+}
