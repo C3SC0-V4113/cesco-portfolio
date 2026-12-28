@@ -1,0 +1,108 @@
+---
+title: Lumen
+headline: The foundations of an independent studio’s website
+eyebrow: Personal project · Website and CMS for a game studio
+summary: 'Lumen is the foundation of an independent game studio’s website and its private content management system, on Cloudflare Workers. A bilingual shell of the public site already runs on staging; the content pages and the CMS come next.'
+stackLine: Website and CMS · Astro · Cloudflare
+role: Design and development, end to end
+stack: [Astro 7, React, Drizzle, Zod]
+infra: [Cloudflare Workers, D1, KV]
+facts:
+  - label: Environment
+    value: Staging on workers.dev, deployed from CI
+status: in-progress
+links:
+  live: https://lumen-staging.cescovalledev.workers.dev
+  repo: https://github.com/C3SC0-V4113/lumen
+featured: false
+order: 4
+cover: ../../../assets/projects/lumen/home-light.jpg
+coverDark: ../../../assets/projects/lumen/home-dark.jpg
+coverAlt: Lumen home page on staging with the headline “Stories for curious minds.”
+draft: [outcome]
+---
+
+import readSnapshot from '../snippets/lumen-read-snapshot.txt?raw';
+
+<Chapter n={1} title="Problem">
+
+A small studio needs to publish its games, its team and its job openings in two languages, and edit all of it without touching code. Lumen is that foundation: a public site and, in the next phase, a private CMS, all on Cloudflare Workers and without a custom domain.
+
+</Chapter>
+
+<Chapter n={2} title="Decisions">
+
+The constraints that outlast a single phase are written down in 7 decision records.
+
+<Decisions
+  items={[
+    {
+      title: 'workers.dev only.',
+      body: 'Without a custom domain there is no email and no zone rules, so invitations will be one-time links and any rate limiting runs in the Worker.',
+    },
+    {
+      title: 'Public pages read published copies.',
+      body: 'Public pages will never query drafts: they will read only a published, validated snapshot.',
+    },
+    {
+      title: 'Translations with an explicit rule.',
+      body: 'When the Spanish version falls behind the English one, a setting decides whether to show it anyway, serve the English one or hide it.',
+    },
+    {
+      title: 'Images optimized outside the Worker.',
+      body: 'The free Worker gets about 10 ms of CPU per request, so fixed images are optimized at build time and CMS images will be prepared on upload.',
+    },
+  ]}
+/>
+
+</Chapter>
+
+<Chapter n={3} title="Architecture">
+
+The read service already sets the rule public pages will follow: they read only published snapshots. Their data is validated against its type’s schema on publish and again on read. If something doesn’t match, the content is treated as absent, and the log records the type, id and locale, never the content.
+
+<CodeExcerpt
+  label="Reading a published snapshot, in src/features/content/server/snapshots.ts"
+  code={readSnapshot}
+/>
+
+The D1 data model has 29 tables: every entity with its translations, revisions, published snapshots and an audit log.
+
+<Compare
+  items={[
+    {
+      label: 'Deploys',
+      body: 'Staging is published only from CI, after the quality and Playwright checks, and applies the D1 migrations before the Worker.',
+    },
+    {
+      label: 'Recovery',
+      body: 'A runbook explains how to roll back to a previous Worker version and how to fix a failed migration with a forward one.',
+    },
+  ]}
+/>
+
+The content security policy uses hashes instead of allowing inline scripts and styles, and the same security headers protect the Worker’s pages and the static files.
+
+</Chapter>
+
+<Chapter n={4} title="Testing">
+
+Integration tests apply the real migrations and the content seed to an in-memory database. Playwright checks that pages trigger no content security policy violations, and an OWASP ZAP scan checks the headers in CI.
+
+<Metrics
+  label="Test files by type"
+  items={[
+    { value: '8', label: 'unit' },
+    { value: '4', label: 'integration' },
+    { value: '2', label: 'end-to-end' },
+  ]}
+  caption="Count of test files on the GitHub main branch, December 12, 2026."
+/>
+
+</Chapter>
+
+<Chapter n={5} title="Outcome" draft>
+
+To be completed: Lumen is still in development. The private CMS and editor access are the next phases; this will cover what launches and how it works for the studio.
+
+</Chapter>

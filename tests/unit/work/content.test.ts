@@ -47,10 +47,26 @@ const schema = createProjectSchema(() => z.string().regex(/^\.\.?\//));
 const cases = readCases();
 
 describe('project case files', () => {
-  it('include Checkpoint in both locales', () => {
+  it('include every case study in both locales', () => {
+    const slugs = ['checkpoint', 'cesco-ui', 'where-is-the-focus', 'lumen'];
+
     expect(cases.map((entry) => entry.id)).toEqual(
-      expect.arrayContaining(['es/checkpoint', 'en/checkpoint'])
+      expect.arrayContaining(slugs.flatMap((slug) => [`es/${slug}`, `en/${slug}`]))
     );
+  });
+
+  it('give every case a unique order', () => {
+    const orders = cases
+      .filter((entry) => entry.id.startsWith('es/'))
+      .map((entry) => schema.parse(entry.frontmatter).order);
+
+    expect(new Set(orders).size).toBe(orders.length);
+  });
+
+  it.each(cases)('$id ends with its outcome chapter', ({ id, body }) => {
+    const chapters = chaptersFromBody(body);
+
+    expect(chapters.at(-1)?.title).toBe(id.startsWith('es/') ? 'Resultado' : 'Outcome');
   });
 
   it('give every case a twin in the other locale', () => {

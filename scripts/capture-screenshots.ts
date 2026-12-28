@@ -19,7 +19,10 @@
  * Astro optimizes them again at build time; JPEG keeps the sources small.
  *
  * Options: `--themes=light,dark` (default both, emulated with
- * `prefers-color-scheme`), `--out=<dir>`, `--width=<px>`, `--height=<px>`.
+ * `prefers-color-scheme`), `--out=<dir>`, `--width=<px>`, `--height=<px>`,
+ * `--theme-storage=<key>` for sites that ignore the system preference and read
+ * a stored choice instead: the theme name is written to `localStorage[<key>]`
+ * before each page loads, e.g. `--theme-storage=lumen:site:theme`.
  */
 import { mkdir } from 'node:fs/promises';
 import path from 'node:path';
@@ -64,6 +67,7 @@ function parseArgs(argv: readonly string[]) {
     out: 'src/assets/projects',
     width: 1440,
     height: 900,
+    themeStorage: undefined as string | undefined,
   };
   const targets: Target[] = [];
 
@@ -79,6 +83,8 @@ function parseArgs(argv: readonly string[]) {
       options.width = parsePixels('--width', value);
     } else if (flag === '--height') {
       options.height = parsePixels('--height', value);
+    } else if (flag === '--theme-storage') {
+      options.themeStorage = value;
     } else if (arg.startsWith('--')) {
       throw new Error(`Unknown option ${arg}`);
     } else {
@@ -99,7 +105,7 @@ async function resolveUrl(page: Page, target: Target): Promise<string> {
 }
 
 async function main(): Promise<void> {
-  const { themes, out, width, height, targets } = parseArgs(process.argv.slice(2));
+  const { themes, out, width, height, themeStorage, targets } = parseArgs(process.argv.slice(2));
   const browser = await chromium.launch();
   let failures = 0;
 
@@ -110,6 +116,14 @@ async function main(): Promise<void> {
         colorScheme: theme,
         reducedMotion: 'reduce',
       });
+      if (themeStorage) {
+        await context.addInitScript(
+          ([key, value]) => {
+            localStorage.setItem(key, value);
+          },
+          [themeStorage, theme] as const
+        );
+      }
       const page = await context.newPage();
 
       for (const target of targets) {

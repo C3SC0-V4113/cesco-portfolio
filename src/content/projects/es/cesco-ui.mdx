@@ -1,0 +1,113 @@
+---
+title: Cesco UI
+headline: Componentes que se instalan en la base que ya usas
+eyebrow: Proyecto propio · Registro de componentes para shadcn
+summary: 'Cesco UI es mi registro de componentes para shadcn. Cada componente se instala con el CLI de shadcn y llega adaptado a la base del proyecto: Base UI, Radix o React Aria.'
+stackLine: Registro de componentes · Next.js · shadcn
+role: Diseño y desarrollo completos
+stack: [Next.js 16, React 19, Tailwind 4, shadcn]
+infra: []
+facts:
+  - label: Bases
+    value: Base UI, Radix y React Aria
+  - label: Registro
+    value: Multi select, phone input, password input y un hook
+status: live
+links:
+  repo: https://github.com/C3SC0-V4113/CESCO-UI
+featured: true
+order: 2
+cover: ../../../assets/projects/cesco-ui/home-light.jpg
+coverDark: ../../../assets/projects/cesco-ui/home-dark.jpg
+coverAlt: Portada de Cesco UI con la lista de componentes del registro.
+shots:
+  - src: ../../../assets/projects/cesco-ui/multi-select-light.jpg
+    srcDark: ../../../assets/projects/cesco-ui/multi-select-dark.jpg
+    alt: Página de documentación del multi select en Cesco UI.
+draft: [problem, outcome]
+---
+
+import multiSelectDeps from '../snippets/cesco-ui-multi-select-deps.txt?raw';
+
+<Chapter n={1} title="Problema" draft>
+
+Los componentes de shadcn se copian dentro de cada proyecto, ya adaptados a su base de primitivas. Quería publicar componentes propios que funcionaran igual: un comando y llegan con la base, el estilo y la librería de iconos que el proyecto ya eligió, sin reescribirlos a mano para cada combinación.
+
+</Chapter>
+
+<Chapter n={2} title="Decisiones">
+
+El registro sale de un único `registry.json`: un script lo convierte en un archivo por base y por componente, listo para el CLI de shadcn.
+
+<Decisions
+  items={[
+    {
+      title: 'Una variante por base, solo cuando hace falta.',
+      body: 'La lógica común vive en un núcleo compartido. Cada base tiene su propia variante solo cuando cambian las props o los estados, como pressed en Radix y Base UI frente a isSelected en React Aria.',
+    },
+    {
+      title: 'Dependencias por base.',
+      body: 'El build fusiona las dependencias y archivos de cada base en los campos estándar del registro, así cada proyecto recibe solo lo que usa.',
+    },
+    {
+      title: 'Iconos de cualquier librería.',
+      body: 'Los componentes nombran cada icono en cinco librerías, y el CLI de shadcn lo cambia por el de la librería del proyecto al instalar.',
+    },
+    {
+      title: 'Tokens semánticos, ningún color suelto.',
+      body: 'Los componentes heredan los colores y el radio del proyecto; una prueba falla si aparece un color de la paleta.',
+    },
+  ]}
+/>
+
+</Chapter>
+
+<Chapter n={3} title="Tres bases">
+
+Un mismo componente puede depender de primitivas distintas según la base. El multi select lo muestra: en Base UI y en Radix usa el combobox oficial de shadcn, y en React Aria necesita además un input group y un select.
+
+<CodeExcerpt
+  label="Dependencias del multi select por base, en registry.json"
+  code={multiSelectDeps}
+/>
+
+<Compare
+  items={[
+    {
+      label: 'Base UI y Radix',
+      body: 'Comparten el combobox de shadcn, construido sobre @base-ui/react en las dos bases.',
+    },
+    {
+      label: 'React Aria',
+      body: 'Usa react-aria-components, con su propia variante del componente encima del mismo núcleo.',
+    },
+  ]}
+/>
+
+Las páginas de documentación muestran cada ejemplo con el mismo archivo que se renderiza, así el código publicado no se separa de lo que funciona.
+
+</Chapter>
+
+<Chapter n={4} title="Pruebas">
+
+Vitest prueba cada variante de cada base, y Playwright recorre las páginas de los componentes. En cada pull request, un flujo de CI instala todo el registro en una app nueva por cada base y cada librería de iconos, y comprueba los tipos del código que recibiría quien lo instala.
+
+El multi select es el que más trabajo ha pedido: enviar sus valores en formularios nativos, restaurarlos al hacer reset y abrir el menú de React Aria con un clic sin confundirlo con un desplazamiento táctil. Cada corrección llegó con su prueba.
+
+<Metrics
+  label="Pruebas por tipo"
+  items={[
+    { value: '11', label: 'archivos de pruebas unitarias' },
+    { value: '8', label: 'archivos end to end' },
+    { value: '15', label: 'instalaciones en CI: 3 bases × 5 librerías' },
+  ]}
+  caption="Conteo del repositorio y de su flujo de CI, diciembre de 2026."
+/>
+
+</Chapter>
+
+<Chapter n={5} title="Resultado" draft>
+
+Por completar: dónde se publica el registro, qué proyectos lo usan y cuándo entra en el directorio de registros de shadcn.
+
+</Chapter>
