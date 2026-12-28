@@ -241,6 +241,12 @@ and motion. Breakpoints are Tailwind's defaults.
   `phases.astro`; its colour is Tailwind (`text-border`, `text-primary` when active). The promises band shows
   `<DraftNote />` while `expect` is listed in `howDrafts`
   (`src/features/how-i-work/server/drafts.ts`); `astro build` warns once instead.
+- **About page** (`src/features/about/components`): hero with a `class="dark"` portrait
+  (`siteConfig.photo`, `data-portrait`), bio, `class="dark"` timeline band (`data-timeline`), stack
+  chips, the "Outside of code" card linking to Checkpoint, and the CTA band. The portrait glow is
+  two positioned gradients with no utility, so it lives in the scoped `<style>` of
+  `about-hero.astro`. The bio opens with shadcn's `Separator`, rendered static. The bio and timeline show `<DraftNote />` while listed in `aboutDrafts`
+  (`src/features/about/server/drafts.ts`); `astro build` warns once instead.
 - **Accordion** (`src/components/ui/accordion.tsx`, vendored shadcn): the FAQ is a `client:idle`
   island (`faq-list.tsx`) because Base UI owns the disclosure state and keyboard. `hiddenUntilFound`
   keeps closed answers in the document as `hidden="until-found"`, so find-in-page opens them. The
@@ -270,24 +276,26 @@ ScrollTrigger) animates, Lenis smooths wheel scrolling on GSAP's ticker, and Ast
 
 Markup opts in with attributes; the helpers in `src/lib/motion/` find them on every page.
 
-| Attribute                                                     | Effect                                                                     |
-| ------------------------------------------------------------- | -------------------------------------------------------------------------- |
-| `data-motion="enter"` / `"hero"`                              | Headline lines (`data-mask-inner`) rise on page load                       |
-| `data-motion-lede`                                            | The lede under an entrance headline fades up after it                      |
-| `data-motion="reveal"`                                        | A section heading's lines rise once when it scrolls into view              |
-| `data-motion="rise"`                                          | A list's children rise once, in turn                                       |
-| `data-speed="0.12"`                                           | Scrubbed parallax scaled by the speed (trigger: parent), wide screens only |
-| `data-parallax` / `data-parallax-media`                       | Scrubbed parallax of an image layer / subtler, of media in a box           |
-| `data-scroll="tuck"` (+ `data-stage-light`, `data-mark-turn`) | The home stage shrinks and rounds as it scrolls away                       |
-| `data-scroll="open"`                                          | A band opens from a rounded card to full bleed                             |
-| `data-stage-glow`                                             | The home glow swells in once                                               |
-| `data-hero-mark` (+ `data-mark-intro`)                        | The 3D mark fades in and turns into its resting pose                       |
-| `data-how` (+ `data-how-step`, `data-how-number-track`)       | How band: gets `data-live`; the step at the active line gets `data-active` |
-| `data-how-rail-fill`                                          | The how band rail fills with the scroll                                    |
-| `data-deck` (+ `data-deck-card`, `data-deck-enter`)           | Work deck: inner wrappers deal in on load, outer ones fan out scrubbed     |
-| `data-chapters` (+ `data-chapter-link`)                       | Case nav: `aria-current="true"` on the chapter being read; click scrolls   |
-| `data-phases` (+ `data-phase`, `data-phases-list`)            | Phases: gets `data-live`; the phase at the active line gets `data-active`  |
-| `data-phases-rail-fill`                                       | The How I work rail fills with the scroll                                  |
+| Attribute                                                      | Effect                                                                         |
+| -------------------------------------------------------------- | ------------------------------------------------------------------------------ |
+| `data-motion="enter"` / `"hero"`                               | Headline lines (`data-mask-inner`) rise on page load                           |
+| `data-motion-lede`                                             | The lede under an entrance headline fades up after it                          |
+| `data-motion="reveal"`                                         | A section heading's lines rise once when it scrolls into view                  |
+| `data-motion="rise"`                                           | A list's children rise once, in turn                                           |
+| `data-speed="0.12"`                                            | Scrubbed parallax scaled by the speed (trigger: parent), wide screens only     |
+| `data-parallax` / `data-parallax-media`                        | Scrubbed parallax of an image layer / subtler, of media in a box               |
+| `data-scroll="tuck"` (+ `data-stage-light`, `data-mark-turn`)  | The home stage shrinks and rounds as it scrolls away                           |
+| `data-scroll="open"`                                           | A band opens from a rounded card to full bleed                                 |
+| `data-stage-glow`                                              | The home glow swells in once                                                   |
+| `data-hero-mark` (+ `data-mark-intro`)                         | The 3D mark fades in and turns into its resting pose                           |
+| `data-how` (+ `data-how-step`, `data-how-number-track`)        | How band: gets `data-live`; the step at the active line gets `data-active`     |
+| `data-how-rail-fill`                                           | The how band rail fills with the scroll                                        |
+| `data-deck` (+ `data-deck-card`, `data-deck-enter`)            | Work deck: inner wrappers deal in on load, outer ones fan out scrubbed         |
+| `data-chapters` (+ `data-chapter-link`)                        | Case nav: `aria-current="true"` on the chapter being read; click scrolls       |
+| `data-phases` (+ `data-phase`, `data-phases-list`)             | Phases: gets `data-live`; the phase at the active line gets `data-active`      |
+| `data-phases-rail-fill`                                        | The How I work rail fills with the scroll                                      |
+| `data-timeline` (+ `data-timeline-item`, `data-timeline-list`) | About timeline: gets `data-live`; items past the active line get `data-active` |
+| `data-timeline-fill`                                           | The About timeline line fills with the scroll                                  |
 
 A headline line is a Tailwind mask around the moving span:
 `<span class="block overflow-hidden pb-2 -mb-2"><span data-mask-inner class="block">…</span></span>`.
@@ -297,9 +305,10 @@ line box.
 ### Lifecycle
 
 - Each helper (`initEnter`, `initReveal`, `initParallax`, `initScrollShape`, and the home's
-  `initHeroMark` and `initHomeHow`, the work deck's `initWorkDeck`, the case's `initCaseChapters`
-  and How I work's `initPhases`) takes a root and returns a teardown that reverts its tweens and
-  kills its ScrollTriggers. `buildPageMotion()` in `src/lib/motion/page-motion.ts` runs them all.
+  `initHeroMark` and `initHomeHow`, the work deck's `initWorkDeck`, the case's `initCaseChapters`,
+  How I work's `initPhases` and About's `initTimeline`, both built on `initRail` in `rail.ts`)
+  takes a root and returns a teardown that reverts its tweens and kills its ScrollTriggers.
+  `buildPageMotion()` in `src/lib/motion/page-motion.ts` runs them all.
 - `mountSiteMotion()` in `src/lib/motion/site-motion.ts`, called from
   `src/components/common/site-motion.astro`, builds them and then starts Lenis on
   `astro:page-load`, reverts both on `astro:before-swap`, syncs the scroll offset on
@@ -307,8 +316,8 @@ line box.
 - `<html>` carries `data-smooth-scroll` while Lenis runs (a state hook for tests and styles).
 - Page-specific motion that finds its own data-attribute hooks and is a no-op without them is added
   to `initializers` in `page-motion.ts` (the home mark and how band, the work deck, the case
-  chapters nav and the How I work phases are), so it shares this lifecycle and is built before the pending guard is
-  released; the components need no `<script>`.
+  chapters nav, the How I work phases and the About timeline are), so it shares this lifecycle
+  and is built before the pending guard is released; the components need no `<script>`.
   By design these helpers ship on every page (a few kB in the site-motion bundle) in exchange for
   one lifecycle; they find no hooks elsewhere and return at once. A component `<script>`
   (importing a typed function from `src/lib/motion/` and calling it) is only for motion that
