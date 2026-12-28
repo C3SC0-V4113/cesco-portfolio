@@ -1,0 +1,28 @@
+---
+import CtaBand from '@/components/common/cta-band.astro';
+import ExpectBand from '@/features/how-i-work/components/expect-band.astro';
+import Faq from '@/features/how-i-work/components/faq.astro';
+import HowHero from '@/features/how-i-work/components/how-hero.astro';
+import Phases from '@/features/how-i-work/components/phases.astro';
+import { messages, type Locale } from '@/i18n/messages';
+import { localizedPath } from '@/i18n/routes';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = messages[locale];
+---
+
+<HowHero locale={locale} />
+<Phases locale={locale} />
+<ExpectBand locale={locale} />
+<Faq locale={locale} />
+<CtaBand
+  id="how-cta-title"
+  heading={t.how.cta.title}
+  body={t.how.cta.body}
+  href={localizedPath('start', locale)}
+  action={t.chrome.startCta}
+/>

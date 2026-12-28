@@ -1,0 +1,11 @@
+---
+import HowPage from '@/features/how-i-work/components/how-page.astro';
+import { messages } from '@/i18n/messages';
+import BaseLayout from '@/layouts/base-layout.astro';
+
+const t = messages.en.how.meta;
+---
+
+<BaseLayout routeKey="how" title={t.title} description={t.description}>
+  <HowPage locale="en" />
+</BaseLayout>
