@@ -180,6 +180,11 @@ and motion. Breakpoints are Tailwind's defaults.
   `aria-current="page"` (hidden below `md`), the language switch (links to the translated route,
   current one `aria-current="true"`, only the other locale shown below `sm`), the theme toggle
   (Light/Dark, label names the action) and the "Start a project" CTA (omitted on the Start page).
+  The header stays on one line at every width: below `sm` and between `md` and `lg` the CTA shows
+  only its first word (`chrome.startCtaShort`, "Empezar"/"Start") while its accessible name stays
+  the full label, and below `sm` the gaps and the CTA padding tighten. Under 360px
+  (`max-[22.5rem]:`, the one arbitrary breakpoint, used only here) the CTA is dropped, since the
+  page's own CTAs remain.
   The footer has the year, GitHub, LinkedIn/CV when configured in `src/config/site.ts`, and "Cesco".
 - **Buttons** (`src/components/ui/button.tsx`, vendored shadcn): use the shadcn variants as they
   are (`default` is the cobalt CTA). The only additions are two sizes, justified by the 44px target

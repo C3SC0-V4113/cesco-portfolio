@@ -2,8 +2,9 @@
  * Deliberately minimal. Astro's Cloudflare adapter writes the full Worker config
  * into the build output (`main`, the ASSETS binding, the asset directory) and
  * leaves a pointer at `.wrangler/deploy/config.json`, which `wrangler deploy`
- * follows. This file only carries what the adapter cannot decide. Every page is
- * prerendered; the Worker only runs the `start.submit` action.
+ * follows. This file only carries what the adapter cannot decide. Every page but
+ * the 404 is prerendered; the Worker runs the `start.submit` action and renders
+ * the 404 for unknown URLs (in the locale of the path).
  *
  * `name` is the deployed Worker's identity: left out, it is derived, and a
  * rename elsewhere would publish a second Worker instead of updating this one.

@@ -1,0 +1,24 @@
+---
+import NotFound from '@/features/not-found/components/not-found.astro';
+import { messages } from '@/i18n/messages';
+import { localeFromPath, localizedPath } from '@/i18n/routes';
+import BaseLayout from '@/layouts/base-layout.astro';
+
+// Rendered by the Worker for every unknown URL, so `/en/…` gets the English page.
+export const prerender = false;
+
+const locale = localeFromPath(Astro.url.pathname);
+const t = messages[locale].notFound.meta;
+// The language switch leads to the other locale's home, not a translated missing path.
+const localeHomes = { es: localizedPath('home', 'es'), en: localizedPath('home', 'en') };
+---
+
+<BaseLayout
+  locale={locale}
+  title={t.title}
+  description={t.description}
+  alternates={localeHomes}
+  noindex
+>
+  <NotFound locale={locale} />
+</BaseLayout>

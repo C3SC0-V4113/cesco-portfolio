@@ -31,7 +31,8 @@ function turnstileSiteKeyCheck() {
 export default defineConfig({
   site: 'https://cescovalle.com',
   // Pages are prerendered. Only Astro Actions (the Start form's `start.submit`)
-  // run on demand, in the Cloudflare Worker.
+  // and the 404 page (which reads the locale from the path) run on demand, in
+  // the Cloudflare Worker.
   output: 'static',
   // `compile` optimizes every image with Sharp during the build, so the Worker
   // needs no Cloudflare Images binding (all images live on prerendered pages).

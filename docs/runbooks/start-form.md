@@ -1,8 +1,8 @@
 # Runbook: Start form
 
 The Start wizard (`/empezar/`, `/en/start/`) posts to one Astro Action, `actions.start.submit`
-(`POST /_actions/start.submit`). It is the only code that runs on demand; every page is
-prerendered. The flow:
+(`POST /_actions/start.submit`). Besides the 404 page, which the Worker renders for unknown URLs,
+it is the only code that runs on demand; every other page is prerendered. The flow:
 
 1. The input is validated with `startActionInputSchema` (`src/features/start/shared/start-schema.ts`):
    length limits (raw input is also capped at twice each limit before trimming), no control
