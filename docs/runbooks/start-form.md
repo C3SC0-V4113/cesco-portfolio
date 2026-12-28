@@ -128,12 +128,11 @@ and only the visitor confirmation is skipped.
 
 ## D1
 
-```bash
-pnpm exec wrangler d1 create cesco-portfolio
-```
-
-Paste the printed `database_id` into `wrangler.jsonc`, replacing the placeholder
-`00000000-0000-4000-8000-000000000000`, and run `pnpm cf:typegen`.
+The remote database exists (`wrangler d1 create cesco-portfolio`) and its id is in
+`wrangler.jsonc`. It is an identifier, not a secret. To recreate it in another account, run
+`pnpm exec wrangler d1 create cesco-portfolio`, decline the offer to add a binding (it would add a
+second entry under another name), paste the printed `database_id` into `wrangler.jsonc` and run
+`pnpm cf:typegen`.
 
 Migrations live in `migrations/` and are generated from `src/db/schema.ts`:
 
@@ -142,6 +141,18 @@ pnpm db:generate          # after editing src/db/schema.ts; commit the new SQL a
 pnpm db:migrate:local     # apply to the local database
 pnpm db:migrate:remote    # apply to production, before deploying code that needs it
 ```
+
+## Deploy
+
+```bash
+pnpm build
+pnpm exec wrangler deploy
+```
+
+`wrangler deploy` follows `.wrangler/deploy/config.json` to the config the adapter writes into
+`dist/`, which merges `wrangler.jsonc`. The hostnames are the `routes` in `wrangler.jsonc`
+(custom domains on the `cescovalle.com` zone). Apply pending migrations with
+`pnpm db:migrate:remote` before deploying code that needs them.
 
 ## Secrets in production
 

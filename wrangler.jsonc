@@ -1,26 +1,53 @@
+/**
+ * Deliberately minimal. Astro's Cloudflare adapter writes the full Worker config
+ * into the build output (`main`, the ASSETS binding, the asset directory) and
+ * leaves a pointer at `.wrangler/deploy/config.json`, which `wrangler deploy`
+ * follows. This file only carries what the adapter cannot decide. Every page but
+ * the 404 is prerendered; the Worker runs the `start.submit` action and renders
+ * the 404 for unknown URLs (in the locale of the path).
+ *
+ * `name` is the deployed Worker's identity: left out, it is derived, and a
+ * rename elsewhere would publish a second Worker instead of updating this one.
+ *
+ * `compatibility_date` is pinned because the adapter otherwise takes it from the
+ * installed workerd build, so a wrangler upgrade would move the runtime without
+ * a line of the diff saying so. Bump it with `@cloudflare/workers-types`.
+ *
+ * No SESSION KV and no IMAGES binding: `astro.config.mjs` turns sessions off and
+ * optimizes images at build time, so the adapter asks for neither.
+ *
+ * Secrets (RESEND_API_KEY, EMAIL_FROM, INQUIRY_TO, TURNSTILE_SECRET) are not
+ * here: `.dev.vars` locally (copy `.dev.vars.example`) and `wrangler secret put`
+ * in production. See docs/runbooks/start-form.md.
+ */
 {
   "$schema": "./node_modules/wrangler/config-schema.json",
   "name": "cesco-portfolio",
   "compatibility_date": "2026-12-01",
   "compatibility_flags": ["nodejs_compat"],
-  // The Cloudflare adapter fills in `main` and the ASSETS binding. Every page but
-  // the 404 is prerendered; the Worker runs the `start.submit` action and renders
-  // the 404 for unknown URLs (in the locale of the path).
-  //
-  // Non-secret runtime config goes here. RESEND_API_KEY, EMAIL_FROM, INQUIRY_TO
-  // and TURNSTILE_SECRET are secrets: `.dev.vars` locally (copy
-  // `.dev.vars.example`) and `wrangler secret put` in production. See
-  // docs/runbooks/start-form.md.
-  "vars": {},
+  /**
+   * Where the Worker answers. While the live site is still on Vercel, the
+   * preview hostname is the only one. At the cutover, replace it with
+   * `cescovalle.com` and `www.cescovalle.com`, after deleting their DNS records:
+   * a custom domain cannot take a hostname that already has one.
+   * `workers_dev` and `preview_urls` are off so the custom domain is the only
+   * public address; wrangler would otherwise turn them off with a warning.
+   */
+  "routes": [{ "pattern": "nuevo.cescovalle.com", "custom_domain": true }],
+  "workers_dev": false,
+  "preview_urls": false,
+  /**
+   * `database_id` is the remote database `wrangler d1 create cesco-portfolio`
+   * made. It is an identifier, not a secret: reaching the data still takes this
+   * Worker's binding or an API token. Local runs (`astro dev`, `astro preview`,
+   * `pnpm db:migrate:local`) key a SQLite file under `.wrangler/state` by this
+   * same id.
+   */
   "d1_databases": [
     {
       "binding": "DB",
       "database_name": "cesco-portfolio",
-      // Placeholder. Replace it with the id `wrangler d1 create cesco-portfolio`
-      // prints before the first deploy. Local dev (`astro dev`, `astro preview`,
-      // `pnpm db:migrate:local`) uses a SQLite file under `.wrangler/` and works
-      // with this placeholder.
-      "database_id": "00000000-0000-4000-8000-000000000000",
+      "database_id": "d92e9adc-8ff2-43aa-9925-d817adef75c0",
       "migrations_dir": "./migrations",
     },
   ],

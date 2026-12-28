@@ -34,7 +34,11 @@ export default defineConfig({
   // and the 404 page (which reads the locale from the path) run on demand, in
   // the Cloudflare Worker.
   output: 'static',
-  adapter: cloudflare(),
+  // `compile` optimizes every image with Sharp during the build, so the Worker
+  // needs no Cloudflare Images binding (all images live on prerendered pages).
+  adapter: cloudflare({ imageService: 'compile' }),
+  // Nothing uses Astro sessions; off, the adapter provisions no SESSION KV.
+  session: false,
 
   env: {
     schema: {
