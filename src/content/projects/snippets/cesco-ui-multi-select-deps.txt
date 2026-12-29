@@ -1,0 +1,10 @@
+"dependenciesByBase": {
+  "base": ["@base-ui/react"],
+  "radix": ["@base-ui/react"],
+  "aria": ["react-aria-components"]
+},
+"registryDependenciesByBase": {
+  "base": ["badge", "button", "combobox"],
+  "radix": ["badge", "button", "combobox"],
+  "aria": ["badge", "button", "combobox", "input-group", "select"]
+},

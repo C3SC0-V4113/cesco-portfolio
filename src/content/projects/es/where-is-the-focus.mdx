@@ -1,0 +1,106 @@
+---
+title: Dónde está el foco
+headline: El foco visible, tratado como diseño
+eyebrow: Proyecto propio · Guía interactiva de accesibilidad
+summary: 'Dónde está el foco es una guía bilingüe sobre el indicador de foco: qué piden las reglas de WCAG 2.2, cómo diseñarlo y laboratorios donde se prueba con el teclado.'
+stackLine: Guía de accesibilidad · Astro · Tailwind
+role: Diseño, contenido y desarrollo
+stack: [Astro 7, React, Tailwind 4, shadcn]
+infra: [Cloudflare Workers]
+facts:
+  - label: Referencia
+    value: WCAG 2.2, criterios de foco
+  - label: Ejemplos
+    value: En CSS y en Tailwind CSS v4
+status: live
+links:
+  repo: https://github.com/C3SC0-V4113/where-is-the-focus
+featured: true
+order: 3
+cover: ../../../assets/projects/where-is-the-focus/home-light.jpg
+coverDark: ../../../assets/projects/where-is-the-focus/home-dark.jpg
+coverAlt: Portada de Dónde está el foco con el título «El foco también es diseño».
+shots:
+  - src: ../../../assets/projects/where-is-the-focus/patterns-light.jpg
+    srcDark: ../../../assets/projects/where-is-the-focus/patterns-dark.jpg
+    alt: Sección «Cualquier cambio claro sirve», con patrones de foco para probar con el teclado.
+draft: [outcome]
+---
+
+import focusRing from '../snippets/where-is-the-focus-focus-ring.txt?raw';
+
+<Chapter n={1} title="Problema">
+
+Casi todas las quejas sobre el foco vienen del contorno por defecto del navegador, que aparece después de cada clic y no combina con nada. La reacción habitual es quitarlo con una línea de CSS, y eso deja sin orientación a quien navega con teclado, con lector de pantalla o con un dispositivo de acceso. Quería una guía que enseñara la alternativa: mostrar el foco solo cuando hace falta y diseñarlo como un estado más.
+
+</Chapter>
+
+<Chapter n={2} title="Decisiones">
+
+<Decisions
+  items={[
+    {
+      title: 'Una página para leer, no una documentación.',
+      body: 'Ocho secciones que se leen de corrido, con laboratorios donde probar cada idea en el momento.',
+    },
+    {
+      title: 'Ejemplos en CSS y en Tailwind.',
+      body: 'Cada patrón trae su código en las dos formas, listo para copiar.',
+    },
+    {
+      title: 'Astro con islas pequeñas.',
+      body: 'La página es HTML estático, y React solo se carga en los laboratorios y en los controles interactivos.',
+    },
+    {
+      title: 'Fuentes propias, sin terceros.',
+      body: 'Las cuatro familias tipográficas se sirven desde el propio sitio, sin peticiones a otros servidores.',
+    },
+  ]}
+/>
+
+</Chapter>
+
+<Chapter n={3} title="Accesibilidad">
+
+El sitio tiene que cumplir lo que enseña. Todo el foco usa el mismo doble anillo: un aro del color del fondo y otro del color del anillo, así siempre hay uno que contrasta. En el modo de alto contraste, el sistema lo sustituye por su color de resaltado.
+
+<CodeExcerpt label="Anillo de foco compartido, en src/styles/global.css" code={focusRing} />
+
+<Compare
+  items={[
+    {
+      label: 'Con ratón',
+      body: 'El anillo usa :focus-visible, así que no aparece después de cada clic.',
+    },
+    {
+      label: 'Con teclado',
+      body: 'El anillo aparece en cada parada de Tab, con un contraste de al menos 3:1 frente a su fondo.',
+    },
+  ]}
+/>
+
+La página empieza con un enlace para saltar al contenido, y los laboratorios mueven el foco a propósito: de vuelta al botón que abrió un diálogo, o entre pestañas con las flechas y una sola parada de Tab.
+
+</Chapter>
+
+<Chapter n={4} title="Pruebas">
+
+Los componentes interactivos principales, del botón al diálogo y el deslizador, tienen pruebas end to end de su anillo de foco. axe audita la página en los dos idiomas y en tema claro y oscuro, y otras pruebas cubren el alto contraste y el movimiento reducido. En cada pull request, un escaneo de OWASP ZAP revisa las cabeceras de seguridad.
+
+<Metrics
+  label="Archivos de pruebas por tipo"
+  items={[
+    { value: '40', label: 'unitarias' },
+    { value: '39', label: 'end to end' },
+    { value: '11', label: 'de ellas, solo del anillo de foco' },
+  ]}
+  caption="Conteo de archivos de pruebas en la rama main de GitHub, 12 de diciembre de 2026."
+/>
+
+</Chapter>
+
+<Chapter n={5} title="Resultado" draft>
+
+Por completar: dónde se publica la guía, quién la usa y qué cambió en los equipos que la leyeron.
+
+</Chapter>
