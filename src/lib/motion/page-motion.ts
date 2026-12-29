@@ -7,13 +7,14 @@ import { initParallax } from '@/lib/motion/parallax';
 import { initPhases } from '@/lib/motion/phases';
 import { initReveal } from '@/lib/motion/reveal';
 import { initScrollShape } from '@/lib/motion/scroll-shape';
+import { initTimeline } from '@/lib/motion/timeline';
 import { initWorkDeck } from '@/lib/motion/work-deck';
 
 // Every helper finds its own hooks under the root and is a no-op without them,
 // so view-specific ones (the home mark and how band, the work deck, the case
-// chapters nav, the How I work phases) mount here too, on the same lifecycle
-// and before the pending guard is released. initCaseChapters is state, not
-// decoration: it also runs under reduced motion.
+// chapters nav, the How I work phases, the About timeline) mount here too, on
+// the same lifecycle and before the pending guard is released.
+// initCaseChapters is state, not decoration: it also runs under reduced motion.
 const initializers = [
   initEnter,
   initReveal,
@@ -24,6 +25,7 @@ const initializers = [
   initWorkDeck,
   initCaseChapters,
   initPhases,
+  initTimeline,
 ];
 
 /**

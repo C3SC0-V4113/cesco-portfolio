@@ -1,0 +1,30 @@
+---
+import CtaBand from '@/components/common/cta-band.astro';
+import AboutBio from '@/features/about/components/about-bio.astro';
+import AboutHero from '@/features/about/components/about-hero.astro';
+import AboutStack from '@/features/about/components/about-stack.astro';
+import AboutTimeline from '@/features/about/components/about-timeline.astro';
+import OutsideCard from '@/features/about/components/outside-card.astro';
+import { messages, type Locale } from '@/i18n/messages';
+import { localizedPath } from '@/i18n/routes';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = messages[locale];
+---
+
+<AboutHero locale={locale} />
+<AboutBio locale={locale} />
+<AboutTimeline locale={locale} />
+<AboutStack locale={locale} />
+<OutsideCard locale={locale} />
+<CtaBand
+  id="about-cta-title"
+  heading={t.about.cta.title}
+  body={t.about.cta.body}
+  href={localizedPath('start', locale)}
+  action={t.chrome.startCta}
+/>

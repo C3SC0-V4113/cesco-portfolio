@@ -1,3 +1,5 @@
+import type { ImageMetadata } from 'astro';
+
 interface SiteConfig {
   name: string;
   url: string;
@@ -8,6 +10,12 @@ interface SiteConfig {
   cv?: string;
   /** Checkpoint, the blog behind the "Cesco" persona. */
   checkpoint: string;
+  /**
+   * Portrait on the About page, imported from `src/assets` so Astro optimizes
+   * it. Without it the portrait box shows only its glow in production (and a
+   * "your photo" placeholder in development).
+   */
+  photo?: ImageMetadata;
 }
 
 export const siteConfig: SiteConfig = {
@@ -17,4 +25,5 @@ export const siteConfig: SiteConfig = {
   linkedin: undefined,
   cv: undefined,
   checkpoint: 'https://checkpoint.cescovalle.com',
+  photo: undefined,
 };
