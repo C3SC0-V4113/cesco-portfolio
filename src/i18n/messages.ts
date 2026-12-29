@@ -87,6 +87,92 @@ export const es = {
       body: 'Cuéntame de qué trata en cinco pasos. Te escribo para conocerlo y después te envío una propuesta.',
     },
   },
+  how: {
+    meta: {
+      title: 'Cómo trabajo · Francisco Valle',
+      description:
+        'Un proceso claro, de la primera llamada a lo que viene después. No necesitas saber de tecnología para empezar.',
+    },
+    eyebrow: 'Cómo trabajo',
+    titleLines: ['Un proceso claro,', 'de la primera llamada', 'a lo que viene después.'],
+    lede: 'No necesitas saber de tecnología para empezar. Necesitas saber qué quieres lograr. Del resto me encargo yo, y te explico cada decisión.',
+    phasesTitle: 'Las cuatro fases',
+    deliverableLabel: 'Recibes:',
+    phases: [
+      {
+        title: 'Entender',
+        body: 'Una conversación para conocer tu negocio, lo que ya tienes y lo que quieres lograr. Pregunto mucho al principio para no adivinar después.',
+        deliverable:
+          'Un resumen de lo que entendí, para confirmar que vamos en la misma dirección.',
+      },
+      {
+        title: 'Proponer',
+        body: 'Defino el alcance, lo divido en etapas y preparo los primeros bocetos. Si algo no te convence, lo cambiamos aquí, que es cuando cuesta menos.',
+        deliverable: 'Una propuesta con lo que incluye cada etapa, su costo y los bocetos.',
+      },
+      {
+        title: 'Construir',
+        body: 'Trabajo por etapas que puedes abrir y revisar. Lo que no puede fallar lleva pruebas, y las decisiones importantes quedan escritas.',
+        deliverable: 'Avances que puedes probar y notas claras de cada decisión.',
+      },
+      {
+        title: 'Acompañar',
+        body: 'Publicamos juntos. Después sigo disponible para ajustes, mantenimiento y lo que tu proyecto necesite más adelante.',
+        deliverable: 'Tu sitio o sistema en línea, con acceso a todo lo que es tuyo.',
+      },
+    ],
+    expect: {
+      title: 'Lo que puedes esperar',
+      items: [
+        {
+          title: 'Hablo claro',
+          body: 'Sin jerga. Si una decisión técnica te afecta, te explico qué cambia para ti.',
+        },
+        {
+          title: 'Nada sin que lo veas',
+          body: 'Cada etapa empieza con algo que puedes revisar antes de construirlo.',
+        },
+        {
+          title: 'Lo tuyo es tuyo',
+          body: 'Dominio, código y accesos quedan a tu nombre desde el principio.',
+        },
+      ],
+    },
+    faq: {
+      title: 'Preguntas frecuentes',
+      items: [
+        {
+          question: '¿Cuánto cuesta?',
+          answer:
+            'Depende de lo que necesites. Después de conocer tu proyecto te envío una propuesta con el alcance y el costo de cada etapa, sin compromiso.',
+        },
+        {
+          question: '¿Cuánto tarda?',
+          answer:
+            'También depende del alcance. La propuesta incluye un calendario por etapas, y cada etapa termina con algo que puedes revisar.',
+        },
+        {
+          question: 'Ya tengo un sitio o un sistema. ¿Puedes trabajar sobre él?',
+          answer:
+            'Sí. Primero lo reviso para entender cómo está hecho y te digo qué conviene mejorar, mantener o reemplazar.',
+        },
+        {
+          question: '¿Cuándo trabajas en mi proyecto?',
+          answer:
+            'Trabajo a tiempo completo como desarrollador, y tomo proyectos propios fuera de mi horario laboral. En la propuesta acordamos un calendario realista y cómo nos comunicamos.',
+        },
+        {
+          question: '¿Qué pasa después de publicar?',
+          answer:
+            'Sigo disponible para ajustes y mantenimiento. Lo acordamos en la propuesta para que sepas qué incluye.',
+        },
+      ],
+    },
+    cta: {
+      title: '¿Empezamos por entender tu proyecto?',
+      body: 'Cuéntame de qué trata en cinco pasos. Es la primera fase, y no te compromete a nada.',
+    },
+  },
   project: {
     ownProject: 'Proyecto propio',
     inProgress: 'En desarrollo',
@@ -197,6 +283,91 @@ export const en = {
     cta: {
       title: 'Could your project be next?',
       body: "Tell me about it in five steps. I'll reach out to learn more, then send you a proposal.",
+    },
+  },
+  how: {
+    meta: {
+      title: 'How I work · Francisco Valle',
+      description:
+        "A clear process, from the first call to what comes after. You don't need to know about technology to get started.",
+    },
+    eyebrow: 'How I work',
+    titleLines: ['A clear process,', 'from the first call', 'to what comes after.'],
+    lede: "You don't need to know about technology to get started. You need to know what you want to achieve. I'll handle the rest, and explain every decision.",
+    phasesTitle: 'The four phases',
+    deliverableLabel: 'You get:',
+    phases: [
+      {
+        title: 'Understand',
+        body: "A conversation to get to know your business, what you already have and what you want to achieve. I ask a lot at the start so I don't have to guess later.",
+        deliverable: "A summary of what I understood, to confirm we're heading the same way.",
+      },
+      {
+        title: 'Propose',
+        body: "I define the scope, split it into stages and prepare the first sketches. If something doesn't convince you, we change it here, when it costs the least.",
+        deliverable: 'A proposal with what each stage includes, its cost and the sketches.',
+      },
+      {
+        title: 'Build',
+        body: "I work in stages you can open and review. What can't fail gets tests, and important decisions are written down.",
+        deliverable: 'Progress you can try out, and clear notes on every decision.',
+      },
+      {
+        title: 'Support',
+        body: 'We launch together. Afterwards I stay available for adjustments, maintenance and whatever your project needs later on.',
+        deliverable: "Your site or system live, with access to everything that's yours.",
+      },
+    ],
+    expect: {
+      title: 'What you can expect',
+      items: [
+        {
+          title: 'Plain talk',
+          body: 'No jargon. If a technical decision affects you, I explain what changes for you.',
+        },
+        {
+          title: "Nothing you haven't seen",
+          body: "Every stage starts with something you can review before it's built.",
+        },
+        {
+          title: "What's yours is yours",
+          body: 'Domain, code and access are in your name from the start.',
+        },
+      ],
+    },
+    faq: {
+      title: 'Frequently asked questions',
+      items: [
+        {
+          question: 'How much does it cost?',
+          answer:
+            'It depends on what you need. Once I know your project, I send you a proposal with the scope and cost of each stage, with no commitment.',
+        },
+        {
+          question: 'How long does it take?',
+          answer:
+            'That also depends on scope. The proposal includes a timeline by stage, and each stage ends with something you can review.',
+        },
+        {
+          question: 'I already have a site or a system. Can you work on it?',
+          answer:
+            "Yes. First I review it to understand how it's built, and tell you what's worth improving, keeping or replacing.",
+        },
+        {
+          question: 'When do you work on my project?',
+          answer:
+            "I work full time as a developer and take on projects outside my working hours. In the proposal we agree on a realistic timeline and how we'll keep in touch.",
+        },
+        {
+          question: 'What happens after launch?',
+          answer:
+            "I stay available for adjustments and maintenance. We agree on it in the proposal so you know what's included.",
+        },
+      ],
+    },
+    cta: {
+      title: 'Shall we start by understanding your project?',
+      body: "Tell me about it in five steps. It's the first phase, and it doesn't commit you to anything.",
     },
   },
   project: {
